@@ -1967,9 +1967,12 @@ function promptToProject(raw){
    // - buaya terkunci di pita sungai di bawah dek, skala wajar, berenang
    //   menyamping lewat keyframe (anim idle, bukan walk yang menggeser x)
    // - tanpa gunung/rumah/desa pengganggu; pohon kecil jauh di sudut tepi seberang
-   const n=chunks.length,last=i===n-1;
-   const stage=n<=1?2:last?2:i===0?0:1;
-   const crocMain=stage===0?[-2.3,-1.0]:stage===1?[-1.0,1.15]:[1.35,2.45];
+   const n=chunks.length,last=i===n-1,cq=chunk.toLowerCase();
+   const actLift=/mengangkat|angkat/.test(cq),actBite=/menggigit|gigit/.test(cq),
+    actThrow=/melempar|lempar/.test(cq),actInstall=/memasang|pasang/.test(cq),
+    actCross=/menyeberang|melambai/.test(cq);
+   const stage=n<=1?2:(last||actCross)?2:(actLift||i===0)?0:1;
+   const crocMain=actBite?[-1.7,-.25]:actThrow?[.4,-2.2]:stage===0?[-2.3,-1.0]:stage===1?[-1.0,1.15]:[1.35,2.45];
    const crocSmall=stage===0?[2.55,1.85]:stage===1?[2.1,1.45]:[-1.5,-2.4];
    const objs=[
     {type:'tree',name:'Pohon Seberang Kiri',color:'#2f9e44',anim:'idle',x:-3.4,y:0,z:-3.4,scale:.55},
@@ -1982,9 +1985,18 @@ function promptToProject(raw){
      keyframes:[{t:0,x:crocSmall[0],y:-.1,z:-.32,rotY:crocSmall[1]>crocSmall[0]?0:Math.PI,scale:.3},
                 {t:duration,x:crocSmall[1],y:-.1,z:-.32,rotY:crocSmall[1]>crocSmall[0]?0:Math.PI,scale:.3}]},
     {type:'bridge',name:stage===0?'Tiang Jembatan':stage===1?'Jembatan Setengah Jadi':'Jembatan Selesai',color:'#a16207',anim:'idle',stage,variant:'crossing',x:0,y:0,z:-.4,rotY:Math.PI/2,scale:.8},
-    {type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:last?'wave':'idle',expression:stage===1?'wow':'happy',x:-2.3,y:0,z:1.8,rotY:.3,scale:.62},
-    {type:'character',name:'Warga',color:'#38bdf8',outfit:'#2563eb',hair:'cap',anim:last?'dance':'wave',expression:stage===1?'wow':'happy',x:2.3,y:0,z:1.8,rotY:-.3,scale:.62}];
-   if(has('oyen','kucing'))objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:last?'jump':'idle',expression:'happy',x:-1.25,y:0,z:2.15,rotY:.3,scale:.5});
+    {type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:(last||actLift||actInstall)?'wave':'idle',expression:actBite?'wow':'happy',x:actInstall?-.85:-2.3,y:0,z:1.8,rotY:.3,scale:.62},
+    {type:'character',name:'Warga',color:'#38bdf8',outfit:'#2563eb',hair:'cap',anim:last?'dance':'wave',expression:actBite?'wow':'happy',x:actInstall?.85:2.3,y:0,z:1.8,rotY:-.3,scale:.62}];
+   if(has('oyen','kucing'))objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:(last||actThrow)?'jump':'idle',expression:'happy',x:-1.25,y:0,z:2.15,rotY:.3,scale:.5});
+   // Aksi diperagakan dari kata kerja prompt (bukan jalan generik):
+   if(actLift)objs.push({type:'box',name:'Papan Kayu Diangkat',color:'#b45309',anim:'idle',x:-2.3,y:1.2,z:1.8,scale:.42,
+    keyframes:[{t:0,x:-2.3,y:.25,z:1.8,scale:.42},{t:duration*.55,x:-2.3,y:2.5,z:1.8,scale:.42},{t:duration,x:-2.3,y:2.35,z:1.8,scale:.42}]});
+   if(actBite)objs.push({type:'box',name:'Tali Jembatan Digigit',color:'#fde68a',anim:'idle',x:-.1,y:2.2,z:-.4,scale:.22,
+    keyframes:[{t:0,x:-.1,y:2.2,z:-.4,scale:.22},{t:duration*.5,x:-.25,y:1.7,z:-.55,scale:.22},{t:duration,x:.05,y:2.05,z:-.4,scale:.22}]});
+   if(actThrow)objs.push({type:'fish',name:'Ikan Mainan Dilempar',color:'#fb923c',anim:'idle',x:-1.25,y:1.4,z:1.9,scale:.34,
+    keyframes:[{t:0,x:-1.25,y:1.2,z:1.9,scale:.34},{t:duration*.45,x:-2.3,y:3.4,z:.8,scale:.34},{t:duration*.8,x:-2.7,y:.35,z:-.55,scale:.34},{t:duration,x:-2.7,y:.15,z:-.6,scale:.34}]});
+   if(actInstall)objs.push({type:'box',name:'Papan Terakhir Dipasang',color:'#a16207',anim:'idle',x:0,y:2.6,z:1.35,scale:.46,
+    keyframes:[{t:0,x:0,y:2.7,z:1.7,scale:.46},{t:duration*.65,x:0,y:1.55,z:.55,scale:.46},{t:duration,x:0,y:1.45,z:.35,scale:.46}]});
    if(last){
     // Anak menyeberang di atas dek mengikuti sumbu jalan, terlihat penuh di tengah
     objs.push({type:'character',name:'Anak Desa',color:'#f59e0b',outfit:'#dc2626',hair:'bow',anim:'walk',expression:'happy',x:0,y:0,z:2.45,rotY:Math.PI,scale:.5,
