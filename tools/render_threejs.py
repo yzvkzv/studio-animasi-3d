@@ -8,7 +8,7 @@ GitHub Actions memakai Chrome bawaan runner (channel=chrome) atau
 Chromium Playwright sebagai cadangan. Tanpa server berbayar.
 """
 import argparse, base64, functools, http.server, io, json, os, subprocess
-import sys, tempfile, threading
+import sys, tempfile, threading, time
 
 SIZES = {"9:16": (720, 1280), "16:9": (1280, 720), "1:1": (960, 960)}
 
@@ -58,6 +58,91 @@ def scene_audio_tracks(proj, tmp):
     return tracks
 
 
+KNOWN_TYPES={"character","yusup","cat","tree","house","ball","box","star","cloud",
+ "lamp","flower","fence","mountain","image","model","saturn","earth","jupiter"}
+
+def log(msg):
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+def validate_project(proj):
+    """Validasi awal: gagal cepat dengan pesan jelas sebelum render berat."""
+    errors, warnings = [], []
+    if not isinstance(proj, dict):
+        return ["project JSON harus berupa objek"], warnings
+    if proj.get("format", "9:16") not in SIZES:
+        errors.append(f"format tidak dikenal: {proj.get('format')!r} (pilih 9:16/16:9/1:1)")
+    if proj.get("renderMode") not in (None, "threejs"):
+        warnings.append(f"renderMode={proj.get('renderMode')!r}, Mode 1 tetap dipakai")
+    scenes = proj.get("scenes") or []
+    if not scenes:
+        errors.append("project tidak punya scenes")
+    total = 0.0
+    assets = {a.get("id"): a for a in proj.get("assets") or []}
+    for i, sc in enumerate(scenes):
+        try:
+            dur = float(sc.get("duration") or 0)
+        except (TypeError, ValueError):
+            dur = 0
+        if dur <= 0:
+            errors.append(f"adegan {i+1}: duration harus > 0")
+        total += max(dur, 0)
+        for o in sc.get("objects") or []:
+            if o.get("type") not in KNOWN_TYPES:
+                warnings.append(f"adegan {i+1}: tipe objek tidak dikenal {o.get('type')!r}")
+            for k in ("x", "y", "z", "scale"):
+                if k in o and not isinstance(o[k], (int, float)):
+                    errors.append(f"adegan {i+1}: {k} objek harus angka")
+        aid = sc.get("audioAssetId")
+        if aid:
+            a = assets.get(aid)
+            if not a:
+                errors.append(f"adegan {i+1}: audioAssetId {aid!r} tidak ada di assets")
+            elif (a.get("dataUrl") or "").startswith("data:"):
+                try:
+                    base64.b64decode(a["dataUrl"].split(",", 1)[1], validate=True)
+                except Exception:
+                    errors.append(f"adegan {i+1}: dataUrl audio rusak/tidak valid base64")
+    if total > 1800:
+        errors.append(f"durasi total {total:.0f} dtk melebihi batas 1800 dtk")
+    for w in warnings:
+        log("PERINGATAN validasi: " + w)
+    return errors, warnings
+
+def retry(fn, label, attempts=3, delay=2.0):
+    """Retry terbatas hanya untuk kegagalan transien (browser/network)."""
+    last = None
+    for i in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as e:
+            last = e
+            log(f"{label} gagal (percobaan {i}/{attempts}): {str(e)[:200]}")
+            if i < attempts:
+                time.sleep(delay * i)
+    raise last
+
+def verify_output(path, expected_duration):
+    """Verifikasi akhir: file ada, ada stream video+audio, durasi masuk akal."""
+    if not os.path.exists(path) or os.path.getsize(path) < 10000:
+        raise SystemExit(f"Verifikasi gagal: output tidak ada/terlalu kecil: {path}")
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "format=duration,size:stream=codec_type,width,height",
+         "-of", "json", path], check=True, capture_output=True, text=True)
+    info = json.loads(out.stdout)
+    kinds = {st.get("codec_type") for st in info.get("streams", [])}
+    dur = float(info["format"]["duration"])
+    if "video" not in kinds:
+        raise SystemExit("Verifikasi gagal: tidak ada stream video")
+    if "audio" not in kinds:
+        raise SystemExit("Verifikasi gagal: tidak ada stream audio")
+    if abs(dur - expected_duration) > 1.5:
+        raise SystemExit(
+            f"Verifikasi gagal: durasi {dur:.2f} dtk, diharapkan {expected_duration:.2f} dtk")
+    log(f"Verifikasi output OK: {dur:.2f} dtk, "
+        f"{info['format']['size']} byte, stream={sorted(kinds)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
@@ -66,7 +151,14 @@ def main():
     ap.add_argument("--root", default=os.path.dirname(
         os.path.dirname(os.path.abspath(__file__))))
     a = ap.parse_args()
-    proj = json.load(open(a.project))
+    try:
+        proj = json.load(open(a.project, encoding="utf-8"))
+    except Exception as e:
+        raise SystemExit(f"Project JSON tidak bisa dibaca: {e}")
+    errors, _ = validate_project(proj)
+    if errors:
+        raise SystemExit("Validasi project gagal:\n- " + "\n- ".join(errors))
+    log("Validasi project OK")
     W, H = SIZES.get(proj.get("format") or "9:16", (720, 1280))
     ensure_playwright()
     from playwright.sync_api import sync_playwright
@@ -86,12 +178,13 @@ def main():
             page = browser.new_page(viewport={"width": W, "height": H},
                                     device_scale_factor=1)
             page.on("console", lambda m: print("browser:", m.text[:200]))
-            page.goto(f"http://127.0.0.1:{port}/index.html?render=1",
-                      wait_until="networkidle", timeout=120000)
+            retry(lambda: page.goto(
+                f"http://127.0.0.1:{port}/index.html?render=1",
+                wait_until="networkidle", timeout=120000), "Buka studio")
             page.wait_for_function("window.__studio && window.__studio.ready",
                                    timeout=60000)
-            total = page.evaluate(
-                "p => window.__studio.loadProject(p)", proj)
+            total = retry(lambda: page.evaluate(
+                "p => window.__studio.loadProject(p)", proj), "Muat project")
             page.evaluate("([w,h]) => window.__studio.setSize(w,h)", [W, H])
             page.wait_for_timeout(600)  # tekstur/aset GLB sempat termuat
             total = float(total)
@@ -106,9 +199,13 @@ def main():
                 stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
             checks = {}
             for i in range(frames):
+                if i % 240 == 0:
+                    log(f"Render frame {i}/{frames}")
                 t = i / a.fps
-                page.evaluate("t => window.__studio.renderFrame(t)", t)
-                shot = page.screenshot(type="png")
+                def grab(t=t):
+                    page.evaluate("t => window.__studio.renderFrame(t)", t)
+                    return page.screenshot(type="png")
+                shot = retry(grab, f"Frame {i}", attempts=3, delay=1.0)
                 ff.stdin.write(shot)
                 # frame 0 memang hitam (fade-in adegan), jadi cek frame tengah/akhir
                 if i in (frames // 4, frames // 2, frames - 1):
@@ -120,8 +217,10 @@ def main():
                     checks[i] = (im.size, round(var, 1))
                     assert im.size == (W, H), f"ukuran frame {im.size}"
                     assert var > 50, f"frame {i} tampak kosong/rusak var={var}"
-            ff.stdin.close(); ff.wait()
+            ff.stdin.close(); rc = ff.wait()
             browser.close()
+            if rc != 0:
+                raise SystemExit(f"ffmpeg encode video gagal (exit {rc})")
             print("Verifikasi frame bersih (ukuran, varians warna):", checks,
                   flush=True)
         if tracks:
@@ -145,6 +244,7 @@ def main():
                             a.output], check=True,
                            stderr=subprocess.DEVNULL)
     httpd.shutdown()
+    verify_output(a.output, total)
     print("Selesai:", a.output, os.path.getsize(a.output), "byte")
 
 
