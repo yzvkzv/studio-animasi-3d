@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.7") && html.includes("no-store") && html.includes("searchParams.set('v','6.7')"),'anti-cache v6.7 hilang');
+assert.ok(html.includes("v6.8") && html.includes("no-store") && html.includes("searchParams.set('v','6.8')"),'anti-cache v6.8 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -113,3 +113,19 @@ assert.deepEqual(Object.keys(fly.cast),['lalat'],'lalat: hanya karakter relevan'
 assert.ok(html.includes('buildVithreeScreenplay')&&html.includes('vithreeBtn'),'tombol vithree website hilang');
 assert.ok(rf(new URL('../THIRD-PARTY-NOTICES.md',import.meta.url),'utf8').includes('Copyright (c) 2026 vithree contributors'),'atribusi MIT vithree hilang');
 console.log('V6.7 VITHREE OK: converter cast relevan, aksi carry/throw/put/wave, lalat solo, atribusi MIT');
+
+// v6.8 STAGING anti-tumpang-tindih
+const st=promptToProject('Buat film kartun 12 detik. Adegan 1: Cecep memegang hp di dapur. Adegan 2: Ibu melambai. Adegan 3: Cewek dan cowok mendorong mobil.');
+const stCast=st.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type)).map(o=>o.name));
+assert.deepEqual(stCast,[['Cecep'],['Ibu'],['Perempuan','Laki-laki']],'karakter hanya dari prompt per shot: '+JSON.stringify(stCast));
+assert.ok(st.scenes.every(sc=>sc.camera.move==='none'),'kamera prompt terkunci');
+for(const sc of st.scenes){const cs=sc.objects.filter(o=>['character','cat','yusup'].includes(o.type));
+ for(let a=0;a<cs.length;a++)for(let b=a+1;b<cs.length;b++)
+  assert.ok(Math.abs(cs[a].x-cs[b].x)>=(cs[a].scale+cs[b].scale)*.62,'tidak tumpang tindih '+cs[a].name+'/'+cs[b].name)}
+const hp=st.scenes[0].objects.find(o=>o.type==='phone');
+assert.ok(hp?.attach?.refs[0].to==='Cecep'&&hp.attach.refs[0].anchor==='handR','hp attach tangan Cecep');
+assert.ok(!st.scenes.flatMap(s=>s.objects).some(o=>o.name==='Oyen'),'tanpa Oyen fallback');
+const empty=promptToProject('Adegan 1: Langit pagi cerah. Adegan 2: Angin bertiup pelan.');
+assert.ok(empty.scenes.every(sc=>!sc.objects.some(o=>['character','cat','yusup','crocodile'].includes(o.type))),'shot tanpa karakter = kosong');
+assert.ok(html.includes('STAGING SOLVER v6.8')&&html.includes('KAMERA TERKUNCI v6.8'),'staging solver v6.8 hilang');
+console.log('V6.8 STAGING OK: slot anti-overlap, karakter prompt saja, kosong tanpa fallback, prop attach, kamera terkunci');

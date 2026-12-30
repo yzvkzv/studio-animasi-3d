@@ -188,6 +188,15 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
 - Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.
 
+## v6.8 — Staging Anti-Tumpang-Tindih
+
+- Solver slot deterministik: karakter per shot hanya yang disebut prompt,
+  tiap karakter slot x sendiri, skala mengecil seiring jumlah, duplikat dihapus.
+- Tanpa karakter fallback: shot tanpa subjek tampil kosong.
+- Prop target generik menempel anchor tangan/moncong (attach), bukan posisi tebakan.
+- Kamera prompt otomatis terkunci (`move:'none'`, posisi view selalu diterapkan).
+- Registry Cecep/Rinrin/Andra/Perempuan/Laki-laki; Ibu kerudung marun.
+
 ## v6.7 — Engine Render vithree (MIT)
 
 Website tetap editor/prompt; render film memakai **vithree** (MIT,

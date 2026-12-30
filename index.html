@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v6.7 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v6.8 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.7'){u.searchParams.set('v','6.7');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.8'){u.searchParams.set('v','6.8');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -118,7 +118,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.7 • Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.8 • Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -1319,7 +1319,9 @@ function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;co
  if(sc.camera?.move==='zoom-soft')base.multiplyScalar(1-u*.05); // hampir tetap
  if(sc.camera?.move==='pan')base.x+=(-.6+u*1.2);
  if(sc.camera?.move==='orbit'){const a=-.16+u*.32,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
- if(sc.camera?.move&&sc.camera.move!=='none'){camera.position.copy(base);controls.target.set(0,sc.camera.targetY??1.4,0);camera.lookAt(controls.target)}}
+ // KAMERA TERKUNCI v6.8: posisi view selalu diterapkan; move hanya bila
+ // pengguna memilih manual di editor, prompt otomatis selalu 'none'.
+ camera.position.copy(base);controls.target.set(0,sc.camera?.targetY??1.4,0);camera.lookAt(controls.target)}
 $('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0);if(playing){sceneAudio.play().catch(()=>{});speakScene()}else{sceneAudio.pause();stopTts()}};
 $('scrub').oninput=e=>setTime(+e.target.value);
 
@@ -1376,12 +1378,17 @@ const CHARACTER_REGISTRY=[
  {id:'char_warga',name:'Warga',aliases:['warga','penduduk'],type:'character',color:'#38bdf8',outfit:'#2563eb',hair:'cap',visual_desc:'Warga, baju biru, topi emas'},
  {id:'char_anak_desa',name:'Anak Desa',aliases:['anak-anak','anak desa','anak'],type:'character',color:'#f59e0b',outfit:'#dc2626',hair:'bow',visual_desc:'Anak Desa, baju merah, pita pink',plural:true},
  {id:'char_sahabat',name:'Sahabat',aliases:['sahabat','teman'],type:'character',color:'#38bdf8',outfit:'#7c3aed',hair:'cap',visual_desc:'Sahabat, baju ungu, topi emas'},
- {id:'char_ibu',name:'Ibu',aliases:['ibu','bunda','mama'],type:'character',color:'#f472b6',outfit:'#db2777',hair:'bow',visual_desc:'Ibu, baju pink, pita'},
+ {id:'char_ibu',name:'Ibu',aliases:['ibu','bunda','mama'],type:'character',color:'#9d4e5a',outfit:'#7c3f4d',hair:'bow',visual_desc:'Ibu 68 tahun, kerudung marun, batik mauve, celemek krem, nampan cucur'},
  {id:'char_ayah',name:'Ayah',aliases:['ayah','bapak','papa'],type:'character',color:'#34d399',outfit:'#047857',hair:'hair',visual_desc:'Ayah, baju hijau tua, rambut hitam'},
  {id:'char_guru',name:'Guru',aliases:['guru'],type:'character',color:'#a78bfa',outfit:'#6d28d9',hair:'hair',visual_desc:'Guru, baju ungu tua'},
  {id:'char_dokter',name:'Dokter',aliases:['dokter'],type:'character',color:'#f8fafc',outfit:'#e2e8f0',hair:'hair',visual_desc:'Dokter, jas putih'},
  {id:'char_petani',name:'Petani',aliases:['petani'],type:'character',color:'#84cc16',outfit:'#4d7c0f',hair:'cap',visual_desc:'Petani, baju hijau, topi'},
  {id:'char_nelayan',name:'Nelayan',aliases:['nelayan'],type:'character',color:'#0ea5e9',outfit:'#0369a1',hair:'cap',visual_desc:'Nelayan, baju biru laut, topi'},
+ {id:'char_cecep',name:'Cecep',aliases:['cecep'],type:'character',color:'#d9a066',outfit:'#5b7a3a',hair:'hair',visual_desc:'Cecep 30 tahun, kemeja hijau kotak-kotak, kaus navy, celana khaki, tas selempang, HP'},
+ {id:'char_rinrin',name:'Rinrin',aliases:['rinrin'],type:'character',color:'#e8b4b8',outfit:'#d8c7bd',hair:'bow',visual_desc:'Rinrin 26 tahun, hijab pink, atasan mauve muda, gendongan batik'},
+ {id:'char_andra',name:'Andra',aliases:['andra'],type:'character',color:'#c98a5a',outfit:'#8a5a33',hair:'hair',visual_desc:'Andra 38 tahun, kemeja batik cokelat, celana gelap, jam tangan'},
+ {id:'char_perempuan',name:'Perempuan',aliases:['cewek','perempuan','wanita'],type:'character',color:'#f9a8d4',outfit:'#db2777',hair:'bow',visual_desc:'Perempuan kartun, pakaian pink'},
+ {id:'char_laki',name:'Laki-laki',aliases:['cowok','pria','pengemudi'],type:'character',color:'#93c5fd',outfit:'#2563eb',hair:'hair',visual_desc:'Laki-laki kartun, pakaian biru'},
  {id:'char_buaya',name:'Buaya',aliases:['buaya'],type:'crocodile',color:'#15803d',outfit:'#15803d',hair:'none',visual_desc:'Buaya hijau, moncong bergigi, sisik punggung'}];
 const UNSUPPORTED_VERBS=['memasak','menyapu','mencuci','menulis','membaca','menggambar','bernyanyi','menyanyi','memancing','berkebun','menjahit','mengemudi','bersepeda','bermain','belajar','bekerja','berdoa','mengaji','memanjat','berselancar','berenang gaya','melukis','memotret','mengetik','bertelepon'];
 const ACTION_PHASES={
@@ -1401,9 +1408,10 @@ function smartSubjectsIn(chunk){
   const pos=at>=0?at:at2;
   if(pos>=0){found.push({...r,at:pos,plural:!!r.plural&&/anak-anak|anak anak/.test(q)});break}}
  // nama berhuruf kapital yang belum terdaftar -> registry deterministik
- const caps=String(chunk||'').match(/\b[A-Z][a-z]{2,}\b/g)||[];
+ const caps=[...String(chunk||'').matchAll(/\b[A-Z][a-z]{2,}\b/g)]
+  .filter(m=>m.index>0&&!/[.!?]\s*$/.test(String(chunk).slice(0,m.index))).map(m=>m[0]);
  for(const name of caps){
-  if(['Adegan','Shot','Scene','Dialog','Narasi','Buat','Film','Kartun'].includes(name))continue;
+  if(['Adegan','Shot','Scene','Dialog','Narasi','Buat','Film','Kartun','Langit','Angin','Pagi','Siang','Sore','Malam','Sungai','Jembatan','Desa','Kota','Rumah','Dapur','Sawah','Mobil','Motor'].includes(name))continue;
   if(found.some(f=>f.name===name||f.name.startsWith(name+' ')||f.aliases.includes(name.toLowerCase())))continue;
   let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;
   const cols=['#f59e0b','#38bdf8','#f472b6','#a78bfa','#34d399'];
@@ -1454,6 +1462,11 @@ function validateSmartControl(scenes,control){
    if(identity.has(key)&&identity.get(key)!==sig)checks.continuity.push(key+' identitas berubah di shot '+(i+1));
    identity.set(key,sig);
    if(Math.abs(o.x)>1.85||o.z>2||o.scale>.95)checks.spatial.push('Shot '+(i+1)+': '+o.name+' berpotensi terpotong frame')}
+  for(let a=0;a<chars.length;a++)for(let b=a+1;b<chars.length;b++){
+   const A=chars[a],B=chars[b];
+   if(Math.abs(A.z-B.z)<.9&&Math.abs(A.x-B.x)<(A.scale+B.scale)*.62)
+    checks.spatial.push('Shot '+(i+1)+': '+A.name+' tumpang tindih '+B.name)}
+  if(sc.camera?.move&&sc.camera.move!=='none')checks.spatial.push('Shot '+(i+1)+': kamera belum terkunci')
   for(const s of shot.subjects)
    if(!chars.some(o=>smartNameMatches(o.name,s)))checks.presence.push('Shot '+(i+1)+': subjek '+s.name+' hilang');
   if(shot.action&&shot.subjects.length){
@@ -1477,10 +1490,20 @@ function applySmartControl(scenes,control){
   sc.objects=sc.objects.filter(o=>!['character','cat','yusup','crocodile'].includes(o.type)||
    shot.subjects.some(s=>smartNameMatches(o.name,s)));
   if(sc.objects.length<before)corrections.push('Shot '+(i+1)+': karakter tak relevan dihapus ('+(before-sc.objects.length)+')');
+  // 1b) dedupe: satu nama karakter / satu jenis prop target per shot
+  {const seenName=new Set(),seenProp=new Set();
+   sc.objects=sc.objects.filter(o=>{
+    if(['character','cat','yusup','crocodile'].includes(o.type)){
+     if(seenName.has(o.name)){corrections.push('Shot '+(i+1)+': duplikat '+o.name+' dihapus');return false}
+     seenName.add(o.name);return true}
+    if(['plank','rope','fish','ball','book','phone'].includes(o.type)){
+     if(seenProp.has(o.type)){corrections.push('Shot '+(i+1)+': duplikat prop '+o.type+' dihapus');return false}
+     seenProp.add(o.type)}
+    return true})}
   // 2) presence + identity + compliance
   shot.subjects.forEach((s,si)=>{
    const reg=control.registry.find(r=>r.id===s.id)||s;
-   let objs=sc.objects.filter(o=>smartNameMatches(o.name,s));
+   let objs=sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type)&&smartNameMatches(o.name,s));
    if(!objs.length){
     const o={type:s.type,name:s.name,color:reg.color,outfit:reg.outfit,hair:reg.hair,
      anim:si===0?(shot.action||'idle'):'idle',expression:'happy',
@@ -1494,7 +1517,36 @@ function applySmartControl(scenes,control){
      if(!/ \d+$/.test(o.name)){o.color=reg.color;o.outfit=reg.outfit;o.hair=reg.hair;
       corrections.push('Shot '+(i+1)+': identitas '+o.name+' dikunci registry')}}});
    if(si===0&&shot.action)objs.forEach(o=>{if(o.anim!==shot.action){
-    o.anim=shot.action;corrections.push('Shot '+(i+1)+': anim '+o.name+' -> '+shot.action)}})});
+    o.anim=shot.action;corrections.push('Shot '+(i+1)+': anim '+o.name+' -> '+shot.action)}});
+   if(si>0&&shot.secondary_actions[si-1])objs.forEach(o=>{o.anim=shot.secondary_actions[si-1].action})});
+  // 2b) STAGING SOLVER v6.8: slot deterministik anti-tumpang-tindih.
+  // Karakter hanya dari prompt (sudah difilter), tiap karakter slot sendiri,
+  // skala mengecil seiring jumlah, keyframe digeser mengikuti slot.
+  {const chars=sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type));
+   const land=chars.filter(o=>o.type!=='crocodile');
+   const slots=land.length<=1?[0]:land.length===2?[-.95,.95]:land.length===3?[-1.35,0,1.35]:
+    land.map((_,k)=>-1.5+k*(3/Math.max(1,land.length-1)));
+   const scale=land.length<=1?.82:land.length===2?.76:land.length===3?.66:.56;
+   land.forEach((o,k)=>{
+    const onDeck=o.anim==='cross'&&o.y>1; // anak di dek jembatan: y/z keyframe dipertahankan
+    const nx=slots[k],dx=nx-o.x;
+    if(Math.abs(dx)>.01||Math.abs(o.scale-scale)>.01)
+     corrections.push('Shot '+(i+1)+': staging '+o.name+' -> slot x='+nx.toFixed(2)+' skala '+scale);
+    o.x=nx;o.scale=onDeck?Math.min(scale,.68):scale;o.rotY=nx<0?.12:nx>0?-.12:0;
+    if(!onDeck){o.z=.85;if(o.anim!=='cross')o.y=Math.min(o.y||0,.0)}
+    (o.keyframes||[]).forEach(kf=>{kf.x=(kf.x??nx)+dx;kf.scale=o.scale})});
+   chars.filter(o=>o.type==='crocodile').forEach(o=>{
+    o.scale=Math.min(o.scale||.72,.72);o.z=-.6;o.y=.12;
+    o.x=Math.max(-1.25,Math.min(1.25,o.x||0));
+    (o.keyframes||[]).forEach(kf=>{kf.z=-.6;kf.y=.12;kf.scale=o.scale;
+     kf.x=Math.max(-1.45,Math.min(1.45,kf.x??o.x))})});
+   // prop non-attach jangan di tengah menutupi aktor: geser ke slot kosong tepi
+   sc.objects.filter(o=>!['character','cat','yusup','crocodile'].includes(o.type)&&!o.attach&&
+     !['river','bridge','sea','lake','tree','house','mountain','city','village','forest','kitchen','school','market','office','garden','castle','mosque','church','hospital','station','airport','farm','beach','island','volcano','waterfall'].includes(o.type))
+    .forEach((o,k)=>{if(Math.abs(o.x)<.55&&o.z>-.2){o.x=k%2?1.55:-1.55;o.z=.35;
+      (o.keyframes||[]).forEach(kf=>{if(Math.abs(kf.x??0)<.55)kf.x=o.x})}});
+   sc.camera={...(sc.camera||{}),view:sc.camera?.view||'front',move:'none',
+    targetY:sc.camera?.targetY??1.35}}
   // 3) target presence + kontak awal-proses-akhir (keyframe prop)
   if(shot.target&&!['river','bridge','sea','lake','tree','house','mountain'].includes(shot.target.type)&&
      !sc.objects.some(o=>o.type===shot.target.type)){
@@ -1502,9 +1554,25 @@ function applySmartControl(scenes,control){
    const mx=main?main.x:0,mz=main?main.z:1.35,dur=sc.duration||6;
    sc.objects.push({type:shot.target.type,name:shot.target.word.replace(/\b\w/g,c=>c.toUpperCase()),
     color:(typeof defaultColors!=='undefined'&&defaultColors[shot.target.type])||'#f59e0b',
-    anim:shot.action||'idle',x:mx,y:1.15,z:mz+.3,scale:.62,
-    keyframes:[{t:0,x:mx,y:1.05,z:mz+.3,scale:.62},{t:dur*.5,x:mx,y:1.55,z:mz+.3,scale:.62},{t:dur,x:mx,y:1.3,z:mz+.3,scale:.62}]});
+    anim:shot.action||'idle',x:mx,y:1.15,z:mz+.3,scale:.62});
    corrections.push('Shot '+(i+1)+': target '+shot.target.word+' ditambahkan menempel subjek')}
+  // 3b) PROP ATTACHMENT generik: target menempel tangan/moncong, bukan tebakan
+  {const ATTACH_ACTIONS=['lift','install','hold','throw','pull','push','eat','drink','bite'];
+   if(shot.target&&ATTACH_ACTIONS.includes(shot.action)){
+    const prop=sc.objects.find(o=>o.type===shot.target.type);
+    const actors=shot.subjects.map(s=>sc.objects.find(o=>smartNameMatches(o.name,s))).filter(Boolean);
+    if(prop&&actors.length&&!prop.attach){
+     if(shot.action==='bite')prop.attach={refs:[{to:actors[0].name,anchor:'snout'}],offset:[.2,-.48,.05]};
+     else if(['lift','install'].includes(shot.action)&&actors.length>1)
+      prop.attach={refs:[{to:actors[0].name,anchor:'handR'},{to:actors[1].name,anchor:'handL'}],offset:[0,-.3,.08]};
+     else if(shot.action==='lift')
+      prop.attach={refs:[{to:actors[0].name,anchor:'handL'},{to:actors[0].name,anchor:'handR'}],offset:[0,-.2,.05]};
+     else prop.attach={refs:[{to:actors[0].name,anchor:'handR'}],offset:[0,-.28,.08]};
+     if(shot.action==='throw'){const a=actors[0];
+      prop.attach.releaseAt=.42;prop.attach.landAt=.88;
+      prop.attach.from=[a.x+.35,1.9,1.1];prop.attach.to=[a.x<0?1.6:-1.6,.2,-.4];prop.attach.arc=1.0}
+     prop.keyframes=[];
+     corrections.push('Shot '+(i+1)+': prop '+shot.target.word+' attach ke '+actors[0].name)}}}
   // 4) spatial clamp anti-terpotong
   for(const o of sc.objects){
    if(['character','cat','yusup','crocodile'].includes(o.type)){
@@ -2542,12 +2610,13 @@ function promptToProject(raw){
    const yusup=(anim,expr,x,z,scale)=>({type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim,expression:expr,x,y:0,z,rotY:.1,scale});
    const warga=(anim,expr,x,z,scale)=>({type:'character',name:'Warga',color:'#38bdf8',outfit:'#2563eb',hair:'cap',anim,expression:expr,x,y:0,z,rotY:-.1,scale});
    const oyen=(anim,expr,x,z,scale)=>({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim,expression:expr,x,y:0,z,rotY:.12,scale});
+   const subs=smartSubjectsIn(chunk).map(x=>x.name);
+   const hasSub=n=>subs.includes(n);
    if(actLift){
-    objs.push(croc(-1.15,-.55,'swim'));
-    objs.push(yusup('lift','determined',0,1.1,.8));
+    if(hasSub('Buaya'))objs.push(croc(-1.15,-.55,'swim'));
+    if(hasSub('Yusup')){objs.push(yusup('lift','determined',0,1.1,.8));
     objs.push({type:'plank',name:'Papan Kayu Diangkat',color:'#d97706',anim:'lift',x:0,y:1.6,z:1.35,scale:.72,
-     attach:{refs:[{to:'Yusup',anchor:'handL'},{to:'Yusup',anchor:'handR'}],offset:[0,-.2,.05]},
-     keyframes:[{t:0,x:0,y:.7,z:1.35,scale:.72},{t:duration*.45,x:0,y:2.15,z:1.3,scale:.72},{t:duration,x:0,y:2.1,z:1.3,scale:.72}]});
+     attach:{refs:[{to:'Yusup',anchor:'handL'},{to:'Yusup',anchor:'handR'}],offset:[0,-.2,.05]}})}
    }else if(actBite){
     // buaya aktor utama di sungai tengah; tali menempel moncongnya
     objs.push(croc(-1.05,-.55,'bite',.78));
@@ -2555,38 +2624,40 @@ function promptToProject(raw){
      attach:{refs:[{to:'Buaya',anchor:'snout'}],offset:[.2,-.48,.05]},
      keyframes:[{t:0,x:.5,y:.1,z:-.5,scale:.66},{t:duration,x:.95,y:.12,z:-.5,scale:.66}]});
    }else if(actThrow){
-    objs.push(croc(.85,-1.5,'swim',.72));
-    objs.push(oyen('throw','determined',-.35,1.1,.8));
+    if(hasSub('Buaya'))objs.push(croc(.85,-1.5,'swim',.72));
+    if(hasSub('Oyen'))objs.push(oyen('throw','determined',-.35,1.1,.8));
     // ikan menempel cakar kanan sampai releaseAt, lalu busur ke sungai kiri
-    objs.push({type:'fish',name:'Ikan Mainan Dilempar',color:'#fb923c',anim:'throw',x:.15,y:1.7,z:1.35,scale:.46,
+    if(hasSub('Oyen'))objs.push({type:'fish',name:'Ikan Mainan Dilempar',color:'#fb923c',anim:'throw',x:.15,y:1.7,z:1.35,scale:.46,
      attach:{refs:[{to:'Oyen',anchor:'handR'}],offset:[0,-.32,.05],releaseAt:.42,landAt:.88,from:[.1,2.05,1.25],to:[-1.8,.18,-.55],arc:1.05},
      keyframes:[{t:0,x:.15,y:1.7,z:1.35,scale:.46},{t:duration*.55,x:-.9,y:2.6,z:.4,scale:.46},{t:duration,x:-1.8,y:.18,z:-.55,scale:.46}]});
    }else if(actInstall){
-    objs.push(yusup('install','determined',-.82,1.1,.78),warga('install','determined',.82,1.1,.78));
-    // papan menempel tangan dalam kedua aktor (kanan Yusup + kiri Warga)
-    objs.push({type:'plank',name:'Papan Terakhir Dipasang',color:'#d97706',anim:'install',x:0,y:1.05,z:1.45,scale:.76,
-     attach:{refs:[{to:'Yusup',anchor:'handR'},{to:'Warga',anchor:'handL'}],offset:[0,-.36,.08]},
-     keyframes:[{t:0,x:0,y:1.25,z:1.45,scale:.76},{t:duration,x:0,y:.85,z:1.4,scale:.76}]});
+    if(hasSub('Yusup'))objs.push(yusup('install','determined',-.82,1.1,.78));
+    if(hasSub('Warga'))objs.push(warga('install','determined',.82,1.1,.78));
+    // papan menempel tangan aktor yang benar-benar disebut prompt
+    const refs=[];if(hasSub('Yusup'))refs.push({to:'Yusup',anchor:'handR'});
+    if(hasSub('Warga'))refs.push({to:'Warga',anchor:'handL'});
+    if(refs.length)objs.push({type:'plank',name:'Papan Terakhir Dipasang',color:'#d97706',anim:'install',x:0,y:1.05,z:1.45,scale:.76,
+     attach:{refs,offset:[0,-.36,.08]}});
    }else if(last||actCross){
-    objs.push(croc(1.25,1.75,'swim',.62));
+    if(hasSub('Buaya'))objs.push(croc(1.25,1.45,'swim',.62));
     // dua anak di atas dek (y=1.26) menyeberang menghadap kamera sambil melambai,
     // berhenti sebelum foreground agar tidak terpotong
-    for(const [nm,xx,cc,oo,hh] of [['Anak Desa 1',-.42,'#f59e0b','#dc2626','bow'],['Anak Desa 2',.42,'#38bdf8','#2563eb','cap']])
+    if(hasSub('Anak Desa'))for(const [nm,xx,cc,oo,hh] of [['Anak Desa 1',-.42,'#f59e0b','#dc2626','bow'],['Anak Desa 2',.42,'#38bdf8','#2563eb','cap']])
      objs.push({type:'character',name:nm,color:cc,outfit:oo,hair:hh,anim:'cross',expression:'excited',x:xx,y:1.26,z:-1.75,rotY:0,scale:.68,
       keyframes:[{t:0,x:xx,y:1.26,z:-1.75,rotY:0,scale:.68},
                  {t:duration*.55,x:xx,y:1.26,z:-.1,rotY:0,scale:.68},
                  {t:duration,x:xx,y:1.26,z:.95,rotY:0,scale:.68}]});
    }else{
-    objs.push(croc(-1.1,-.5,'swim'));
-    objs.push(yusup('stand','happy',0,1.1,.8));
-    objs.push(oyen('wave','happy',-1.72,1.75,.5),warga('wave','happy',1.72,1.75,.5));
+    // kosong bila tidak disebut prompt: tidak ada karakter fallback
+    if(hasSub('Buaya'))objs.push(croc(-1.1,-.5,'swim'));
+    if(hasSub('Yusup'))objs.push(yusup('stand','happy',0,1.1,.8));
+    if(hasSub('Oyen'))objs.push(oyen('wave','happy',-1.35,1.1,.66));
+    if(hasSub('Warga'))objs.push(warga('wave','happy',1.35,1.1,.66));
    }
    if(stage===0&&has('perahu'))objs.push({type:'boat',name:'Perahu Kecil',color:'#b45309',anim:'idle',x:2.15,y:-.05,z:-.7,rotY:-.4,scale:.4});
    return objs}
   const local=promptObjectsIn(chunk);
-  const merged=[...local];
-  const explicitScenes=/adegan\s*\d+/i.test(text);
-  if(!explicitScenes)for(const f of globalFound)if(!merged.some(x=>x.type===f.type))merged.push(f);
+  const merged=[...local]; // v6.8: hanya benda shot ini, bukan global prompt
   // topik jelas: benda utama selalu tampil, jangan diganti Oyen
   const objs=[];
   const mainType=balloonTopic?'balloon':(merged[0]?.type||null);
@@ -2594,12 +2665,12 @@ function promptToProject(raw){
   ordered.slice(0,8).forEach((f,idx)=>{
    const type=f.type;const isMain=idx===0;
    const cat=CATALOG[type]?.[2];
-   let x=isMain?0:[-3.2,3.2,-2.4,2.5,-3.8,3.8,0][idx-1]||0;
+   let x=isMain?0:[-1.85,1.85,-1.35,1.35,-2.1,2.1,0][idx-1]||0;
    let y=0,z=isMain?.4:-1.8-(idx%3)*.55,scale=isMain?1.02:.8;
    if(type==='balloon'){y=i===1?.55:.25;scale=1.18}
    if(['plane','helicopter','rocket','sun','moon','rainbow','wind','cloud','star'].includes(type)){y=1.6+(idx%2)*.7;z=-2.4}
    if(['saturn','earth','jupiter'].includes(type)){y=1.9;z=-2.2;scale=1.05}
-   if(cat==='place'||type==='mountain'||type==='house'||type==='tree'){z=-3.1;scale=1.08;if(!isMain)x=idx%2?3.4:-3.4}
+   if(cat==='place'||type==='mountain'||type==='house'||type==='tree'){z=-3.1;scale=1.0;if(!isMain)x=idx%2?2.15:-2.15}
    if(cat==='animal'||type==='cat'){z=.9;scale=.95}
    if(cat==='food'||cat==='tool'){z=1.25;scale=.9}
    const obj={type,name:labels[type]||f.word,color:defaultColors[type]||'#f59e0b',
@@ -2610,21 +2681,10 @@ function promptToProject(raw){
                    {t:duration,x:2.1,y:y+(balloonTopic?.55:.15),z,rotY:-.12,scale}];
     obj.x=-2.1}
    objs.push(obj)});
-  if(heroMentioned&&!objs.some(o=>['cat','yusup','character'].includes(o.type))){
-   if(has('yusup'))objs.push({type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:detectAction(chunk)?.code||'wave',expression:detectAction(chunk)?.expression||'happy',x:-2.25,y:0,z:1.15,rotY:.3,scale:.78});
-   if(has('oyen','kucing')&&!objs.some(o=>o.type==='cat'))
-    objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:detectAction(chunk)?.code||mainAnim,expression:detectAction(chunk)?.expression||mood,x:-2.15,y:0,z:1.15,rotY:.3,scale:.78});
-   if(has('sahabat','teman'))
-    objs.push({type:'character',name:'Sahabat',color:'#38bdf8',outfit:'#7c3aed',hair:'cap',anim:detectAction(chunk)?.code||'wave',expression:detectAction(chunk)?.expression||'happy',x:2.25,y:0,z:1.15,rotY:-.3,scale:.78});
-  }
-  if(!objs.length)objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:detectAction(chunk)?.code||mainAnim,expression:detectAction(chunk)?.expression||mood,x:0,y:0,z:.6,scale:.95});
-  if(balloonTopic){
-   if(!objs.some(o=>o.type==='cloud'))objs.push({type:'cloud',name:'Awan',color:'#ffffff',anim:'idle',x:-3,y:2.5,z:-3,scale:1.05});
-   if(i===2&&!objs.some(o=>o.type==='mountain'))objs.push({type:'mountain',name:'Gunung',color:'#64748b',anim:'idle',x:-3.6,y:0,z:-3.4,scale:1.15});
-   if(i===2&&!objs.some(o=>o.type==='village'))objs.push({type:'village',name:'Desa',color:'#f4d58d',anim:'idle',x:3.2,y:0,z:-3.2,scale:1});
-  }
-  missing.forEach((name,idx)=>objs.push({type:'missing',name:name.replace(/\b\w/g,c=>c.toUpperCase()),
-   color:'#f59e0b',anim:'idle',x:idx%2?2.8:-2.8,y:.25,z:.8,scale:.95}));
+  // karakter ditambahkan applySmartControl dari registry shot ini saja;
+  // tidak ada hero global, tidak ada Oyen fallback, kosong bila tak disebut.
+  promptMissingIn(chunk,local).forEach((name,idx)=>objs.push({type:'missing',name:name.replace(/\b\w/g,c=>c.toUpperCase()),
+   color:'#f59e0b',anim:'idle',x:idx%2?1.55:-1.55,y:.25,z:.35,scale:.8}));
   return objs}
  const sceneNames=(has('jembatan')&&has('sungai'))?chunks.map(c=>{const a=detectAction(c)?.code;return a==='lift'?'Yusup Mengangkat Papan':a==='bite'?'Buaya Menggigit Tali':a==='throw'?'Oyen Melempar Ikan':a==='install'?'Memasang Papan Terakhir':a==='cross'?'Anak Menyeberang':'Pembangunan Jembatan'}):balloonTopic?['Balon Udara di Langit Pagi','Api dan Angin','Melewati Pegunungan dan Desa']:
   chunks.map((_,i)=>'Adegan '+(i+1));
@@ -2635,7 +2695,7 @@ function promptToProject(raw){
   sky,ground,light:space?2.8:2.4,space,surface:(water&&!bridgeTopic)?'water':undefined,
   composition:bridgeTopic?'bridge':undefined,hideDecor:bridgeTopic||undefined,
   camera:bridgeTopic?{view:'bridge',move:'none',targetY:1.35}
-    :{view:space?'space':'front',move:['zoom-soft','zoom-soft','pan'][i%3],targetY:balloonTopic?2.1:1.4},
+    :{view:space?'space':'front',move:'none',targetY:balloonTopic?2.1:1.4},
   tts:{enabled:true,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
   objects:objectsFor(chunk,i,durations[i])}));
  const smartControl=applySmartControl(scenes,parseSmartControl(text,chunks,durations));
