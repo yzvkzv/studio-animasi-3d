@@ -33,7 +33,7 @@ def font(size, bold=True):
 def rrect(d, box, radius=0, **kw):
     """rounded_rectangle aman: radius tidak pernah melebihi setengah sisi."""
     x0, y0, x1, y1 = box
-    r = max(0, min(radius, (x1-x0)/2 - 1, (y1-y0)/2 - 1))
+    r = max(0, min(radius, (x1-x0)/2 - 2, (y1-y0)/2 - 2))
     d.rounded_rectangle(box, radius=r, **kw)
 
 
@@ -134,6 +134,8 @@ def camera_state(scene, lt, dur):
     scale, ox, oy = 1.0, 0.0, 0.0
     if move == 'zoom':
         scale = 1.0 + 0.22 * u; oy = 0.03 * u
+    elif move == 'zoom-soft':  # adegan jembatan: kamera hampir tetap
+        scale = 1.0 + 0.04 * u
     elif move == 'pan':
         ox = -0.06 + 0.12 * u
     elif move == 'orbit':
@@ -211,7 +213,7 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
     elif typ in ('plane','helicopter','rocket'):
         cy=base-185*s+bob
         if typ=='rocket':
-            d.rounded_rectangle([cx-48*s,cy-105*s,cx+48*s,cy+105*s],radius=int(42*s),fill=col)
+            rrect(d,[cx-48*s,cy-105*s,cx+48*s,cy+105*s],radius=int(42*s),fill=col)
             d.polygon([(cx-48*s,cy-88*s),(cx+48*s,cy-88*s),(cx,cy-178*s)],fill=(220,38,38))
             d.ellipse([cx-24*s,cy-58*s,cx+24*s,cy-10*s],fill=(56,189,248),outline=(51,65,85),width=max(2,int(4*s)))
             for sx in (-1,1):d.polygon([(cx+sx*42*s,cy+55*s),(cx+sx*92*s,cy+125*s),(cx+sx*38*s,cy+118*s)],fill=(220,38,38))
@@ -291,8 +293,8 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
         cy=base-52*s+bob*.4
         d.ellipse([cx-150*s,cy-42*s,cx+105*s,cy+42*s],fill=col)
         d.polygon([(cx-135*s,cy),(cx-225*s,cy-28*s),(cx-225*s,cy+30*s)],fill=mix(col,(0,0,0),.15))
-        d.rounded_rectangle([cx+78*s,cy-30*s,cx+205*s,cy+22*s],radius=int(16*s),fill=col)
-        d.rounded_rectangle([cx+82*s,cy+12*s,cx+198*s,cy+38*s],radius=int(12*s),fill=(134,239,172))
+        rrect(d,[cx+78*s,cy-30*s,cx+205*s,cy+22*s],radius=int(16*s),fill=col)
+        rrect(d,[cx+82*s,cy+12*s,cx+198*s,cy+38*s],radius=int(12*s),fill=(134,239,172))
         for i in range(6):
             x=cx+(105+i*16)*s;d.polygon([(x,cy+12*s),(x+12*s,cy+12*s),(x+6*s,cy+30*s)],fill=(255,255,255))
         for sx in (-24,24):
@@ -444,13 +446,63 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
             rrect(d,[cx-72*s,base-144*s,cx+72*s,base],radius=int(14*s),fill=col)
     pass  # tanpa label nama: film bersih, label hanya untuk aset hilang
 
+def draw_bridge_crossing(d, W, H, obj, t):
+    """Dek jembatan searah jalan: trapezoid foreground -> latar menyeberangi
+    pita sungai H*.670-.780. Tahapan: 0 tiang, 1 papan setengah, 2 selesai."""
+    stage = obj.get('stage', 2)
+    if stage is None: stage = 2
+    def deck(u):  # u=0 ujung dekat (foreground), u=1 ujung seberang
+        return (H * (0.795 - 0.140 * u), W * (0.082 - 0.040 * u))
+    # tiang berpasangan turun ke sungai
+    for u in (0.16, 0.42, 0.68, 0.90):
+        y, half = deck(u)
+        pw = W * 0.016 * (1 - 0.4 * u)
+        for sgn in (-1, 1):
+            x = W/2 + sgn * half * 0.82
+            d.rectangle([x - pw/2, y, x + pw/2, min(H*0.783, y + H*0.075)],
+                        fill=(107, 68, 35, 255))
+        d.rectangle([W/2 - half, y + H*0.004, W/2 + half, y + H*0.014],
+                    fill=(124, 74, 33, 255))
+    if stage == 2:
+        # ramp menyambung dek ke jalan kedua tepi
+        y0, h0 = deck(0); y1, h1 = deck(1)
+        d.polygon([(W/2-h0, y0), (W/2+h0, y0), (W/2+W*0.098, H*0.842),
+                   (W/2-W*0.098, H*0.842)], fill=(180, 83, 9, 255))
+        d.polygon([(W/2-h1, y1), (W/2+h1, y1), (W/2+W*0.052, H*0.628),
+                   (W/2-W*0.052, H*0.628)], fill=(180, 83, 9, 255))
+    # papan bertahap dari tepi dekat menuju seberang
+    planks = 2 if stage == 0 else 7 if stage == 1 else 13
+    for i in range(planks):
+        u = i / 12
+        y, half = deck(u)
+        th = H * (0.017 - 0.008 * u)
+        d.polygon([(W/2-half, y), (W/2+half, y), (W/2+half*0.985, y+th),
+                   (W/2-half*0.985, y+th)],
+                  fill=(161, 98, 7, 255) if i % 2 else (180, 83, 9, 255),
+                  outline=(107, 68, 35, 255))
+    if stage == 2:
+        for sgn in (-1, 1):
+            y0, h0 = deck(0); y1, h1 = deck(1)
+            d.line([W/2 + sgn*h0, y0 - H*0.052, W/2 + sgn*h1, y1 - H*0.030],
+                   fill=(124, 74, 33, 255), width=max(3, W//180))
+            for i in range(7):
+                u = i / 6; y, half = deck(u)
+                top = y - H * (0.052 - 0.022 * u)
+                d.line([W/2 + sgn*half, y, W/2 + sgn*half, top],
+                       fill=(212, 175, 55, 255), width=max(2, W//260))
+    else:
+        y0, h0 = deck(0); y1, h1 = deck(1)
+        d.line([W/2 + h0, y0 - H*0.04, W/2 + h1, y1 - H*0.024],
+               fill=(253, 230, 138, 255), width=max(2, W//300))
+
 # ---------- objek ----------
-def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, phase='body'):
+def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, phase='body', comp=None):
     p = pose(obj, t); ph = obj.get('phase', 0); anim = obj.get('anim', 'idle')
     x, y = p['x'], p['y']
     squash_x = squash_y = 1.0
     if anim == 'walk':
-        x += math.sin(t * 1.25 + ph) * 1.15
+        if not obj.get('keyframes'):
+            x += math.sin(t * 1.25 + ph) * 0.55
         y += abs(math.sin(t * 6 + ph)) * .09
         squash_y = 1 + math.sin(t * 12 + ph) * .03; squash_x = 2 - squash_y
     elif anim == 'jump':
@@ -469,12 +521,27 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         y += math.sin(t * 2 + ph) * .035  # napas
         squash_y = 1 + math.sin(t * 2 + ph) * .012
     cam_s, cam_ox, cam_oy = cam
-    depth = 1 / (1 + max(-2, p['z']) * 0.08)
-    cx = W/2 + (x * (W/11) * depth - cam_ox * W * (0.55 + 0.45 * depth)) * cam_s
-    ground = (H * 0.82 - p['z'] * H * 0.018 + cam_oy * H) * cam_s + H * (1 - cam_s) * 0.82
-    s = p['scale'] * depth * (W/720) * cam_s
-    sx, sy = s * squash_x, s * squash_y
-    base = ground - y * H * 0.09 * cam_s
+    if comp == 'bridge':
+        # Proyeksi komposisi jembatan: z besar = foreground (bawah layar),
+        # z kecil = tepi seberang (atas), sama seperti dunia Three.js.
+        # Sungai pita di H*.670-.780, dek menyeberang di tengah searah jalan.
+        u = clamp((3.4 - p['z']) / 6.6)
+        k = 1 / (1 + max(0.0, 2.2 - p['z']) * 0.09)
+        cx = W/2 + x * (W/7.2) * k * cam_s
+        ground = (H * 0.875 - (u ** 0.85) * H * 0.24) * cam_s + H * (1 - cam_s) * 0.75
+        s = p['scale'] * k * (W/720) * 1.35 * cam_s
+        if obj.get('type') == 'crocodile': s *= 0.82
+        sx, sy = s * squash_x, s * squash_y
+        base = ground - y * H * (0.013 - 0.006 * u) * cam_s
+        if obj.get('type') in ('crocodile', 'boat'):
+            base += H * 0.025  # terkunci rendah di pita sungai, di bawah dek
+    else:
+        depth = 1 / (1 + max(-2, p['z']) * 0.08)
+        cx = W/2 + (x * (W/11) * depth - cam_ox * W * (0.55 + 0.45 * depth)) * cam_s
+        ground = (H * 0.82 - p['z'] * H * 0.018 + cam_oy * H) * cam_s + H * (1 - cam_s) * 0.82
+        s = p['scale'] * depth * (W/720) * cam_s
+        sx, sy = s * squash_x, s * squash_y
+        base = ground - y * H * 0.09 * cam_s
     col = hexrgb(obj.get('color', '#f59e0b'))
     typ = obj.get('type', 'box')
     # bayangan kontak: menyusut & memudar saat objek terangkat dari permukaan
@@ -494,6 +561,8 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
             d.ellipse([cx - 26*s, ground + 8*s, cx + 26*s, ground + 44*s],
                       fill=col + (26,))
     if phase == 'shadow':
+        if comp == 'bridge' and typ in ('river', 'bridge'):
+            return
         if typ == 'star':
             cy = base - 120*s + math.sin(t * 2 + ph) * 10 * s; r = 88 * s
             d.ellipse([cx-r*1.3, cy-r*1.3, cx+r*1.3, cy+r*1.3], fill=(255, 217, 77, 34))
@@ -716,6 +785,18 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         f=font(max(16,int(25*s))); tw=d.textlength(label,font=f)
         rrect(d,[cx-tw/2-14*s,cy-h-58*s,cx+tw/2+14*s,cy-h-8*s],radius=int(12*s),fill=(0,0,0,215),outline=(212,175,55),width=max(2,int(3*s)))
         d.text((cx,cy-h-33*s),label,font=f,fill=(255,247,223),anchor='mm')
+    elif comp == 'bridge' and typ == 'river':
+        # detail aliran di atas pita sungai latar (tanpa menutup buaya)
+        for edge_y in (0.673, 0.777):
+            d.line([0, H*edge_y, W, H*edge_y], fill=(186, 230, 253, 200),
+                   width=max(2, W//300))
+        for i in range(9):
+            fx = ((i / 9 + t * 0.012) % 1.1 - 0.05) * W
+            fy = H * (0.693 + 0.062 * ((i * 37) % 3) / 2)
+            d.line([fx, fy, fx + W*0.07, fy], fill=(224, 242, 254, 170),
+                   width=max(2, W//320))
+    elif comp == 'bridge' and typ == 'bridge':
+        draw_bridge_crossing(d, W, H, obj, t)
     elif typ in CATALOG_TYPES:
         draw_catalog(d,cx,base,s,typ,col,t,ph,obj)
     else:  # box, model, lainnya
@@ -781,19 +862,34 @@ def render_frame(proj, scene, lt, W, H, assets, bg_cache, dur=None, audio_dur=No
             for dx, rr in ((-1.1, .75), (0, 1), (1.1, .8)):
                 d.ellipse([bx+(dx-rr)*r, by-rr*r*.62, bx+(dx+rr)*r, by+rr*r*.62],
                           fill=(255, 255, 255, 205))
+        bridge_comp = scene.get('composition') == 'bridge'
+        if bridge_comp:
+            # tepi seberang, pita sungai, tepi dekat, jalan searah dek.
+            # Tanpa gunung/rumah pengganggu (hideDecor).
+            d.rectangle([0, H*.600, W, H*.670], fill=mix(ground, (0,0,0), .18) + (255,))
+            d.polygon([(W*.465, H*.600), (W*.535, H*.600), (W*.555, H*.670),
+                       (W*.445, H*.670)], fill=(231, 200, 115, 255))
+            d.rectangle([0, H*.670, W, H*.780], fill=(56, 160, 220, 255))
+            d.rectangle([0, H*.670, W, H*.697], fill=(38, 132, 199, 255))
+            d.rectangle([0, H*.780, W, H], fill=ground + (255,))
+            d.polygon([(W*.425, H*.780), (W*.575, H*.780), (W*.71, H),
+                       (W*.29, H)], fill=(231, 200, 115, 255))
         # gunung jauh + bukit (parallax bertingkat)
         mtn = mix(sky, (70, 90, 130), .55)
         off = -cam_ox * W * .35
-        for mx, mh in ((.08, .30), (.42, .38), (.78, .27)):
+        for mx, mh in (() if bridge_comp or scene.get('hideDecor') else ((.08, .30), (.42, .38), (.78, .27))):
             d.polygon([(W*(mx-.30)+off, H*.82), (W*(mx+.30)+off, H*.82), (W*mx+off, H*(.82-mh))],
                       fill=mtn + (170,))
             d.polygon([(W*(mx-.055)+off, H*(.82-mh+.075)), (W*(mx+.055)+off, H*(.82-mh+.075)),
                        (W*mx+off, H*(.82-mh))], fill=(255, 255, 255, 200))
         hill = mix(ground, (47, 140, 80), .65) if water else ground
         off2 = -cam_ox * W * .55
-        d.ellipse([-W*.30+off2, H*.60, W*.48+off2, H*1.04], fill=mix(hill, (0,0,0), .30) + (255,))
-        d.ellipse([W*.52+off2, H*.58, W*1.34+off2, H*1.04], fill=mix(hill, (0,0,0), .18) + (255,))
-        if water:
+        if not bridge_comp:
+            d.ellipse([-W*.30+off2, H*.60, W*.48+off2, H*1.04], fill=mix(hill, (0,0,0), .30) + (255,))
+            d.ellipse([W*.52+off2, H*.58, W*1.34+off2, H*1.04], fill=mix(hill, (0,0,0), .18) + (255,))
+        if bridge_comp:
+            pass  # latar jembatan sudah digambar di atas
+        elif water:
             d.rectangle([0, H*.82, W, H], fill=(38, 116, 186, 255))
             for i in range(26):  # kilau gelombang bergerak
                 rng2 = random.Random(i * 31)
@@ -819,13 +915,13 @@ def render_frame(proj, scene, lt, W, H, assets, bg_cache, dur=None, audio_dur=No
     overlay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
     for obj in ordered:  # pass 1: bayangan kontak, riak, pantulan, pendar
-        draw_obj(od, img, obj, lt, W, H, assets, cam, water=water, phase='shadow')
+        draw_obj(od, img, obj, lt, W, H, assets, cam, water=water, phase='shadow', comp=scene.get('composition'))
     img = Image.alpha_composite(img, overlay)
     d = ImageDraw.Draw(img, 'RGBA')
     for obj in ordered:  # pass 2: badan objek
         speaking = bool(line) and speaker and str(obj.get('name', '')).lower() == speaker
-        draw_obj(d, img, obj, lt, W, H, assets, cam, speaking=speaking, water=water)
-    if not space and not water:
+        draw_obj(d, img, obj, lt, W, H, assets, cam, speaking=speaking, water=water, comp=scene.get('composition'))
+    if not space and not water and scene.get('composition') != 'bridge':
         # rumput depan (parallax tercepat) + bunga kecil
         rng = random.Random(99)
         for i in range(46):
@@ -946,6 +1042,11 @@ def main():
             tb = traceback.format_exc(); print(tb, flush=True)
             print('::error::' + tb.replace('%', '%25').replace(chr(10), '%0A')[-1500:], flush=True); raise
         return
+    if proj.get('film') == 'jembatan-buaya-test':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import jembatan_buaya_test
+        jembatan_buaya_test.render_film(proj, a.output, a.fps)
+        print('Selesai:', a.output); return
     if proj.get('film') == 'modal-goceng':
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import modal_goceng
