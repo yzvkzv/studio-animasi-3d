@@ -248,8 +248,13 @@ def main():
         for sc in scenes:
             dur=float(sc.get('duration') or 6); frames=int(round(dur*a.fps))
             for fi in range(frames):
-                frame=render_frame(proj,sc,fi/a.fps,W,H,assets,bg_cache)
-                ff.stdin.write(frame.tobytes())
+                frame=render_frame(proj,sc,fi/a.fps,W,H,assets,bg_cache).convert('RGB')
+                raw=frame.tobytes()
+                # ffmpeg input is declared rgb24: RGBA bytes here would shift
+                # every row and create severe vertical stripes.
+                if frame.size!=(W,H) or len(raw)!=W*H*3:
+                    raise ValueError(f'Frame RGB24 tidak valid: size={frame.size} bytes={len(raw)} expected={W*H*3}')
+                ff.stdin.write(raw)
         ff.stdin.close(); ff.wait()
         if ff.returncode: sys.exit('ffmpeg gagal')
     print('Selesai:',a.output)

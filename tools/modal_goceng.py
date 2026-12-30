@@ -192,12 +192,47 @@ def frame(t):
     nw,nh=int(720*zoom),int(1280*zoom); big=img.resize((nw,nh),Image.LANCZOS)
     x=int((nw-720)/2+pan); y=int((nh-1280)/2)
     return big.crop((x,y,x+720,y+1280))
+def rgb_frame_bytes(img):
+    """Return packed RGB24 bytes for ffmpeg rawvideo.
+
+    frame() returns RGBA. Feeding RGBA bytes to an ffmpeg input declared as
+    rgb24 shifts every row (4 bytes/pixel read as 3), producing severe
+    vertical stripes. Convert explicitly and validate the exact stride/size.
+    """
+    rgb=img.convert('RGB')
+    if rgb.size!=(720,1280):
+        raise ValueError(f'Ukuran frame salah: {rgb.size}, harus (720, 1280)')
+    raw=rgb.tobytes()
+    expected=720*1280*3
+    if len(raw)!=expected:
+        raise ValueError(f'Panjang frame RGB24 salah: {len(raw)}, harus {expected}')
+    return raw
+
+def verify_encoded_frame(output):
+    """Fail if the encoded MP4 does not resemble the source frame at t=5s."""
+    import io
+    proc=subprocess.run(['ffmpeg','-v','error','-ss','5','-i',output,
+        '-frames:v','1','-f','image2pipe','-vcodec','png','-'],
+        check=True,capture_output=True)
+    encoded=Image.open(io.BytesIO(proc.stdout)).convert('RGB')
+    source=frame(5).convert('RGB')
+    if encoded.size!=source.size:
+        raise SystemExit(f'Verifikasi frame gagal: ukuran {encoded.size} != {source.size}')
+    # Downsample for a fast mean absolute difference. Normal H.264 loss is
+    # small; stride corruption creates a very large difference.
+    a=encoded.resize((90,160)); b=source.resize((90,160))
+    diff=sum(abs(x-y) for x,y in zip(a.tobytes(),b.tobytes()))/len(a.tobytes())
+    print(f'Verifikasi frame t=5s: mean abs diff {diff:.2f}',flush=True)
+    if diff>25:
+        raise SystemExit(f'Verifikasi frame gagal: gambar rusak/stride mismatch (diff {diff:.2f})')
+
 def render_film(proj, output, fps, audio_path):
     global lines
     lines=proj.get('filmLines') or []
     proc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-r',str(fps),'-i','-','-i',audio_path,'-c:v','libx264','-pix_fmt','yuv420p','-crf','23','-preset','fast','-maxrate','1800k','-bufsize','3600k','-c:a','aac','-b:a','128k','-t','180',output],stdin=subprocess.PIPE)
     for i in range(180*fps):
-        proc.stdin.write(frame(i/fps).convert('RGB').tobytes())
+        proc.stdin.write(rgb_frame_bytes(frame(i/fps)))
         if i%480==0: print('frame',i,flush=True)
     proc.stdin.close(); proc.wait()
     if proc.returncode: raise SystemExit('ffmpeg gagal')
+    verify_encoded_frame(output)
