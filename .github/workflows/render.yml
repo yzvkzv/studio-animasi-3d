@@ -1,0 +1,44 @@
+name: Render MP4
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Path project JSON di repo
+        required: true
+        default: projects/contoh.json
+      fps:
+        description: FPS render
+        required: true
+        default: "24"
+  push:
+    paths:
+      - "projects/**.json"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg dan Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet Pillow
+      - name: Render MP4
+        run: |
+          PROJECT="${{ inputs.project }}"
+          FPS="${{ inputs.fps }}"
+          [ -z "$PROJECT" ] && PROJECT="projects/contoh.json"
+          [ -z "$FPS" ] && FPS="24"
+          python3 tools/render.py --project "$PROJECT" --output render.mp4 --fps "$FPS"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 render.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-animasi-3d-render
+          path: render.mp4
+          retention-days: 14
