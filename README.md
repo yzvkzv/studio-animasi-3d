@@ -140,3 +140,9 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Parser bernomor `Adegan/Shot/Scene 1–N` mempertahankan semua shot; target durasi dibagi sama rata (30 detik + 5 adegan = 5×6 detik).
 - Kamera jembatan lebih dekat; aktor/prop aksi besar di foreground: papan terangkat di atas kepala, buaya+tali di tengah, ikan besar meluncur, papan terakhir di depan, 2 anak besar menyeberang melambai.
 - Mode 3: proyeksi tinggi objek jembatan diperbaiki agar prop terangkat benar-benar naik di frame.
+
+## v6.2 — Anti-Cache + Aksi Tengah Frame
+
+- Meta no-store + redirect `?v=6.2` sekali agar browser tidak memakai salinan lama (header v6.0 saat kode sudah v6.1).
+- Staging Three.js: aktor utama di tengah foreground skala besar, prop di depan tangan (papan diangkat di atas kepala, papan terakhir di depan Yusup+Warga, ikan mulai di dekat kaki Oyen), buaya+tali besar di tengah, anak menyeberang di atas dek menghadap kamera sambil melambai. Tablet Yusup disembunyikan saat aksi tangan.
+- Kamera jembatan lebih dekat dan diam; rahang buaya berengsel.

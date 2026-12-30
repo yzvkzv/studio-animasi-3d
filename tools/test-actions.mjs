@@ -45,3 +45,9 @@ assert.ok(find(2,'Oyen').scale>=1 && find(2,'Ikan Mainan Dilempar').scale>=.5);
 assert.ok(find(3,'Papan Terakhir Dipasang').scale>=1.1);
 assert.ok(find(4,'Anak Desa 1').scale>=.85 && find(4,'Anak Desa 2').scale>=.85);
 console.log('BRIDGE COMPOSITION OK: 5x6s, aktor/prop besar foreground');
+// v6.2: anti-cache + staging tengah frame
+assert.ok(html.includes("v6.2") && html.includes("no-store") && html.includes("searchParams.set('v','6.2')"),'anti-cache v6.2 hilang');
+assert.equal(find(0,'Yusup').x,0); assert.ok(find(0,'Papan Kayu Diangkat').z>3);
+assert.ok(find(1,'Buaya').scale>=1.5 && find(1,'Tali Jembatan Digigit Buaya').scale>=1.5);
+assert.ok(find(4,'Anak Desa 1').keyframes.at(-1).z>2 && find(4,'Anak Desa 1').rotY===0);
+console.log('V6.2 STAGING OK: tengah frame, prop depan tangan, anak menghadap kamera di dek');
