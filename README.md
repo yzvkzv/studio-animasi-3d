@@ -250,3 +250,12 @@ Panduan: `RENDER-VITHREE.md`; lisensi: `THIRD-PARTY-NOTICES.md`.
 - Pemeriksaan regresi: `npm run test:prompt-quality` dan `npm run check:inline` (Node.js 20+).
 
 **Batas kemampuan:** generator prompt otomatis di browser masih deterministik/berbasis aturan dan renderer Three.js prosedural. Ini bukan model AI generatif yang memahami semua bahasa secara semantik atau menghasilkan gerak manusia realistis dari video. Integrasi API eksternal untuk generasi gambar/video memerlukan provider, kredensial, dan biaya/kuota tersendiri; rahasia API tidak boleh ditanam di GitHub Pages.
+
+
+## v8.0 — Narrative Story Beat Planner
+
+- Cerita tanpa penomoran adegan dipecah mengikuti urutan kalimat dan penghubung waktu seperti “lalu”, “kemudian”, dan “setelah itu”.
+- Subjek yang tidak disebut ulang pada aksi lanjutan dibawa dari klausa sebelumnya agar karakter tidak hilang saat prompt memakai kata ganti implisit.
+- Penomoran adegan eksplisit dari pengguna dipertahankan tanpa ditulis ulang.
+- Rencana beat sumber disimpan pada `smartControl.beat_plan` dan prompt asli disimpan pada `sourcePrompt`.
+- Pengujian regresi baru: `npm run test:story-beats`.
