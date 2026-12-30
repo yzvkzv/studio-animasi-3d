@@ -3102,7 +3102,7 @@ function buildNarrativeBeatPlan(raw){
  const source=String(raw||'').trim();
  if(!source)return {normalized:source,beats:[],warnings:['Prompt kosong.']};
  // Adegan bernomor eksplisit tidak boleh ditulis ulang.
- if(/(?:^|[\\n.!?]\\s*)(?:adegan|shot|scene)\\s*\\d{1,2}\\s*[:.\\-) ]/i.test(source))
+ if(/(^|\\n|[.!?]\\s*)(adegan|shot|scene)\\s*\\d{1,2}\\s*[:.)]/i.test(source))
   return {normalized:source,beats:[],warnings:[],preserved_explicit_scenes:true};
  const sentences=source.replace(/\\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[source];
  const beats=[];let previousSubjects=[];
