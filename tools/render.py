@@ -209,6 +209,14 @@ def main():
     ap.add_argument('--output',default='render.mp4'); ap.add_argument('--fps',type=int,default=24)
     a=ap.parse_args()
     proj=json.load(open(a.project,encoding='utf-8'))
+    if proj.get('film')=='modal-goceng':
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+        import modal_goceng
+        assets={x['id']:x for x in proj.get('assets') or []}
+        with tempfile.TemporaryDirectory() as tmp:
+            audio=scene_audio_file(assets['film-audio'],tmp)
+            modal_goceng.render_film(proj,a.output,a.fps,audio)
+        print('Selesai:',a.output); return
     scenes=proj.get('scenes') or []
     if not scenes: sys.exit('Project JSON tidak punya scenes.')
     fmt=proj.get('format','9:16')
