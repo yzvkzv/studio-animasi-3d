@@ -69,3 +69,21 @@ timeline Putar/scrub tetap menempel di bawah agar mudah dijangkau.
 
 ## Katalog benda Prompt Otomatis
 Prompt mengikuti benda yang disebut: balon udara, kendaraan, tempat, hewan, makanan, alat, langit, dan planet. Benda yang belum tersedia tampil sebagai placeholder berlabel dan dicatat di `missingAssets`, tidak diganti benda lain diam-diam.
+
+## v4.6 — Upload Hasil ke Google Drive
+
+Di langkah 5 Render ada panel **Upload Hasil ke Google Drive**:
+
+1. **Upload langsung** — login Google di browser pengguna sendiri (Google
+   Identity Services, scope `drive.file` saja: hanya file yang dibuat
+   aplikasi ini). Butuh OAuth **Client ID** Web application milik pengguna
+   (gratis, dibuat sekali di Google Cloud Console, origin
+   `https://yzvkzv.github.io`), diisi di kotak panel dan tersimpan hanya di
+   `localStorage` browser itu. Client ID bersifat publik; **jangan** pernah
+   memasukkan Client Secret, password, atau token ke website/repo.
+2. **Bagikan ke Aplikasi Drive** — Web Share API; di HP Android pilih Drive.
+   Tanpa setup apa pun, cara tercepat untuk Yusup.
+3. **Unduh Lagi + Buka Drive** — cadangan manual.
+
+Hasil render GitHub Actions (Mode 1/3) tetap berupa artifact di tab Actions;
+upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
