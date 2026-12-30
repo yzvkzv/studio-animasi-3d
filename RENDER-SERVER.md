@@ -107,3 +107,29 @@ Pilih Mode 3 → JSON berisi `"renderMode":"procedural"` → workflow yang sama.
 Semua render video studio dikunci di **24 fps**: default workflow
 GitHub Actions `fps=24`, default `tools/render.py --fps 24`, dan
 `tools/render_threejs.py --fps 24`. Jangan ubah tanpa izin Yusup.
+
+## Mode 3 detail + TTS + Prompt Otomatis (v4.2)
+
+Mode 3 sekarang detail: squash & stretch, antisipasi lompat, ayunan
+lengan/kaki berlawanan, ekor/rambut/telinga secondary motion, ekspresi +
+kedip + lip-sync mengikuti dialog, bayangan kontak menyusut saat objek
+terangkat, permukaan air `surface:"water"` (riak + pantulan), parallax
+berlapis (awan/gunung/bukit/rumput depan), kamera zoom/pan/orbit halus,
+vignette, supersampling 1,5x, validasi frame, lock 24 fps.
+Timing dialog mengikuti suara: `dialogues:[{speaker,text,start,duration}]`
+atau dialog tunggal dibagi proporsional; durasi adegan mengikuti panjang
+audio adegan (+0,4 dtk jeda) kecuali `durationLocked:true`.
+
+TTS langsung di website memakai Web Speech API (suara bawaan browser/HP,
+pilih suara/kecepatan/pitch, tombol Dengarkan). Batas jujur: browser tidak
+mengizinkan suara TTS ditangkap MediaRecorder, jadi rekaman WebM/MP4
+browser tidak berisi TTS. Render server memakai espeak-ng bila terpasang
+di runner (suara server, berbeda dari suara browser); workflow saat ini
+perlu ditambah `espeak-ng` pada langkah apt (isi terbaru ada di
+render-workflow.txt, dipasang lewat browser karena integrasi tidak punya
+izin Workflows). Fallback yang selalu ikut file final: upload audio
+sendiri di Panel Aset.
+
+Panel Prompt Otomatis adalah generator aturan lokal di browser (bukan AI
+cloud, tanpa API berbayar): kata kunci ide diubah jadi adegan, karakter/
+properti, dialog, animasi, kamera, dan TTS. Hasilnya bebas diedit.

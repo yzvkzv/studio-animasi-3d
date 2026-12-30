@@ -1,273 +1,735 @@
 #!/usr/bin/env python3
 """Render server Studio Animasi 3D: project JSON -> MP4 (PIL + ffmpeg).
 
-Renderer prosedural 2.5D bergaya studio: langit, tanah, objek kartun
-sederhana dengan keyframe + animasi preset, judul, dialog, fade,
-gambar aset (dataUrl/URL), dan audio per adegan.
+Mode 3 — Prosedural Cepat, versi detail:
+- Gerakan halus: easing keyframe, squash & stretch, antisipasi lompat,
+  ayunan lengan/kaki berlawanan, ekor/rambut/telinga secondary motion.
+- Wajah hidup: ekspresi (happy/wow/sleepy/excited/sad/angry), kedip mata,
+  alis, pipi, lip-sync mulut mengikuti dialog yang sedang diucapkan.
+- Kontak permukaan: bayangan menyusut/memudar saat objek terangkat,
+  permukaan air (scene.surface="water") dengan riak + pantulan.
+- Kedalaman: gradasi langit, matahari berpendar, awan melayang, gunung/
+  bukit parallax, rumput depan bergerak lebih cepat, vignette sinematik.
+- Kamera: zoom/pan/orbit halus (ease in-out) menggeser parallax berlapis.
+- Timing dialog mengikuti suara: scene.dialogues [{speaker,text,start,
+  duration}] atau dialogue tunggal dibagi proporsional; bila audio adegan
+  ada dan scene.followAudio, durasi adegan mengikuti panjang audio + jeda.
+- Supersampling (default 2x) lalu downscale: tepi jauh lebih halus.
+- Lock 24 fps (ditetapkan Yusup): --fps selain 24 dipaksa kembali ke 24.
+- Validasi frame RGB24 + varians warna; render gagal bila frame rusak.
 """
-import argparse, base64, io, json, math, os, subprocess, sys, tempfile, urllib.request
-from PIL import Image, ImageDraw, ImageFont
+import argparse, base64, io, json, math, os, random, re, shutil, subprocess, sys, tempfile, urllib.request
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+FPS_LOCK = 24
 
 def font(size, bold=True):
     for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
         if os.path.exists(p):
-            return ImageFont.truetype(p, size)
+            return ImageFont.truetype(p, max(8, int(size)))
     return ImageFont.load_default()
 
-def hexrgb(c, default=(135,206,235)):
+def rrect(d, box, radius=0, **kw):
+    """rounded_rectangle aman: radius tidak pernah melebihi setengah sisi."""
+    x0, y0, x1, y1 = box
+    r = max(0, min(radius, (x1-x0)/2 - 1, (y1-y0)/2 - 1))
+    d.rounded_rectangle(box, radius=r, **kw)
+
+
+def hexrgb(c, default=(135, 206, 235)):
     try:
-        c=c.lstrip('#'); return tuple(int(c[i:i+2],16) for i in (0,2,4))
+        c = c.lstrip('#'); return tuple(int(c[i:i+2], 16) for i in (0, 2, 4))
     except Exception:
         return default
 
+def mix(a, b, u):
+    return tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+
+def clamp(v, lo=0.0, hi=1.0):
+    return max(lo, min(hi, v))
+
+def ease(u):
+    u = clamp(u); return u * u * (3 - 2 * u)
+
 def load_asset_image(asset):
-    src=asset.get('url') or asset.get('dataUrl')
+    src = asset.get('url') or asset.get('dataUrl')
     if not src: return None
     try:
-        if src.startswith('data:'):
-            raw=base64.b64decode(src.split(',',1)[1])
-        else:
-            raw=urllib.request.urlopen(src, timeout=20).read()
+        raw = base64.b64decode(src.split(',', 1)[1]) if src.startswith('data:') \
+            else urllib.request.urlopen(src, timeout=20).read()
         return Image.open(io.BytesIO(raw)).convert('RGBA')
     except Exception as e:
         print('asset gambar gagal:', asset.get('name'), e, file=sys.stderr); return None
 
+# ---------- dialog & timing mengikuti suara ----------
+def dialogue_lines(scene, dur, audio_dur=None):
+    """Kembalikan [{speaker,text,start,end}] dalam detik lokal adegan."""
+    raw = scene.get('dialogues')
+    lines = []
+    if isinstance(raw, list) and raw:
+        for ln in raw:
+            if not isinstance(ln, dict): continue
+            text = str(ln.get('text') or '').strip()
+            if not text: continue
+            lines.append({'speaker': str(ln.get('speaker') or '').strip(),
+                          'text': text,
+                          'start': ln.get('start'), 'duration': ln.get('duration')})
+    else:
+        text = str(scene.get('dialogue') or '').strip()
+        if text:
+            speaker, body = '', text
+            if ':' in text and len(text.split(':', 1)[0]) <= 24:
+                speaker, body = [s.strip() for s in text.split(':', 1)]
+            lines.append({'speaker': speaker, 'text': body, 'start': None, 'duration': None})
+    if not lines: return []
+    # Jendela bicara: mengikuti audio bila ada, selain itu hampir seluruh adegan.
+    window = min(dur, audio_dur) if audio_dur else max(0.5, dur - 0.5)
+    gap = 0.18  # jeda komedi singkat antar dialog, bukan ruang kosong panjang
+    if all(ln['start'] is not None for ln in lines):
+        for ln in lines:
+            ln['start'] = float(ln['start'])
+            ln['end'] = ln['start'] + float(ln['duration'] or max(0.8, len(ln['text']) / 14))
+        return lines
+    weights = [max(6, len(ln['text'])) for ln in lines]
+    total_w = sum(weights)
+    avail = max(0.4, window - gap * (len(lines) - 1))
+    t = 0.15
+    for ln, w in zip(lines, weights):
+        span = avail * w / total_w
+        ln['start'], ln['end'] = t, t + span
+        t += span + gap
+    return lines
+
+def active_line(lines, lt):
+    for ln in lines:
+        if ln['start'] <= lt <= ln['end']:
+            return ln
+    return None
+
+def speech_envelope(lt, seed=0):
+    """Amplitudo mulut pseudo-ucapan: campuran gelombang tak beraturan 0..1."""
+    v = (0.55 + 0.45 * math.sin(lt * 17 + seed)) * (0.6 + 0.4 * math.sin(lt * 7.3 + seed * 2))
+    return clamp(v)
+
+# ---------- pose & kamera ----------
 def pose(obj, t):
-    base={k:obj.get(k, d) for k,d in [('x',0),('y',0),('z',0),('rotY',0),('scale',1)]}
-    keys=sorted(obj.get('keyframes') or [], key=lambda k:k.get('t',0))
+    base = {k: obj.get(k, d) for k, d in [('x', 0), ('y', 0), ('z', 0), ('rotY', 0), ('scale', 1)]}
+    keys = sorted(obj.get('keyframes') or [], key=lambda k: k.get('t', 0))
     if not keys: return base
-    if t<=keys[0]['t']: return {**base, **{k:keys[0][k] for k in base if k in keys[0]}}
-    if t>=keys[-1]['t']: return {**base, **{k:keys[-1][k] for k in base if k in keys[-1]}}
-    for a,b in zip(keys, keys[1:]):
-        if a['t']<=t<=b['t']:
-            u=(t-a['t'])/max(.001,b['t']-a['t']); e=u*u*(3-2*u)
-            return {k:a.get(k,base[k])+(b.get(k,base[k])-a.get(k,base[k]))*e for k in base}
+    if t <= keys[0]['t']: return {**base, **{k: keys[0][k] for k in base if k in keys[0]}}
+    if t >= keys[-1]['t']: return {**base, **{k: keys[-1][k] for k in base if k in keys[-1]}}
+    for a, b in zip(keys, keys[1:]):
+        if a['t'] <= t <= b['t']:
+            e = ease((t - a['t']) / max(.001, b['t'] - a['t']))
+            return {k: a.get(k, base[k]) + (b.get(k, base[k]) - a.get(k, base[k])) * e for k in base}
     return base
 
-def draw_obj(d, img, obj, t, W, H, assets):
-    p=pose(obj,t); ph=obj.get('phase',0); anim=obj.get('anim','idle')
-    x,y=p['x'],p['y']
-    if anim=='walk': x+=math.sin(t*1.25+ph)*1.15; y+=abs(math.sin(t*6+ph))*.09
-    if anim=='jump': y+=abs(math.sin(t*3.4+ph))*.85
-    if anim=='dance': y+=abs(math.sin(t*5+ph))*.22
-    if anim=='idle': y+=math.sin(t*2+ph)*.035
-    # proyeksi sederhana: x dunia -> layar, z -> kedalaman/skala, y -> tinggi
-    depth=1/(1+max(-2,p['z'])*0.08)
-    cx=W/2 + x*(W/11)*depth
-    ground=H*0.82 - p['z']*H*0.018
-    s=p['scale']*depth*(W/720)
-    base=ground - y*H*0.09
-    col=hexrgb(obj.get('color','#f59e0b'))
-    typ=obj.get('type','box')
-    # bayangan kontak tanah
-    d.ellipse([cx-55*s,ground-10*s,cx+55*s,ground+10*s], fill=(0,0,0,70))
-    if typ=='image':
-        a=assets.get(obj.get('assetId')); im=load_asset_image(a) if a else None
-        w,h=int(260*s),int(175*s)
-        if im:
-            im=im.resize((w,h)); img.alpha_composite(im,(int(cx-w/2),int(base-h-40*s)))
-        else:
-            d.rectangle([cx-w/2,base-h-40*s,cx+w/2,base-40*s],fill=col,outline=(212,175,55),width=max(2,int(4*s)))
-        return
-    if typ in ('character','cat','yusup'):
-        outfit=hexrgb(obj.get('outfit','#7c3aed'))
-        if typ=='yusup': outfit=(107,114,128)
-        # kaki, badan, kepala
-        swing=math.sin(t*6+ph)*18*s if anim in ('walk','dance') else 0
-        d.line([cx-16*s,base-70*s,cx-16*s+swing,base],fill=(40,40,50),width=max(3,int(13*s)))
-        d.line([cx+16*s,base-70*s,cx+16*s-swing,base],fill=(40,40,50),width=max(3,int(13*s)))
-        d.rounded_rectangle([cx-42*s,base-175*s,cx+42*s,base-65*s],radius=int(24*s),fill=outfit)
-        if typ=='yusup':
-            d.polygon([(cx-18*s,base-175*s),(cx+18*s,base-175*s),(cx,base-95*s)],fill=(255,255,255))
-            d.rectangle([cx-7*s,base-172*s,cx+7*s,base-105*s],fill=(156,163,175))
-            d.rectangle([cx+28*s,base-150*s,cx+92*s,base-80*s],fill=(17,17,17),outline=(212,175,55),width=max(2,int(3*s)))
-        wave=math.sin(t*7+ph)*22*s if anim=='wave' else 0
-        d.line([cx-40*s,base-160*s,cx-78*s,base-95*s],fill=outfit,width=max(3,int(15*s)))
-        d.line([cx+40*s,base-160*s,cx+78*s,base-95*s-(55*s+wave if anim=='wave' else 0)],fill=outfit,width=max(3,int(15*s)))
-        hy=base-225*s
-        d.ellipse([cx-48*s,hy-48*s,cx+48*s,hy+48*s],fill=(242,194,155) if typ=='yusup' else col)
-        if typ=='cat':
-            d.polygon([(cx-42*s,hy-30*s),(cx-30*s,hy-78*s),(cx-8*s,hy-42*s)],fill=col)
-            d.polygon([(cx+42*s,hy-30*s),(cx+30*s,hy-78*s),(cx+8*s,hy-42*s)],fill=col)
-            d.arc([cx+35*s,base-80*s,cx+95*s,base-10*s],300,80,fill=col,width=max(3,int(10*s)))
-        elif typ=='yusup' or obj.get('hair')=='hair':
-            d.pieslice([cx-50*s,hy-56*s,cx+50*s,hy+30*s],180,360,fill=(20,16,12))
-        elif obj.get('hair')=='cap':
-            d.pieslice([cx-52*s,hy-58*s,cx+52*s,hy+22*s],180,360,fill=(212,175,55))
-        elif obj.get('hair')=='bow':
-            d.ellipse([cx+8*s,hy-66*s,cx+44*s,hy-38*s],fill=(236,72,153))
-            d.ellipse([cx+40*s,hy-66*s,cx+76*s,hy-38*s],fill=(236,72,153))
-        for ex in (-17,17):
-            d.ellipse([cx+ex*s-6*s,hy-8*s,cx+ex*s+6*s,hy+8*s],fill=(20,16,12))
-        d.arc([cx-18*s,hy+4*s,cx+18*s,hy+30*s],15,165,fill=(120,60,20),width=max(2,int(4*s)))
-        return
-    if typ=='tree':
-        d.rectangle([cx-12*s,base-110*s,cx+12*s,base],fill=(122,74,33))
-        for dx,dy,r in [(0,-190,78),(-55,-140,55),(55,-140,55)]:
-            d.ellipse([cx+(dx-r)*s,base+(dy-r)*s,cx+(dx+r)*s,base+(dy+r)*s],fill=col)
-    elif typ=='house':
-        d.rectangle([cx-105*s,base-150*s,cx+105*s,base],fill=col)
-        d.polygon([(cx-125*s,base-150*s),(cx+125*s,base-150*s),(cx,base-245*s)],fill=(185,28,28))
-        d.rectangle([cx-28*s,base-95*s,cx+28*s,base],fill=(122,74,33))
-        d.rectangle([cx-85*s,base-125*s,cx-45*s,base-85*s],fill=(186,230,253))
-        d.rectangle([cx+45*s,base-125*s,cx+85*s,base-85*s],fill=(186,230,253))
-    elif typ=='ball':
-        d.ellipse([cx-52*s,base-104*s,cx+52*s,base],fill=col,outline=(255,255,255),width=max(2,int(4*s)))
-    elif typ=='star':
-        r=70*s; pts=[]
-        rot=t*2.2 if anim=='spin' else 0
-        for i in range(10):
-            rr=r if i%2==0 else r*.45; a=i*math.pi/5-math.pi/2+rot
-            pts.append((cx+math.cos(a)*rr, base-120*s+math.sin(a)*rr))
-        d.polygon(pts,fill=col,outline=(180,130,0))
-    elif typ=='cloud':
-        cy=base-330*s
-        for dx,r in [(-55,42),(0,58),(55,44)]:
-            d.ellipse([cx+(dx-r)*s,cy-r*s,cx+(dx+r)*s,cy+r*s],fill=(255,255,255))
-    elif typ=='mountain':
-        d.polygon([(cx-150*s,base),(cx+150*s,base),(cx,base-300*s)],fill=col)
-        d.polygon([(cx-42*s,base-218*s),(cx+42*s,base-218*s),(cx,base-300*s)],fill=(255,255,255))
-    elif typ=='lamp':
-        d.line([cx,base,cx,base-210*s],fill=(51,51,51),width=max(3,int(8*s)))
-        d.ellipse([cx-32*s,base-265*s,cx+32*s,base-200*s],fill=col)
-    elif typ=='flower':
-        d.line([cx,base,cx,base-95*s],fill=(47,158,68),width=max(2,int(6*s)))
-        for i in range(6):
-            a=i*math.pi/3; px,py=cx+math.cos(a)*26*s,base-115*s+math.sin(a)*26*s
-            d.ellipse([px-18*s,py-18*s,px+18*s,py+18*s],fill=col)
-        d.ellipse([cx-17*s,base-132*s,cx+17*s,base-98*s],fill=(255,217,77))
-    elif typ=='fence':
-        for i in range(-2,3):
-            d.rectangle([cx+i*52*s-8*s,base-95*s,cx+i*52*s+8*s,base],fill=col)
-        d.rectangle([cx-125*s,base-78*s,cx+125*s,base-62*s],fill=col)
-        d.rectangle([cx-125*s,base-38*s,cx+125*s,base-22*s],fill=col)
-    else:  # box, model, lainnya
-        d.rounded_rectangle([cx-58*s,base-116*s,cx+58*s,base],radius=int(12*s),fill=col,outline=(212,175,55),width=max(2,int(4*s)))
-        if typ=='model':
-            d.text((cx,base-58*s),'GLB',font=font(int(30*s)),fill=(255,255,255),anchor='mm')
+def camera_state(scene, lt, dur):
+    """Kamera sinematik: zoom/pan/orbit dengan ease in-out. -> (scale, ox, oy)
+    ox/oy dalam fraksi lebar/tinggi layar; parallax memakai faktor berbeda."""
+    cam = scene.get('camera') or {}
+    move = cam.get('move', 'none')
+    u = ease(lt / dur) if dur else 0
+    scale, ox, oy = 1.0, 0.0, 0.0
+    if move == 'zoom':
+        scale = 1.0 + 0.22 * u; oy = 0.03 * u
+    elif move == 'pan':
+        ox = -0.06 + 0.12 * u
+    elif move == 'orbit':
+        ox = math.sin(-0.5 + u) * 0.07; scale = 1.0 + 0.08 * math.sin(u * math.pi)
+    elif move == 'dolly':
+        scale = 1.12 - 0.12 * u
+    return scale, ox, oy
 
-def wrap(d,text,f,W):
-    words,lines,cur=text.split(),[],''
+# ---------- wajah: ekspresi, kedip, lip-sync ----------
+def draw_face(d, cx, hy, s, obj, t, speaking):
+    expr = obj.get('expression', 'happy')
+    ph = obj.get('phase', 0)
+    # kedip: tiap ~3,4 dtk selama 0,12 dtk (offset per karakter)
+    blink = ((t + ph * 1.7) % 3.4) < 0.12
+    eye_h = 2.2 if (blink or expr == 'sleepy') else (10 if expr == 'wow' else 8)
+    eye_w = 7 if expr == 'wow' else 6
+    look = math.sin(t * 0.7 + ph) * 2.2 * s
+    for ex in (-17, 17):
+        d.ellipse([cx + ex*s - eye_w*s, hy - eye_h*s, cx + ex*s + eye_w*s, hy + eye_h*s],
+                  fill=(20, 16, 12))
+        if not blink and expr != 'sleepy':
+            d.ellipse([cx + ex*s + look - 2*s, hy - 5*s, cx + ex*s + look + 2.5*s, hy - .5*s],
+                      fill=(255, 255, 255))
+    # alis mengikuti ekspresi
+    brow_y = hy - 20*s - (6*s if expr in ('wow', 'excited') else 0)
+    tilt = 7*s if expr == 'angry' else (-4*s if expr == 'sad' else 0)
+    d.line([cx - 26*s, brow_y + tilt, cx - 8*s, brow_y - tilt], fill=(60, 40, 20), width=max(2, int(4*s)))
+    d.line([cx + 8*s, brow_y - tilt, cx + 26*s, brow_y + tilt], fill=(60, 40, 20), width=max(2, int(4*s)))
+    # pipi
+    for ex in (-30, 30):
+        d.ellipse([cx + ex*s - 9*s, hy + 8*s, cx + ex*s + 9*s, hy + 20*s], fill=(244, 114, 182, 90))
+    # hidung kecil
+    d.arc([cx - 4*s, hy + 2*s, cx + 5*s, hy + 12*s], 300, 120, fill=(190, 130, 90), width=max(1, int(2.5*s)))
+    # mulut: lip-sync saat bicara, selain itu bentuk ekspresi
+    my = hy + 22*s
+    if speaking:
+        open_h = 3 + 13 * speech_envelope(t, ph)
+        d.ellipse([cx - 11*s, my - open_h*s/2, cx + 11*s, my + open_h*s/2], fill=(120, 40, 40))
+        d.ellipse([cx - 7*s, my + open_h*s/4, cx + 7*s, my + open_h*s/2], fill=(220, 110, 110))
+    elif expr == 'wow':
+        d.ellipse([cx - 8*s, my - 8*s, cx + 8*s, my + 10*s], fill=(120, 40, 40))
+    elif expr == 'sad':
+        d.arc([cx - 16*s, my + 2*s, cx + 16*s, my + 26*s], 200, 340, fill=(120, 60, 20), width=max(2, int(4*s)))
+    elif expr == 'sleepy':
+        d.ellipse([cx - 5*s, my - 3*s, cx + 5*s, my + 5*s], fill=(150, 80, 60))
+    else:  # happy / excited / angry senyum
+        d.arc([cx - 18*s, my - 12*s, cx + 18*s, my + 14*s], 15, 165,
+              fill=(120, 60, 20), width=max(2, int(4.5*s)))
+        if expr == 'excited':
+            d.pieslice([cx - 14*s, my - 8*s, cx + 14*s, my + 16*s], 0, 180, fill=(150, 60, 60))
+
+# ---------- objek ----------
+def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, phase='body'):
+    p = pose(obj, t); ph = obj.get('phase', 0); anim = obj.get('anim', 'idle')
+    x, y = p['x'], p['y']
+    squash_x = squash_y = 1.0
+    if anim == 'walk':
+        x += math.sin(t * 1.25 + ph) * 1.15
+        y += abs(math.sin(t * 6 + ph)) * .09
+        squash_y = 1 + math.sin(t * 12 + ph) * .03; squash_x = 2 - squash_y
+    elif anim == 'jump':
+        cyc = (t * 0.9 + ph) % 1.0
+        if cyc < 0.18:  # antisipasi: jongkok sebelum melompat
+            squash_y = 1 - 0.22 * math.sin(cyc / 0.18 * math.pi); squash_x = 1 + (1 - squash_y) * .8
+        else:
+            u = (cyc - 0.18) / 0.82
+            y += math.sin(u * math.pi) * .95
+            stretch = math.cos(u * math.pi) * .12
+            squash_y = 1 + stretch; squash_x = 1 - stretch * .7
+    elif anim == 'dance':
+        y += abs(math.sin(t * 5 + ph)) * .22
+        squash_y = 1 + math.sin(t * 10 + ph) * .05; squash_x = 2 - squash_y
+    elif anim == 'idle':
+        y += math.sin(t * 2 + ph) * .035  # napas
+        squash_y = 1 + math.sin(t * 2 + ph) * .012
+    cam_s, cam_ox, cam_oy = cam
+    depth = 1 / (1 + max(-2, p['z']) * 0.08)
+    cx = W/2 + (x * (W/11) * depth - cam_ox * W * (0.55 + 0.45 * depth)) * cam_s
+    ground = (H * 0.82 - p['z'] * H * 0.018 + cam_oy * H) * cam_s + H * (1 - cam_s) * 0.82
+    s = p['scale'] * depth * (W/720) * cam_s
+    sx, sy = s * squash_x, s * squash_y
+    base = ground - y * H * 0.09 * cam_s
+    col = hexrgb(obj.get('color', '#f59e0b'))
+    typ = obj.get('type', 'box')
+    # bayangan kontak: menyusut & memudar saat objek terangkat dari permukaan
+    lift = clamp(y / 1.2)
+    if phase != 'shadow':
+        pass
+    else:
+        sh_w = 58 * s * (1 - 0.45 * lift); sh_a = int(52 * (1 - 0.6 * lift))
+        d.ellipse([cx - sh_w, ground - 9*s, cx + sh_w, ground + 9*s], fill=(0, 0, 0, sh_a))
+        if water:
+            # riak menyebar dari titik kontak + pantulan samar
+            for k in range(3):
+                ru = ((t * 0.45 + k / 3 + ph * .1) % 1.0)
+                rw = (30 + ru * 120) * s; ra = int(120 * (1 - ru) * (1 - lift * .7))
+                d.ellipse([cx - rw, ground - rw * .16, cx + rw, ground + rw * .16],
+                          outline=(255, 255, 255, ra), width=max(1, int(3*s)))
+            d.ellipse([cx - 26*s, ground + 8*s, cx + 26*s, ground + 44*s],
+                      fill=col + (26,))
+    if phase == 'shadow':
+        if typ == 'star':
+            cy = base - 120*s + math.sin(t * 2 + ph) * 10 * s; r = 88 * s
+            d.ellipse([cx-r*1.3, cy-r*1.3, cx+r*1.3, cy+r*1.3], fill=(255, 217, 77, 34))
+        if typ == 'lamp':
+            d.ellipse([cx-72*s, base-302*s, cx+72*s, base-163*s], fill=(255, 220, 120, 40))
+        return
+    if typ == 'image':
+        a = assets.get(obj.get('assetId')); im = load_asset_image(a) if a else None
+        w, h = int(260*s), int(175*s)
+        if im:
+            im = im.resize((max(1, w), max(1, h)))
+            img.alpha_composite(im, (int(cx - w/2), int(base - h - 40*s)))
+        else:
+            d.rectangle([cx-w/2, base-h-40*s, cx+w/2, base-40*s], fill=col,
+                        outline=(212, 175, 55), width=max(2, int(4*s)))
+        return
+    if typ in ('character', 'cat', 'yusup'):
+        outfit = hexrgb(obj.get('outfit', '#7c3aed'))
+        if typ == 'yusup': outfit = (107, 114, 128)
+        skin = (242, 194, 155) if typ == 'yusup' else col
+        swing = math.sin(t * 6 + ph) * 20 * s if anim in ('walk', 'dance') else 0
+        step_lift_l = max(0, math.sin(t * 6 + ph)) * 14 * s if anim == 'walk' else 0
+        step_lift_r = max(0, -math.sin(t * 6 + ph)) * 14 * s if anim == 'walk' else 0
+        hip_y = base - 70 * sy
+        # ekor kucing bergoyang (secondary motion) di belakang badan
+        if typ == 'cat':
+            wag = math.sin(t * 3.2 + ph) * 26 * s
+            pts = [(cx + 34*sx + math.sin(i/6 * 2.2 + t*3.2+ph) * 16*s,
+                    base - 55*sy - i * 13*sy) for i in range(7)]
+            d.line(pts, fill=col, width=max(3, int(11*s)), joint='curve')
+            d.ellipse([pts[-1][0]-8*s, pts[-1][1]-8*s, pts[-1][0]+8*s, pts[-1][1]+8*s], fill=col)
+        # kaki + sepatu
+        for sgn, sw, lift_f in ((-1, swing, step_lift_l), (1, -swing, step_lift_r)):
+            fx, fy = cx + sgn * 16*sx + sw, base - lift_f
+            d.line([cx + sgn*16*sx, hip_y, fx, fy - 6*s], fill=(40, 40, 50), width=max(3, int(13*s)))
+            rrect(d, [fx - 13*s, fy - 11*s, fx + 17*s, fy], radius=int(5*s), fill=(25, 25, 30))
+        # badan dengan squash & stretch
+        rrect(d, [cx - 42*sx, base - 175*sy, cx + 42*sx, base - 65*sy],
+                            radius=int(24*s), fill=outfit)
+        rrect(d, [cx - 42*sx, base - 92*sy, cx + 42*sx, base - 65*sy],
+                            radius=max(1,int(min(12*s, 13*sy))), fill=mix(outfit, (0, 0, 0), .18))
+        if typ == 'yusup':
+            d.polygon([(cx-18*sx, base-175*sy), (cx+18*sx, base-175*sy), (cx, base-95*sy)], fill=(255, 255, 255))
+            d.rectangle([cx-7*sx, base-172*sy, cx+7*sx, base-105*sy], fill=(156, 163, 175))
+            bob = math.sin(t * 2 + ph) * 3 * s
+            rrect(d, [cx+28*sx, base-150*sy+bob, cx+92*sx, base-80*sy+bob],
+                                radius=int(6*s), fill=(17, 17, 17), outline=(212, 175, 55), width=max(2, int(3*s)))
+            d.rectangle([cx+36*sx, base-142*sy+bob, cx+84*sx, base-88*sy+bob], fill=(30, 58, 95))
+        # lengan berayun berlawanan dengan kaki; wave/dance lebih ekspresif
+        arm_swing = -swing * .8
+        wave = math.sin(t * 7 + ph) * 24 * s if anim == 'wave' else 0
+        dance_l = math.sin(t * 5 + ph) * 30 * s if anim == 'dance' else 0
+        dance_r = -dance_l
+        hand_l = (cx - 78*sx + arm_swing, base - 95*sy - dance_l)
+        hand_r = (cx + 78*sx - arm_swing, base - 95*sy - (58*s + wave if anim == 'wave' else dance_r))
+        for sgn, hand in ((-1, hand_l), (1, hand_r)):
+            elbow = (cx + sgn * 62*sx, base - 128*sy + (hand[1] - (base - 95*sy)) * .35)
+            d.line([cx + sgn*40*sx, base - 160*sy, elbow, hand], fill=outfit,
+                   width=max(3, int(15*s)), joint='curve')
+            d.ellipse([hand[0]-9*s, hand[1]-9*s, hand[0]+9*s, hand[1]+9*s], fill=skin)
+        # kepala (ikut squash, sedikit miring saat jalan/menari)
+        tilt = math.sin(t * 6 + ph) * 4 * s if anim in ('walk', 'dance') else math.sin(t * 1.4 + ph) * 2 * s
+        hy = base - 225 * sy
+        hx = cx + tilt
+        if typ == 'cat':
+            flop = math.sin(t * 6 + ph) * 5 * s if anim in ('walk', 'jump') else 0
+            d.polygon([(hx-42*sx, hy-28*sy), (hx-30*sx+flop, hy-80*sy), (hx-6*sx, hy-42*sy)], fill=col)
+            d.polygon([(hx+42*sx, hy-28*sy), (hx+30*sx-flop, hy-80*sy), (hx+6*sx, hy-42*sy)], fill=col)
+            d.polygon([(hx-34*sx, hy-36*sy), (hx-28*sx+flop, hy-64*sy), (hx-14*sx, hy-42*sy)], fill=(244, 160, 180))
+            d.polygon([(hx+34*sx, hy-36*sy), (hx+28*sx-flop, hy-64*sy), (hx+14*sx, hy-42*sy)], fill=(244, 160, 180))
+        d.ellipse([hx - 48*sx, hy - 48*sy, hx + 48*sx, hy + 48*sy], fill=skin)
+        if typ == 'cat':  # belang + kumis
+            for dx in (-22, 0, 22):
+                d.line([hx+dx*sx, hy-46*sy, hx+dx*sx, hy-30*sy], fill=mix(col, (0,0,0), .25), width=max(2, int(5*s)))
+            for sgn in (-1, 1):
+                for k, dy in enumerate((-2, 6, 14)):
+                    d.line([hx+sgn*24*sx, hy+dy*s, hx+sgn*58*sx, hy+(dy-6+k*6)*s],
+                           fill=(90, 60, 30, 160), width=max(1, int(2*s)))
+        elif typ == 'yusup' or obj.get('hair') == 'hair':
+            bounce = abs(math.sin(t * 6 + ph)) * 4 * s if anim in ('walk', 'jump', 'dance') else 0
+            d.pieslice([hx-50*sx, hy-58*sy-bounce, hx+50*sx, hy+28*sy], 180, 360, fill=(20, 16, 12))
+            d.polygon([(hx-50*sx, hy-18*sy), (hx+50*sx, hy-30*sy), (hx+50*sx, hy-44*sy), (hx-50*sx, hy-34*sy)],
+                      fill=(20, 16, 12))
+        elif obj.get('hair') == 'cap':
+            d.pieslice([hx-52*sx, hy-58*sy, hx+52*sx, hy+22*sy], 180, 360, fill=(212, 175, 55))
+            rrect(d, [hx+18*sx, hy-26*sy, hx+78*sx, hy-14*sy], radius=int(6*s), fill=(180, 140, 40))
+        elif obj.get('hair') == 'bow':
+            wig = math.sin(t * 5 + ph) * 4 * s
+            d.ellipse([hx+8*sx, hy-68*sy+wig, hx+44*sx, hy-38*sy+wig], fill=(236, 72, 153))
+            d.ellipse([hx+40*sx, hy-68*sy-wig, hx+76*sx, hy-38*sy-wig], fill=(236, 72, 153))
+            d.ellipse([hx+34*sx, hy-58*sy, hx+50*sx, hy-42*sy], fill=(190, 24, 93))
+        draw_face(d, hx, hy, s, obj, t, speaking)
+        return
+    sway = math.sin(t * 1.6 + ph) * 6 * s
+    if typ == 'tree':
+        d.polygon([(cx-13*s, base), (cx+13*s, base), (cx+7*s+sway*.4, base-115*s), (cx-7*s+sway*.4, base-115*s)],
+                  fill=(122, 74, 33))
+        for dx, dy, r in [(0, -195, 80), (-58, -142, 56), (58, -142, 56), (0, -150, 62)]:
+            d.ellipse([cx+(dx-r)*s+sway, base+(dy-r)*s, cx+(dx+r)*s+sway, base+(dy+r)*s], fill=col)
+        d.ellipse([cx-40*s+sway, base-245*s, cx+5*s+sway, base-200*s], fill=mix(col, (255,255,255), .22))
+        rng = random.Random(int(ph * 100) + 7)
+        for _ in range(7):  # apel
+            ax, ay = cx + rng.uniform(-62, 62)*s + sway, base + rng.uniform(-235, -120)*s
+            d.ellipse([ax-7*s, ay-7*s, ax+7*s, ay+7*s], fill=(220, 38, 38))
+    elif typ == 'house':
+        d.rectangle([cx-105*s, base-150*s, cx+105*s, base], fill=col)
+        d.rectangle([cx+55*s, base-150*s, cx+105*s, base], fill=mix(col, (0,0,0), .12))
+        d.polygon([(cx-128*s, base-148*s), (cx+128*s, base-148*s), (cx, base-248*s)], fill=(185, 28, 28))
+        d.polygon([(cx, base-248*s), (cx+128*s, base-148*s), (cx+40*s, base-148*s)], fill=(150, 20, 20))
+        d.rectangle([cx+58*s, base-225*s, cx+82*s, base-175*s], fill=(140, 90, 60))
+        for k in range(3):  # asap cerobong naik & memudar
+            u = (t * .35 + k / 3) % 1
+            r = (8 + u * 20) * s
+            d.ellipse([cx+70*s+u*26*s-r, base-235*s-u*70*s-r, cx+70*s+u*26*s+r, base-235*s-u*70*s+r],
+                      fill=(255, 255, 255, int(150 * (1-u))))
+        rrect(d, [cx-28*s, base-98*s, cx+28*s, base], radius=int(10*s), fill=(122, 74, 33))
+        d.ellipse([cx+14*s, base-52*s, cx+22*s, base-44*s], fill=(212, 175, 55))
+        for wx in (-85, 45):
+            glow = 0.75 + 0.25 * math.sin(t * 2 + wx)
+            d.rectangle([cx+wx*s, base-128*s, cx+(wx+40)*s, base-86*s],
+                        fill=mix((186, 230, 253), (255, 220, 120), glow * .55), outline=(122, 74, 33), width=max(2, int(3*s)))
+            d.line([cx+(wx+20)*s, base-128*s, cx+(wx+20)*s, base-86*s], fill=(122, 74, 33), width=max(1, int(2*s)))
+    elif typ == 'ball':
+        bounce = abs(math.sin(t * 4 + ph)) * 46 * s if anim in ('jump', 'dance', 'idle') else 0
+        by = base - bounce
+        sq = 1 - 0.18 * (1 - bounce / (46*s)) if bounce < 46*s else 1
+        d.ellipse([cx-52*s/sq, by-104*s*sq, cx+52*s/sq, by], fill=col, outline=(255,255,255), width=max(2, int(4*s)))
+        d.arc([cx-52*s/sq, by-104*s*sq, cx+52*s/sq, by], 200, 340, fill=(255,255,255), width=max(2, int(4*s)))
+        d.ellipse([cx-30*s, by-88*s*sq, cx-8*s, by-62*s*sq], fill=(255,255,255,110))
+    elif typ == 'star':
+        r = 70 * s * (1 + 0.07 * math.sin(t * 3 + ph)); pts = []
+        rot = t * 2.2 if anim == 'spin' else math.sin(t * 1.5 + ph) * .25
+        cy = base - 120*s + math.sin(t * 2 + ph) * 10 * s
+        for i in range(10):
+            rr = r if i % 2 == 0 else r * .45; a = i * math.pi/5 - math.pi/2 + rot
+            pts.append((cx + math.cos(a)*rr, cy + math.sin(a)*rr))
+        d.polygon(pts, fill=col, outline=(180, 130, 0))
+        for ex in (-12, 12):
+            d.ellipse([cx+ex*s-4*s, cy-8*s, cx+ex*s+4*s, cy+2*s], fill=(120, 80, 0))
+        d.arc([cx-13*s, cy, cx+13*s, cy+18*s], 15, 165, fill=(120, 80, 0), width=max(2, int(3.5*s)))
+    elif typ == 'cloud':
+        cy = base - 330*s + math.sin(t * .8 + ph) * 8 * s
+        drift = math.sin(t * .22 + ph) * 22 * s
+        for dx, r in [(-58, 42), (0, 60), (58, 45)]:
+            d.ellipse([cx+(dx-r)*s+drift, cy-r*s, cx+(dx+r)*s+drift, cy+r*s], fill=(255,255,255,235))
+        d.ellipse([cx-70*s+drift, cy+18*s, cx+70*s+drift, cy+52*s], fill=(226, 238, 250, 200))
+    elif typ == 'mountain':
+        d.polygon([(cx-155*s, base), (cx+155*s, base), (cx, base-305*s)], fill=col)
+        d.polygon([(cx, base-305*s), (cx+155*s, base), (cx+30*s, base)], fill=mix(col, (0,0,0), .16))
+        d.polygon([(cx-44*s, base-220*s), (cx+44*s, base-220*s), (cx, base-305*s)], fill=(255,255,255))
+    elif typ == 'lamp':
+        flick = 0.85 + 0.15 * math.sin(t * 9 + ph) * math.sin(t * 2.3)
+        d.line([cx, base, cx, base-212*s], fill=(51,51,51), width=max(3, int(8*s)))
+        d.ellipse([cx-32*s, base-268*s, cx+32*s, base-202*s], fill=mix(col, (255,255,255), .35 * flick))
+    elif typ == 'flower':
+        bend = math.sin(t * 2.2 + ph) * 10 * s
+        d.line([cx, base, cx+bend, base-95*s], fill=(47,158,68), width=max(2, int(6*s)))
+        d.ellipse([cx-4*s, base-58*s, cx+30*s, base-38*s], fill=(47,158,68))
+        for i in range(6):
+            a = i * math.pi/3 + math.sin(t*2.2+ph)*.12
+            px, py = cx+bend+math.cos(a)*27*s, base-118*s+math.sin(a)*27*s
+            d.ellipse([px-18*s, py-18*s, px+18*s, py+18*s], fill=col)
+        d.ellipse([cx+bend-17*s, base-135*s, cx+bend+17*s, base-101*s], fill=(255,217,77))
+    elif typ == 'fence':
+        for i in range(-2, 3):
+            rrect(d, [cx+i*52*s-9*s, base-98*s, cx+i*52*s+9*s, base], radius=int(5*s), fill=col)
+        d.rectangle([cx-128*s, base-80*s, cx+128*s, base-63*s], fill=mix(col,(0,0,0),.1))
+        d.rectangle([cx-128*s, base-40*s, cx+128*s, base-23*s], fill=mix(col,(0,0,0),.1))
+    elif typ in ('saturn', 'earth', 'jupiter', 'planet'):
+        cy = base - 150*s + math.sin(t * .9 + ph) * 8 * s; r = 88 * s
+        if typ == 'saturn':
+            for rr, alpha in ((1.85, 90), (1.62, 150), (1.42, 200)):
+                d.ellipse([cx-r*rr, cy-r*rr*.30, cx+r*rr, cy+r*rr*.30],
+                          outline=(232, 213, 183, alpha), width=max(2, int(9*s)))
+        d.ellipse([cx-r, cy-r, cx+r, cy+r], fill=col)
+        rng = random.Random(11)
+        for i in range(6):  # pita awan planet bergeser pelan
+            yy = cy - r + (i + .5) * (2*r/6)
+            off = math.sin(t * .5 + i) * 8 * s
+            d.chord([cx-r, yy-r/6, cx+r, yy+r/6], 0, 180,
+                    fill=mix(col, (255,255,255) if i % 2 else (0,0,0), .14) + (120,))
+        if typ == 'earth':
+            for bx, by, br in ((-30,-20,34),(28,14,28),(-6,42,22)):
+                d.ellipse([cx+(bx-br)*s, cy+(by-br*.7)*s, cx+(bx+br)*s, cy+(by+br*.7)*s], fill=(52, 168, 83))
+        if typ == 'jupiter':
+            d.ellipse([cx+8*s, cy+18*s, cx+58*s, cy+48*s], fill=(200, 90, 60))
+        d.ellipse([cx-r*.72, cy-r*.78, cx-r*.18, cy-r*.30], fill=(255,255,255,70))
+        if typ == 'saturn':  # cincin depan menimpa planet = kedalaman
+            d.arc([cx-r*1.62, cy-r*1.62*.30, cx+r*1.62, cy+r*1.62*.30], 15, 165,
+                  fill=(240, 222, 190), width=max(2, int(10*s)))
+    else:  # box, model, lainnya
+        rot = math.sin(t * 2 + ph) * .06 if anim == 'spin' else 0
+        rrect(d, [cx-58*s, base-116*s, cx+58*s, base], radius=int(12*s), fill=col,
+                            outline=(212,175,55), width=max(2, int(4*s)))
+        d.rectangle([cx-58*s, base-116*s, cx+58*s, base-92*s], fill=mix(col,(255,255,255),.25))
+        if typ == 'model':
+            d.text((cx, base-58*s), 'GLB', font=font(int(30*s)), fill=(255,255,255), anchor='mm')
+
+def wrap(d, text, f, W):
+    words, lines, cur = text.split(), [], ''
     for w in words:
-        if d.textlength((cur+' '+w).strip(),font=f)>W*.88 and cur:
-            lines.append(cur);cur=w
-        else: cur=(cur+' '+w).strip()
+        if d.textlength((cur + ' ' + w).strip(), font=f) > W * .88 and cur:
+            lines.append(cur); cur = w
+        else:
+            cur = (cur + ' ' + w).strip()
     if cur: lines.append(cur)
     return lines
 
-def render_frame(proj, scene, lt, W, H, assets, bg_cache):
-    sky=hexrgb(scene.get('sky','#87ceeb')); ground=hexrgb(scene.get('ground','#58a447'))
-    img=Image.new('RGBA',(W,H),sky+(255,)); d=ImageDraw.Draw(img,'RGBA')
-    bg=assets.get(scene.get('backgroundAssetId'))
+# ---------- frame ----------
+def render_frame(proj, scene, lt, W, H, assets, bg_cache, dur=None, audio_dur=None):
+    dur = float(dur or scene.get('duration') or 6)
+    sky = hexrgb(scene.get('sky', '#87ceeb')); ground = hexrgb(scene.get('ground', '#58a447'))
+    water = scene.get('surface') == 'water'
+    space = bool(scene.get('space'))
+    cam = camera_state(scene, lt, dur)
+    cam_s, cam_ox, cam_oy = cam
+    top = mix(sky, (10, 10, 40), .55) if space else mix(sky, (255, 255, 255), .18)
+    bot = (8, 8, 32) if space else mix(sky, (255, 244, 214), .45)
+    gkey = ('grad', W, H, top, bot)
+    if gkey not in bg_cache:
+        strip = Image.new('RGB', (1, 64))
+        for i in range(64): strip.putpixel((0, i), mix(top, bot, i / 63))
+        bg_cache[gkey] = strip.resize((W, H))
+    img = bg_cache[gkey].convert('RGBA')
+    d = ImageDraw.Draw(img, 'RGBA')
+    if space:
+        rng = random.Random(42)
+        for _ in range(140):
+            sx_, sy_ = rng.uniform(0, W), rng.uniform(0, H * .92)
+            tw = .45 + .55 * abs(math.sin(lt * 2 + sx_))
+            r = rng.uniform(1, 3) * (W/720)
+            d.ellipse([sx_-r, sy_-r, sx_+r, sy_+r], fill=(255, 255, 255, int(220 * tw)))
+    bg = assets.get(scene.get('backgroundAssetId'))
     if bg:
-        if bg['id'] not in bg_cache: bg_cache[bg['id']]=load_asset_image(bg)
-        bim=bg_cache[bg['id']]
+        if bg['id'] not in bg_cache: bg_cache[bg['id']] = load_asset_image(bg)
+        bim = bg_cache[bg['id']]
         if bim:
-            bim=bim.convert('RGB').resize((W,H)); img=Image.alpha_composite(bim.convert('RGBA'),Image.new('RGBA',(W,H),(0,0,0,0)))
-            d=ImageDraw.Draw(img,'RGBA')
-    # matahari + bukit + tanah + jalan
-    d.ellipse([W*.06,H*.05,W*.20,H*.05+W*.14],fill=(255,217,77,255))
-    d.ellipse([-W*.25,H*.62,W*.45,H*1.02],fill=tuple(max(0,c-35) for c in ground)+(255,))
-    d.ellipse([W*.55,H*.60,W*1.3,H*1.02],fill=tuple(max(0,c-20) for c in ground)+(255,))
-    d.rectangle([0,H*.82,W,H],fill=ground+(255,))
-    d.polygon([(W*.42,H),(W*.58,H),(W*.525,H*.82),(W*.475,H*.82)],fill=(231,200,115,255))
-    for obj in sorted(scene.get('objects') or [], key=lambda o:o.get('z',0)):
-        draw_obj(d,img,obj,lt,W,H,assets)
-    title=(scene.get('title') or proj.get('title') or '').strip()
+            img = bim.convert('RGB').resize((W, H)).convert('RGBA')
+            d = ImageDraw.Draw(img, 'RGBA')
+    if not space:
+        # matahari berpendar (parallax paling jauh: hampir diam)
+        sun_x, sun_y = W * .13 - cam_ox * W * .12, H * .10
+        for r, a in ((W*.115, 30), (W*.085, 52), (W*.058, 255)):
+            d.ellipse([sun_x-r, sun_y-r, sun_x+r, sun_y+r],
+                      fill=(255, 217, 77, a) if a < 255 else (255, 224, 102, 255))
+        # awan jauh melayang + parallax
+        rng = random.Random(7)
+        for i in range(5):
+            bx = ((rng.uniform(0, 1.3) + lt * .006 * (i % 3 + 1)) % 1.35 - .18) * W - cam_ox * W * .25
+            by = H * (0.07 + 0.055 * i); r = W * (0.045 + 0.012 * (i % 3))
+            for dx, rr in ((-1.1, .75), (0, 1), (1.1, .8)):
+                d.ellipse([bx+(dx-rr)*r, by-rr*r*.62, bx+(dx+rr)*r, by+rr*r*.62],
+                          fill=(255, 255, 255, 205))
+        # gunung jauh + bukit (parallax bertingkat)
+        mtn = mix(sky, (70, 90, 130), .55)
+        off = -cam_ox * W * .35
+        for mx, mh in ((.08, .30), (.42, .38), (.78, .27)):
+            d.polygon([(W*(mx-.30)+off, H*.82), (W*(mx+.30)+off, H*.82), (W*mx+off, H*(.82-mh))],
+                      fill=mtn + (170,))
+            d.polygon([(W*(mx-.055)+off, H*(.82-mh+.075)), (W*(mx+.055)+off, H*(.82-mh+.075)),
+                       (W*mx+off, H*(.82-mh))], fill=(255, 255, 255, 200))
+        hill = mix(ground, (47, 140, 80), .65) if water else ground
+        off2 = -cam_ox * W * .55
+        d.ellipse([-W*.30+off2, H*.60, W*.48+off2, H*1.04], fill=mix(hill, (0,0,0), .30) + (255,))
+        d.ellipse([W*.52+off2, H*.58, W*1.34+off2, H*1.04], fill=mix(hill, (0,0,0), .18) + (255,))
+        if water:
+            d.rectangle([0, H*.82, W, H], fill=(38, 116, 186, 255))
+            for i in range(26):  # kilau gelombang bergerak
+                rng2 = random.Random(i * 31)
+                wx = (rng2.uniform(0, 1) + lt * .015 * (1 + i % 3)) % 1.1 * W - W*.05
+                wy = H * (0.835 + 0.15 * rng2.uniform(0, 1))
+                wl = W * rng2.uniform(.03, .09)
+                d.line([wx, wy, wx+wl, wy], fill=(190, 230, 255, 130), width=max(1, W//360))
+            d.polygon([(W*.085, H*.82), (W*.165, H*.82), (W*.20, H), (W*.04, H)],
+                      fill=mix((38,116,186),(255,224,102),.28)+(255,))  # pantulan matahari
+        else:
+            d.rectangle([0, H*.82, W, H], fill=ground + (255,))
+            for i in range(7):  # garis tanah memberi kedalaman
+                yy = H * (0.845 + i * 0.022)
+                d.line([0, yy, W, yy], fill=mix(ground, (0,0,0), .10 + i*.02) + (120,),
+                       width=max(1, W//480))
+            d.polygon([(W*.42 - cam_ox*W*.8, H), (W*.58 - cam_ox*W*.8, H),
+                       (W*.525 - cam_ox*W*.45, H*.82), (W*.475 - cam_ox*W*.45, H*.82)],
+                      fill=(231, 200, 115, 255))
+    lines = dialogue_lines(scene, dur, audio_dur)
+    line = active_line(lines, lt)
+    speaker = (line or {}).get('speaker', '').lower()
+    ordered = sorted(scene.get('objects') or [], key=lambda o: o.get('z', 0))
+    overlay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    for obj in ordered:  # pass 1: bayangan kontak, riak, pantulan, pendar
+        draw_obj(od, img, obj, lt, W, H, assets, cam, water=water, phase='shadow')
+    img = Image.alpha_composite(img, overlay)
+    d = ImageDraw.Draw(img, 'RGBA')
+    for obj in ordered:  # pass 2: badan objek
+        speaking = bool(line) and speaker and str(obj.get('name', '')).lower() == speaker
+        draw_obj(d, img, obj, lt, W, H, assets, cam, speaking=speaking, water=water)
+    if not space and not water:
+        # rumput depan (parallax tercepat) + bunga kecil
+        rng = random.Random(99)
+        for i in range(46):
+            gx = (rng.uniform(-.05, 1.05) - cam_ox * 1.25) % 1.1 * W - W*.05
+            gh = H * rng.uniform(.018, .045)
+            bend = math.sin(lt * 2.4 + i) * W * .006
+            d.line([gx, H, gx + bend, H - gh], fill=mix(ground, (0,0,0), .35) + (255,),
+                   width=max(2, W//300))
+            if i % 9 == 0:
+                d.ellipse([gx+bend-5, H-gh-10, gx+bend+5, H-gh], fill=(255, 150, 190, 255))
+    # vignette sinematik
+    vkey = ('vig', W, H)
+    if vkey not in bg_cache:
+        vig = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(vig).ellipse([-W*.35, -H*.28, W*1.35, H*1.28], fill=255)
+        bg_cache[vkey] = vig.filter(ImageFilter.GaussianBlur(W * .09))
+    vig = bg_cache[vkey]
+    black = Image.new('RGBA', (W, H), (0, 0, 0, 110))
+    img = Image.composite(img, Image.alpha_composite(img, black), vig)
+    d = ImageDraw.Draw(img, 'RGBA')
+    title = (scene.get('title') or proj.get('title') or '').strip()
     if title:
-        f=font(int(W*.052)); d.text((W/2,H*.075),title,font=f,fill=(255,255,255),anchor='mm',
-                                     stroke_width=max(2,W//220),stroke_fill=(122,90,0))
-    dlg=(scene.get('dialogue') or '').strip()
-    if dlg:
-        f=font(int(W*.034)); lines=wrap(d,dlg,f,W); lh=int(W*.045)
-        box_h=lh*len(lines)+int(H*.025)
-        d.rounded_rectangle([W*.06,H*.965-box_h,W*.94,H*.965],radius=int(W*.03),fill=(0,0,0,205),outline=(212,175,55),width=max(2,W//300))
-        for i,ln in enumerate(lines):
-            d.text((W/2,H*.965-box_h+lh*(i+.62)),ln,font=f,fill=(255,255,255),anchor='mm')
-    dur=float(scene.get('duration') or 6)
-    fade=0
-    if lt<.35: fade=1-lt/.35
-    elif dur-lt<.35: fade=1-(dur-lt)/.35
-    if fade>0:
-        img=Image.alpha_composite(img,Image.new('RGBA',(W,H),(0,0,0,int(255*min(1,fade)))))
+        f = font(int(W * .052))
+        d.text((W/2, H*.075), title, font=f, fill=(255, 255, 255), anchor='mm',
+               stroke_width=max(2, W//220), stroke_fill=(122, 90, 0))
+    if line:
+        label = f"{line['speaker']}: {line['text']}" if line['speaker'] else line['text']
+        # subtitle muncul halus (fade/slide kecil) mengikuti timing dialog
+        appear = ease((lt - line['start']) / .22)
+        f = font(int(W * .034)); wrapped = wrap(d, label, f, W); lh = int(W * .045)
+        box_h = lh * len(wrapped) + int(H * .025)
+        slide = (1 - appear) * H * .012
+        rrect(d, [W*.06, H*.965-box_h+slide, W*.94, H*.965+slide],
+                            radius=int(W*.03), fill=(0, 0, 0, int(205*appear)),
+                            outline=(212, 175, 55, int(255*appear)), width=max(2, W//300))
+        for i, ln in enumerate(wrapped):
+            d.text((W/2, H*.965-box_h+lh*(i+.62)+slide), ln, font=f,
+                   fill=(255, 255, 255, int(255*appear)), anchor='mm')
+    fade = 0
+    if lt < .35: fade = 1 - lt/.35
+    elif dur - lt < .35: fade = 1 - (dur - lt)/.35
+    if fade > 0:
+        img = Image.alpha_composite(img, Image.new('RGBA', (W, H), (0, 0, 0, int(255*clamp(fade)))))
     return img.convert('RGB')
 
+def frame_variance(frame):
+    small = frame.resize((48, 48)).convert('L')
+    px = list(small.getdata()); mean = sum(px) / len(px)
+    return sum((v - mean) ** 2 for v in px) / len(px)
+
+# ---------- audio ----------
 def scene_audio_file(asset, tmp):
-    src=asset.get('url') or asset.get('dataUrl')
+    src = asset.get('url') or asset.get('dataUrl')
     if not src: return None
-    ext=os.path.splitext(asset.get('name','audio.mp3'))[1] or '.mp3'
-    path=os.path.join(tmp,'audio-'+asset['id']+ext)
+    ext = os.path.splitext(asset.get('name', 'audio.mp3'))[1] or '.mp3'
+    path = os.path.join(tmp, 'audio-' + asset['id'] + ext)
     try:
-        raw=base64.b64decode(src.split(',',1)[1]) if src.startswith('data:') else urllib.request.urlopen(src,timeout=30).read()
-        open(path,'wb').write(raw); return path
+        raw = base64.b64decode(src.split(',', 1)[1]) if src.startswith('data:') \
+            else urllib.request.urlopen(src, timeout=30).read()
+        open(path, 'wb').write(raw); return path
     except Exception as e:
-        print('audio gagal:',asset.get('name'),e,file=sys.stderr); return None
+        print('audio gagal:', asset.get('name'), e, file=sys.stderr); return None
+
+def audio_duration(path):
+    try:
+        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                              '-of', 'csv=p=0', path], capture_output=True, text=True, timeout=30)
+        return float(out.stdout.strip())
+    except Exception:
+        return None
+
+
+def tts_audio_file(scene, tmp, idx):
+    """TTS server (espeak-ng/espeak) bila tersedia di runner.
+
+    Suara browser pengguna tidak bisa diekspor; ini suara server yang
+    berbeda. Bila espeak tidak terpasang, kembalikan None + peringatan
+    jujur, dan pengguna memakai fallback upload audio.
+    """
+    tts = scene.get('tts') or {}
+    if not tts.get('enabled'):
+        return None
+    lines = dialogue_lines(scene, float(scene.get('duration') or 6))
+    text = ' '.join(ln['text'] for ln in lines).strip()
+    if not text:
+        return None
+    exe = shutil.which('espeak-ng') or shutil.which('espeak')
+    if not exe:
+        print('TTS server dilewati: espeak-ng tidak terpasang di runner. '
+              'Tambahkan espeak-ng ke workflow, atau upload audio sendiri.',
+              file=sys.stderr)
+        return None
+    rate = int(175 * float(tts.get('rate') or 1))
+    pitch = int(50 * float(tts.get('pitch') or 1))
+    path = os.path.join(tmp, f'tts{idx}.wav')
+    r = subprocess.run([exe, '-v', 'id', '-s', str(rate), '-p', str(pitch),
+                        '-w', path, text], capture_output=True)
+    if r.returncode or not os.path.exists(path):
+        print('TTS server gagal:', r.stderr.decode(errors='ignore')[:200], file=sys.stderr)
+        return None
+    print(f'TTS server adegan {idx+1}: {text[:60]}...', flush=True)
+    return path
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--project',required=True)
-    ap.add_argument('--output',default='render.mp4'); ap.add_argument('--fps',type=int,default=24)
-    a=ap.parse_args()
-    proj=json.load(open(a.project,encoding='utf-8'))
-    if proj.get('renderMode')=='threejs':
-        # Mode 1: Three.js asli via Chromium headless (GitHub Actions)
-        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-        sys.argv=[sys.argv[0],'--project',a.project,'--output',a.output,'--fps',str(a.fps)]
+    ap = argparse.ArgumentParser(); ap.add_argument('--project', required=True)
+    ap.add_argument('--output', default='render.mp4'); ap.add_argument('--fps', type=int, default=FPS_LOCK)
+    a = ap.parse_args()
+    if a.fps != FPS_LOCK:
+        print(f'FPS {a.fps} ditolak: lock {FPS_LOCK} fps (ditetapkan Yusup).', flush=True)
+        a.fps = FPS_LOCK
+    proj = json.load(open(a.project, encoding='utf-8'))
+    if proj.get('renderMode') == 'threejs':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        sys.argv = [sys.argv[0], '--project', a.project, '--output', a.output, '--fps', str(a.fps)]
         import render_threejs, traceback
         try: render_threejs.main()
         except Exception:
-            tb=traceback.format_exc(); print(tb,flush=True)
-            print('::error::'+tb.replace('%','%25').replace(chr(10),'%0A')[-1500:],flush=True); raise
+            tb = traceback.format_exc(); print(tb, flush=True)
+            print('::error::' + tb.replace('%', '%25').replace(chr(10), '%0A')[-1500:], flush=True); raise
         return
-    # Mode 3: renderer prosedural cepat (di bawah ini)
-    if proj.get('film')=='modal-goceng':
-        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    if proj.get('film') == 'modal-goceng':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import modal_goceng
-        assets={x['id']:x for x in proj.get('assets') or []}
+        assets = {x['id']: x for x in proj.get('assets') or []}
         with tempfile.TemporaryDirectory() as tmp:
-            audio=scene_audio_file(assets['film-audio'],tmp)
-            modal_goceng.render_film(proj,a.output,a.fps,audio)
-        print('Selesai:',a.output); return
-    scenes=proj.get('scenes') or []
+            audio = scene_audio_file(assets['film-audio'], tmp)
+            modal_goceng.render_film(proj, a.output, a.fps, audio)
+        print('Selesai:', a.output); return
+    scenes = proj.get('scenes') or []
     if not scenes: sys.exit('Project JSON tidak punya scenes.')
-    fmt=proj.get('format','9:16')
-    W,H={'9:16':(720,1280),'16:9':(1280,720),'1:1':(960,960)}.get(fmt,(720,1280))
-    assets={x['id']:x for x in proj.get('assets') or []}
-    total=sum(float(s.get('duration') or 6) for s in scenes)
-    print(f'Render {proj.get("title")} {W}x{H} {total:.1f} dtk {len(scenes)} adegan')
+    fmt = proj.get('format', '9:16')
+    W, H = {'9:16': (720, 1280), '16:9': (1280, 720), '1:1': (960, 960)}.get(fmt, (720, 1280))
+    ss = float(proj.get('supersample', 1.5))
+    ss = max(1.0, min(3.0, ss))
+    RW, RH = int(W * ss), int(H * ss)
+    assets = {x['id']: x for x in proj.get('assets') or []}
     with tempfile.TemporaryDirectory() as tmp:
-        # audio per adegan -> satu track
-        segs=[]
-        for i,sc in enumerate(scenes):
-            dur=float(sc.get('duration') or 6); seg=os.path.join(tmp,f'seg{i}.wav')
-            asset=assets.get(sc.get('audioAssetId'))
-            src=scene_audio_file(asset,tmp) if asset else None
-            if src:
-                cmd=['ffmpeg','-y','-stream_loop','-1','-i',src,'-t',str(dur),'-ar','44100','-ac','2',seg]
-            else:
-                cmd=['ffmpeg','-y','-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-t',str(dur),seg]
-            subprocess.run(cmd,check=True,capture_output=True); segs.append(seg)
-        lst=os.path.join(tmp,'list.txt')
-        open(lst,'w').write(''.join(f"file '{s}'\n" for s in segs))
-        track=os.path.join(tmp,'track.wav')
-        subprocess.run(['ffmpeg','-y','-f','concat','-safe','0','-i',lst,'-c','copy',track],check=True,capture_output=True)
-        ff=subprocess.Popen(['ffmpeg','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
-            '-r',str(a.fps),'-i','-','-i',track,'-c:v','libx264','-pix_fmt','yuv420p',
-            '-crf','20','-preset','medium','-c:a','aac','-b:a','128k','-shortest',a.output],
-            stdin=subprocess.PIPE)
-        bg_cache={}
+        # durasi efektif per adegan mengikuti audio bila diminta
+        plan = []
         for sc in scenes:
-            dur=float(sc.get('duration') or 6); frames=int(round(dur*a.fps))
+            dur = float(sc.get('duration') or 6)
+            asset = assets.get(sc.get('audioAssetId'))
+            src = scene_audio_file(asset, tmp) if asset else None
+            if not src:
+                src = tts_audio_file(sc, tmp, len(plan))
+            adur = audio_duration(src) if src else None
+            if src and sc.get('followAudio', True) and adur:
+                dur = max(dur, adur + 0.4) if sc.get('durationLocked') else adur + 0.4
+            plan.append((sc, dur, src, adur))
+        total = sum(d for _, d, _, _ in plan)
+        print(f'Render Mode 3 detail {proj.get("title")} {W}x{H} supersample {ss}x '
+              f'{total:.1f} dtk {len(scenes)} adegan {a.fps} fps', flush=True)
+        segs = []
+        for i, (sc, dur, src, adur) in enumerate(plan):
+            seg = os.path.join(tmp, f'seg{i}.wav')
+            if src:  # audio sekali jalan (tidak di-loop), sisa diisi hening
+                cmd = ['ffmpeg', '-y', '-i', src, '-af', 'apad', '-t', str(dur),
+                       '-ar', '44100', '-ac', '2', seg]
+            else:
+                cmd = ['ffmpeg', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+                       '-t', str(dur), seg]
+            subprocess.run(cmd, check=True, capture_output=True); segs.append(seg)
+        lst = os.path.join(tmp, 'list.txt')
+        open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
+        track = os.path.join(tmp, 'track.wav')
+        subprocess.run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', lst,
+                        '-c', 'copy', track], check=True, capture_output=True)
+        ff = subprocess.Popen(['ffmpeg', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                               '-s', f'{W}x{H}', '-r', str(a.fps), '-i', '-', '-i', track,
+                               '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19',
+                               '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '128k',
+                               '-shortest', a.output], stdin=subprocess.PIPE)
+        bg_cache = {}; done = 0; total_frames = int(round(total * a.fps))
+        checked = 0
+        for sc, dur, src, adur in plan:
+            frames = int(round(dur * a.fps))
             for fi in range(frames):
-                frame=render_frame(proj,sc,fi/a.fps,W,H,assets,bg_cache).convert('RGB')
-                raw=frame.tobytes()
-                # ffmpeg input is declared rgb24: RGBA bytes here would shift
-                # every row and create severe vertical stripes.
-                if frame.size!=(W,H) or len(raw)!=W*H*3:
-                    raise ValueError(f'Frame RGB24 tidak valid: size={frame.size} bytes={len(raw)} expected={W*H*3}')
-                ff.stdin.write(raw)
+                frame = render_frame(proj, sc, fi / a.fps, RW, RH, assets, bg_cache,
+                                     dur=dur, audio_dur=adur)
+                if ss != 1:
+                    frame = frame.resize((W, H), Image.LANCZOS)
+                frame = frame.convert('RGB')
+                raw = frame.tobytes()
+                if frame.size != (W, H) or len(raw) != W * H * 3:
+                    raise ValueError(f'Frame RGB24 tidak valid: size={frame.size} '
+                                     f'bytes={len(raw)} expected={W*H*3}')
+                # validasi isi: frame tengah adegan tidak boleh hitam/rusak
+                if fi == frames // 2:
+                    var = frame_variance(frame); checked += 1
+                    if var < 25:
+                        raise ValueError(f'Frame adegan "{sc.get("name")}" tampak kosong/rusak var={var:.1f}')
+                ff.stdin.write(raw); done += 1
+                if done % 240 == 0:
+                    print(f'  progres {done}/{total_frames} frame', flush=True)
         ff.stdin.close(); ff.wait()
         if ff.returncode: sys.exit('ffmpeg gagal')
-    print('Selesai:',a.output)
+        print(f'Validasi frame: {checked} adegan OK', flush=True)
+    print('Selesai:', a.output)
 
-if __name__=='__main__': main()
+if __name__ == '__main__': main()

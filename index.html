@@ -102,7 +102,7 @@ body.renderMode #stepNav{display:none!important}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.1 • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.2 • Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -112,6 +112,15 @@ body.renderMode #stepNav{display:none!important}
 </nav>
 <main>
 <aside class="panel panelLeft">
+<section class="stepCard" id="stepPrompt"><h2><span class="stepNo">✨</span> Prompt Otomatis</h2><p class="stepHelp">Ketik ide/cerita, website membuat adegan, karakter, dialog, animasi, kamera, dan TTS otomatis. Generator aturan lokal di browser — bukan AI cloud, tanpa API berbayar.</p>
+<label>Ide / cerita kamu</label><textarea id="promptInput" rows="3" placeholder="Contoh: Oyen kucing oranye bertemu Yusup di taman, mereka menari lalu melihat bintang jatuh"></textarea>
+<div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
+<label>Contoh prompt</label><div class="grid">
+<button class="btn promptExample">Oyen bertemu Yusup di taman dan menari gembira</button>
+<button class="btn promptExample">Saturnus dan Bumi di antariksa, fakta cincin es yang indah</button>
+<button class="btn promptExample">Kucing melompat di tepi danau saat senja, bola merah mengapung</button>
+<button class="btn promptExample">Sahabat melambai di depan rumah, pohon apel dan bunga bermekaran</button>
+</div><p class="note" id="promptNote">Kata kunci yang dikenali: oyen/kucing, yusup, sahabat, taman, rumah, danau/air, senja/malam, antariksa/saturnus/bumi, bintang, menari, melompat, berjalan, melambai, sedih, kaget, gembira. Hasilnya bisa kamu edit lagi di langkah 1–5.</p></section>
 <section class="stepCard" id="stepScene"><h2><span class="stepNo">1</span> Buat Adegan</h2><p class="stepHelp">Pilih adegan, beri nama, lalu atur durasinya.</p>
 <div id="sceneList"></div>
 <div class="sceneBtns">
@@ -201,7 +210,14 @@ body.renderMode #stepNav{display:none!important}
 <div class="grid"><button class="btn" id="keyAdd">◆ Simpan Keyframe</button><button class="btn danger" id="keyClear">Hapus Keyframe</button></div>
 <p class="note" id="keyInfo">Belum ada keyframe.</p>
 </section>
-<section class="stepCard" id="stepDialogue"><h2><span class="stepNo">4</span> Suara &amp; Dialog</h2><p class="stepHelp">Tulis dialog/subtitle adegan ini. Audio dipilih dari Panel Aset di langkah Proyek &amp; Aset.</p><label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!"><label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60"><h3>Tampilan adegan</h3>
+<section class="stepCard" id="stepDialogue"><h2><span class="stepNo">4</span> Suara &amp; Dialog</h2><p class="stepHelp">Tulis dialog/subtitle adegan ini. Audio dipilih dari Panel Aset di langkah Proyek &amp; Aset.</p><label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!"><label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60"><h3>🔊 TTS Langsung (suara browser)</h3>
+<label><input id="ttsEnabled" type="checkbox" checked> Bacakan dialog dengan TTS saat Putar</label>
+<label>Suara</label><select id="ttsVoice"><option value="">Suara bawaan browser</option></select>
+<label>Kecepatan <span class="val" id="ttsRateVal">1.0×</span></label><input id="ttsRate" type="range" min="0.5" max="1.8" step="0.1" value="1">
+<label>Pitch <span class="val" id="ttsPitchVal">1.0</span></label><input id="ttsPitch" type="range" min="0.5" max="1.8" step="0.1" value="1">
+<div class="grid"><button class="btn primary" id="ttsSpeakBtn">🔊 Dengarkan TTS</button><button class="btn" id="ttsStopBtn">⏹ Berhenti</button></div>
+<p class="note" id="ttsNote">TTS memakai suara bawaan browser/HP kamu. Jujur: browser tidak mengizinkan suara TTS ditangkap ke file rekaman WebM/MP4, dan render GitHub Actions tidak punya suara browser kamu. Agar suara ikut file final: upload audio sendiri di Panel Aset (fallback), atau aktifkan TTS server espeak di workflow render.</p>
+<h3>Tampilan adegan</h3>
 <label>Warna langit</label><input id="skyColor" type="color" value="#87ceeb">
 <label>Warna tanah</label><input id="groundColor" type="color" value="#58a447">
 <label>Cahaya matahari <span class="val" id="lightVal">2.4</span></label><input id="lightRange" type="range" min="0.2" max="4" step="0.1" value="2.4">
@@ -551,7 +567,7 @@ function objectData(o){return {type:o.type,assetId:o.assetId||null,variant:o.var
 function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
- sc.camera={view:$('cameraView').value,move:$('cameraMove').value,targetY:sc.camera?.targetY};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
+ sc.tts={enabled:$('ttsEnabled').checked,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value};sc.camera={view:$('cameraView').value,move:$('cameraMove').value,targetY:sc.camera?.targetY};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
 function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';return clone(project)}
 function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
 function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
@@ -565,7 +581,7 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
  $('sceneName').value=sc.name||('Adegan '+(sceneIndex+1));$('sceneDuration').value=sc.duration||6;
  $('titleInput').value=sc.title||project.title||'Animasi Saya';$('dialogueInput').value=sc.dialogue||'';
  $('skyColor').value=sc.sky||'#87ceeb';$('groundColor').value=sc.ground||'#58a447';$('lightRange').value=sc.light??2.4;
- $('cameraView').value=sc.camera?.view||'front';$('cameraMove').value=sc.camera?.move||'none';
+ $('cameraView').value=sc.camera?.view||'front';$('cameraMove').value=sc.camera?.move||'none';syncTtsUI(sc.tts);
  (sc.objects||[]).forEach(o=>addObject(o.type,clone(o)));if(objects[0])select(objects[0]);
  currentBgId=sc.backgroundAssetId||null;currentAudioId=sc.audioAssetId||null;applyBackground();setupSceneAudio();applySceneSettings();refreshScenes();refreshAssets();setCameraView($('cameraView').value);
  if(globalT!==null)setTime(globalT,true)}
@@ -683,7 +699,7 @@ function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math
  let acc=0,idx=project.scenes.length-1,lt=project.scenes[idx]?.duration||0;
  for(let i=0;i<project.scenes.length;i++){const d=+project.scenes[i].duration||6;
   if(time<acc+d||i===project.scenes.length-1){idx=i;lt=Math.min(d,time-acc);break}acc+=d}
- if(idx!==sceneIndex&&!force){captureScene();loadScene(idx);return setTime(time,true)}
+ if(idx!==sceneIndex&&!force){captureScene();loadScene(idx);const r=setTime(time,true);if(playing)speakScene();return r}
  localTime=lt;$('scrub').value=time;$('scrub').max=total;
  $('timeLabel').textContent=`${time.toFixed(1)} / ${total.toFixed(1)} dtk`;
  const sc=project.scenes[sceneIndex],d=+sc.duration||6;
@@ -696,7 +712,7 @@ function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;co
  if(sc.camera?.move==='pan')base.x+=(-2+u*4);
  if(sc.camera?.move==='orbit'){const a=-.45+u*.9,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
  if(sc.camera?.move&&sc.camera.move!=='none'){camera.position.copy(base);controls.target.set(0,sc.camera.targetY??1.4,0);camera.lookAt(controls.target)}}
-$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0);if(playing){sceneAudio.play().catch(()=>{})}else sceneAudio.pause()};
+$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0);if(playing){sceneAudio.play().catch(()=>{});speakScene()}else{sceneAudio.pause();stopTts()}};
 $('scrub').oninput=e=>setTime(+e.target.value);
 
 function animateObjects(t){
@@ -854,6 +870,93 @@ document.querySelectorAll('#stepNav button').forEach(btn=>btn.addEventListener('
  el.scrollIntoView({behavior:'smooth',block:'start'});
  el.animate([{outline:'2px solid #f3d67b'},{outline:'2px solid transparent'}],{duration:900});
 }));
+
+// ===== TTS langsung (Web Speech API, suara bawaan browser) =====
+const ttsSupported='speechSynthesis' in window;
+function ttsVoices(){return ttsSupported?speechSynthesis.getVoices():[]}
+function fillTtsVoices(){const sel=$('ttsVoice');if(!sel)return;const cur=sel.value;
+ const vs=ttsVoices().slice().sort((a,b)=>(/^id/i.test(b.lang)-/^id/i.test(a.lang))||a.name.localeCompare(b.name));
+ sel.innerHTML='<option value="">Suara bawaan browser</option>'+vs.map(v=>`<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join('');
+ if(cur)sel.value=cur;
+ if(!ttsSupported)$('ttsNote').textContent='Browser ini tidak mendukung TTS. Fallback: upload audio sendiri di Panel Aset.'}
+if(ttsSupported){fillTtsVoices();speechSynthesis.onvoiceschanged=fillTtsVoices}
+function syncTtsUI(tts){tts=tts||{};$('ttsEnabled').checked=tts.enabled!==false;
+ if(tts.voiceURI)$('ttsVoice').value=tts.voiceURI;
+ $('ttsRate').value=tts.rate||1;$('ttsPitch').value=tts.pitch||1;
+ $('ttsRateVal').textContent=(+$('ttsRate').value).toFixed(1)+'×';$('ttsPitchVal').textContent=(+$('ttsPitch').value).toFixed(1)}
+function speakText(text){if(!ttsSupported||!text)return false;
+ const clean=text.replace(/^[^:]{1,24}:\s*/,'').trim();if(!clean)return false;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(clean);
+ const v=ttsVoices().find(x=>x.voiceURI===$('ttsVoice').value)||ttsVoices().find(x=>/^id/i.test(x.lang));
+ if(v){u.voice=v;u.lang=v.lang}else u.lang='id-ID';
+ u.rate=+$('ttsRate').value||1;u.pitch=+$('ttsPitch').value||1;
+ speechSynthesis.speak(u);return true}
+function speakScene(){if(!$('ttsEnabled').checked)return;
+ const sc=project.scenes[sceneIndex];if(sc)speakText(sc.dialogue||'')}
+function stopTts(){if(ttsSupported)speechSynthesis.cancel()}
+$('ttsSpeakBtn').onclick=()=>{captureScene();if(!speakText($('dialogueInput').value))$('ttsNote').textContent='Tulis dialog dulu, atau browser ini tidak mendukung TTS. Fallback: upload audio di Panel Aset.'};
+$('ttsStopBtn').onclick=stopTts;
+for(const id of ['ttsEnabled','ttsVoice','ttsRate','ttsPitch'])
+ $(id).addEventListener('input',()=>{captureScene();syncTtsUI(project.scenes[sceneIndex]?.tts)});
+
+// ===== Prompt Otomatis: generator aturan lokal (bukan AI cloud) =====
+function promptToProject(raw){
+ const text=(raw||'').trim();const q=text.toLowerCase();
+ const has=(...ws)=>ws.some(w=>q.includes(w));
+ const space=has('antariksa','saturnus','bumi','jupiter','planet','luar angkasa');
+ const water=has('danau','laut','sungai','air','mengapung','berenang');
+ const night=has('malam','bintang jatuh');
+ const sunset=has('senja','sore');
+ const mood=has('sedih')?'sad':has('kaget','terkejut')?'wow':has('mengantuk','tidur')?'sleepy':'happy';
+ const mainAnim=has('menari','dansa','joget')?'dance':has('melompat','lompat')?'jump':has('melambai','dadah')?'wave':'walk';
+ const title=(text.split(/[.!?\n]/)[0]||'Animasi Otomatis').slice(0,42);
+ const sky=space?'#0b1026':night?'#1e3a8a':sunset?'#fda4af':'#87ceeb';
+ const ground=water?'#38bdf8':sunset?'#65a30d':'#58a447';
+ const hero=has('yusup')&&!has('oyen','kucing')
+   ?{type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none'}
+   :{type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none'};
+ const objs=[{...hero,anim:mainAnim,expression:mood,x:-2.2,y:0,z:.6,rotY:.35,scale:1.08,
+   keyframes:[{t:0,x:-2.2,y:0,z:.6,rotY:.35,scale:1.08},{t:5,x:.4,y:0,z:.3,rotY:.15,scale:1.08}]}];
+ if(has('yusup')&&hero.name!=='Yusup')objs.push({type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:'wave',expression:'happy',x:2.7,y:0,z:.6,rotY:-.3,scale:1.02});
+ if(has('sahabat','teman'))objs.push({type:'character',name:'Sahabat',color:'#38bdf8',outfit:'#7c3aed',hair:'cap',anim:mainAnim==='dance'?'dance':'wave',expression:'happy',x:1.6,y:0,z:.3,rotY:-.25,scale:1});
+ if(space){objs.push({type:'saturn',name:'Saturnus',color:'#e7c98a',anim:'idle',x:2.6,y:2.2,z:-2,scale:1.15});
+   objs.push({type:'earth',name:'Bumi',color:'#3b82f6',anim:'idle',x:-3.4,y:2.6,z:-2.5,scale:.8});
+   if(has('jupiter'))objs.push({type:'jupiter',name:'Jupiter',color:'#d8a066',anim:'idle',x:.2,y:3.4,z:-3.5,scale:.95});}
+ else{
+  if(has('rumah','taman','desa')||!water)objs.push({type:'house',name:'Rumah',color:'#f4d58d',anim:'idle',x:-3.4,y:0,z:-2.4,scale:1.15});
+  objs.push({type:'tree',name:'Pohon',color:'#2f9e44',anim:'idle',x:3.5,y:0,z:-2.2,scale:1.25});
+  if(has('bunga','taman'))objs.push({type:'flower',name:'Bunga',color:'#ec4899',anim:'idle',x:-2.6,y:0,z:1.5,scale:1.1});
+  if(has('bola'))objs.push({type:'ball',name:'Bola',color:'#ef4444',anim:'jump',x:1.9,y:0,z:1.2,scale:.9});
+  if(has('bintang')||night)objs.push({type:'star',name:'Bintang',color:'#ffd94d',anim:'spin',x:2.4,y:2.5,z:-1,scale:.85,
+    keyframes:[{t:0,x:2.4,y:2.5,z:-1,scale:.85},{t:5,x:2.4,y:.6,z:.6,scale:.95}]});
+  objs.push({type:'cloud',name:'Awan',color:'#ffffff',anim:'idle',x:-2.8,y:3.6,z:-3.2,scale:1.15});
+ }
+ const line1=space?`${hero.name}: Wah, indahnya antariksa dan planet-planet itu!`
+   :water?`${hero.name}: Airnya jernih, ayo bermain dengan hati-hati!`
+   :`${hero.name}: Halo! Ayo mulai petualangan kita!`;
+ const line2=has('menari','dansa')?'Sahabat: Musiknya seru, ayo menari bersama!'
+   :has('bintang')?'Sahabat: Lihat, bintangnya bersinar terang!'
+   :'Sahabat: Bersama teman, semuanya jadi menyenangkan!';
+ const mkScene=(name,dialogue,camMove,anim)=>({name,duration:5,title:name,dialogue,sky,ground,
+   light:space?2.8:2.4,space,surface:water?'water':undefined,
+   camera:{view:space?'space':'front',move:camMove},
+   tts:{enabled:true,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
+   objects:objs.map(o=>({...clone(o),anim:o.name===hero.name?anim:o.anim}))});
+ return {version:3,title,format:'9:16',renderMode:'procedural',assets:[],
+  scenes:[mkScene(title,line1,'zoom',mainAnim),
+          mkScene('Bersama Teman',line2,'pan',mainAnim==='walk'?'wave':mainAnim),
+          mkScene('Penutup Bahagia',`${hero.name}: Sampai jumpa di petualangan berikutnya!`,'orbit','dance')]};
+}
+function runPrompt(play){const text=$('promptInput').value.trim();
+ if(!text){$('promptNote').textContent='Ketik ide/ceritamu dulu, atau tap salah satu contoh prompt.';return}
+ loadProject(promptToProject(text));setTime(0,true);
+ $('promptNote').textContent='Selesai dibuat otomatis dari prompt-mu (generator aturan lokal). Edit bebas di langkah 1–5, lalu render Mode 3 agar cepat.';
+ if(play){playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});speakScene()}}
+$('promptMakeBtn').onclick=()=>runPrompt(false);
+$('promptPlayBtn').onclick=()=>runPrompt(true);
+document.querySelectorAll('.promptExample').forEach(b=>b.onclick=()=>{$('promptInput').value=b.textContent.trim();runPrompt(true)});
+
 demo();applySceneSettings();setTime(0);syncRenderMode();
 // ===== API render headless (Mode 1: GitHub Actions + Chromium) =====
 const renderParams=new URLSearchParams(location.search);
