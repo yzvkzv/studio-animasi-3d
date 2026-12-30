@@ -100,3 +100,10 @@ Renderer prosedural 2.5D `tools/render.py` seperti sebelumnya: paling
 cepat dan stabil untuk film panjang, subtitle/dialog terbakar, audio per
 adegan. Visual bergaya studio, bukan tangkapan WebGL.
 Pilih Mode 3 → JSON berisi `"renderMode":"procedural"` → workflow yang sama.
+
+
+## Lock 24 fps (ditetapkan Yusup, 2026-12-30)
+
+Semua render video studio dikunci di **24 fps**: default workflow
+GitHub Actions `fps=24`, default `tools/render.py --fps 24`, dan
+`tools/render_threejs.py --fps 24`. Jangan ubah tanpa izin Yusup.
