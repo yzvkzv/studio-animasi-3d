@@ -110,7 +110,8 @@ def main():
                 page.evaluate("t => window.__studio.renderFrame(t)", t)
                 shot = page.screenshot(type="png")
                 ff.stdin.write(shot)
-                if i in (0, frames // 2, frames - 1):
+                # frame 0 memang hitam (fade-in adegan), jadi cek frame tengah/akhir
+                if i in (frames // 4, frames // 2, frames - 1):
                     im = Image.open(io.BytesIO(shot)).convert("RGB")
                     px = list(im.resize((72, 128)).getdata())
                     mean = [sum(c[k] for c in px) / len(px) for k in range(3)]
