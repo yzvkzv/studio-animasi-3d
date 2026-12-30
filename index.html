@@ -1396,7 +1396,7 @@ function buildVithreeScreenplay(proj){
     cross:['walk',{to:[2.6,0.3]}],walk:['walk',{to:[2,0.3]}],run:['run',{to:[3,0.3]}],
     swim:['walk',{to:[2,-0.4]}],fly:'hop',wave:'wave',clap:'clap',dance:['dance',{for:4}],
     jump:'jump',spin:'spin',sit:'sit',stand:'stand',sleep:['sleep',{for:4}],eat:'eat',drink:'drink',
-    point:prop?['point',prop]:'point',cook:'cheer',write:'point',paint:'point',read:prop?['hold',prop]:'hold',study:'hold',sing:'wave',climb:['walk',{to:[1.2,1.2]}],drive:['walk',{to:[1.2,0.3]}],sweep:'wipe',wash:'wipe',pray:'sit',garden:'install',laugh:'laugh',cry:[['mood','sad'],'sad'],
+    point:prop?['point',prop]:'point',cook:'hold',write:'point',paint:'point',read:prop?['hold',prop]:'hold',study:'hold',sing:'wave',climb:['walk',{to:[1.2,1.2]}],drive:['walk',{to:[1.2,0.3]}],sweep:'point',wash:'point',pray:'sit',garden:'install',laugh:'laugh',cry:[['mood','sad'],'sad'],
     angry:[['mood','angry'],'shake'],scared:[['mood','scared'],'shiver'],surprised:'surprise',
     fall:'fall',wake:'stretch',idle:['mood','happy']}[a]||['mood','happy'];
    if(a==='cross')follow.push({[id]:'wave',for:1.6});
