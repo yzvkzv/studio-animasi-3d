@@ -3114,7 +3114,7 @@ function buildNarrativeBeatPlan(raw){
    if(!clause)continue;
    const detected=smartSubjectsIn(clause);
    if(detected.length)previousSubjects=detected;
-   else if(j>0&&previousSubjects.length&&detectActions(clause).length)
+   else if(previousSubjects.length&&detectActions(clause).length)
     clause=previousSubjects.map(x=>x.name).join(' dan ')+' '+clause.replace(/^(?:dia|ia|mereka)\s+/i,'');
    beats.push(clause);
   }
