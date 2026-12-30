@@ -115,3 +115,23 @@ upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
 - Render queue pending/processing/failed/done + retry + error log prompt_hash
 - Master audio VO/BGM/SFX, export bundle JSON + manifest
 - Detail: SCENE-LOCK.md
+
+## v6.0 — Pustaka Aksi per Kata Kerja
+
+Prompt Otomatis kini memilih aksi dari kata kerja kalimat dan memperagakannya
+di Three.js (website + Mode 1) dan Mode 3 prosedural (`tools/render.py`),
+bukan jalan generik. 30 aksi wajib + jalan: mengangkat, menggigit, melempar,
+memasang, menyeberang, berlari, melompat, menari, melambai, memegang,
+menarik, mendorong, berenang, terbang, jatuh, membuka, menutup, makan,
+minum, tidur, bangun, duduk, berdiri, menunjuk, bertepuk tangan, tertawa,
+menangis, marah, takut, kaget. Semua bisa dipilih manual di langkah
+3 Animasi Objek. Prop baru: papan kayu (`plank`) dan tali (`rope`).
+
+Uji: `node tools/test-actions.mjs` (30 aksi + prompt jembatan buaya 5 shot:
+Yusup lift, Buaya bite, Oyen throw, Yusup+Warga install, 2 anak cross).
+Proyek uji: `projects/jembatan-buaya-aksi.json`. Render tetap lock 24 fps,
+0 rupiah (lokal/GitHub Actions), tanpa API berbayar.
+
+Batas jujur: aksi adalah pose prosedural kartun sederhana (lengan/kaki/
+kepala/badan + prop), bukan motion capture; kata kerja di luar pustaka
+belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.

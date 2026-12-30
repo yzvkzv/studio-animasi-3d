@@ -294,7 +294,8 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
         d.ellipse([cx-150*s,cy-42*s,cx+105*s,cy+42*s],fill=col)
         d.polygon([(cx-135*s,cy),(cx-225*s,cy-28*s),(cx-225*s,cy+30*s)],fill=mix(col,(0,0,0),.15))
         rrect(d,[cx+78*s,cy-30*s,cx+205*s,cy+22*s],radius=int(16*s),fill=col)
-        rrect(d,[cx+82*s,cy+12*s,cx+198*s,cy+38*s],radius=int(12*s),fill=(134,239,172))
+        jaw_open=(abs(math.sin(t*6.4+ph))*34*s if obj.get('anim')=='bite' else 8*s)
+        rrect(d,[cx+82*s,cy+12*s+jaw_open,cx+198*s,cy+38*s+jaw_open],radius=int(12*s),fill=(134,239,172))
         for i in range(6):
             x=cx+(105+i*16)*s;d.polygon([(x,cy+12*s),(x+12*s,cy+12*s),(x+6*s,cy+30*s)],fill=(255,255,255))
         for sx in (-24,24):
@@ -520,6 +521,33 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
     elif anim == 'idle':
         y += math.sin(t * 2 + ph) * .035  # napas
         squash_y = 1 + math.sin(t * 2 + ph) * .012
+    elif anim in ('run', 'cross'):
+        if not obj.get('keyframes') and anim == 'run':
+            x += math.sin(t * 2.2 + ph) * .9
+        y += abs(math.sin(t * (11 if anim == 'run' else 6.5) + ph)) * (.16 if anim == 'run' else .09)
+        squash_y = 1 + math.sin(t * 12 + ph) * .035; squash_x = 2 - squash_y
+    elif anim in ('lift', 'install', 'hold', 'pull', 'push', 'throw', 'point', 'clap', 'eat', 'drink', 'open', 'close', 'stand'):
+        y += math.sin(t * 2 + ph) * .03
+        if anim == 'lift':
+            k = .5 + .5 * math.sin(t * 2.2 + ph - math.pi/2); y += k * .12; squash_y = 1 - (1-k) * .07
+        if anim == 'clap': y += abs(math.sin(t * 8 + ph)) * .07
+    elif anim == 'bite':
+        x += max(0, math.sin(t * 3.2 + ph)) * .38
+        y += abs(math.sin(t * 6.4 + ph)) * .04
+    elif anim == 'swim':
+        y += math.sin(t * 3 + ph) * .13
+    elif anim == 'fly':
+        y += 1.15 + math.sin(t * 2.4 + ph) * .28
+    elif anim == 'fall':
+        k = (t * .55 + ph * .1) % 1; drop = k / .72 if k < .72 else 1
+        y += (1 - drop) * 1.65; squash_y = .88 if k > .72 else 1.05
+    elif anim in ('sleep', 'wake', 'sit'):
+        y += math.sin(t * 2 + ph) * .025
+        if anim == 'sit': squash_y = .88
+    elif anim in ('laugh', 'cry', 'angry', 'scared', 'surprised'):
+        y += abs(math.sin(t * (7 if anim == 'laugh' else 6) + ph)) * (.09 if anim != 'scared' else .02)
+        if anim == 'surprised': y += abs(math.sin(t * 3.4 + ph)) * .55
+        if anim == 'scared': squash_y = .9
     cam_s, cam_ox, cam_oy = cam
     if comp == 'bridge':
         # Proyeksi komposisi jembatan: z besar = foreground (bawah layar),
@@ -530,7 +558,7 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         cx = W/2 + x * (W/7.2) * k * cam_s
         ground = (H * 0.875 - (u ** 0.85) * H * 0.24) * cam_s + H * (1 - cam_s) * 0.75
         s = p['scale'] * k * (W/720) * 1.35 * cam_s
-        if obj.get('type') == 'crocodile': s *= 0.82
+        if obj.get('type') == 'crocodile': s *= 1.05
         sx, sy = s * squash_x, s * squash_y
         base = ground - y * H * (0.013 - 0.006 * u) * cam_s
         if obj.get('type') in ('crocodile', 'boat'):
@@ -583,10 +611,10 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         outfit = hexrgb(obj.get('outfit', '#7c3aed'))
         if typ == 'yusup': outfit = (107, 114, 128)
         skin = (242, 194, 155) if typ == 'yusup' else col
-        swing = math.sin(t * 6 + ph) * 20 * s if anim in ('walk', 'dance') else 0
-        step_lift_l = max(0, math.sin(t * 6 + ph)) * 14 * s if anim == 'walk' else 0
-        step_lift_r = max(0, -math.sin(t * 6 + ph)) * 14 * s if anim == 'walk' else 0
-        hip_y = base - 70 * sy
+        swing = math.sin(t * (11 if anim=='run' else 6) + ph) * (30 if anim=='run' else 20) * s if anim in ('walk','cross','run','dance') else 0
+        step_lift_l = max(0, math.sin(t * (11 if anim=='run' else 6) + ph)) * (24 if anim=='run' else 14) * s if anim in ('walk','cross','run') else 0
+        step_lift_r = max(0, -math.sin(t * (11 if anim=='run' else 6) + ph)) * (24 if anim=='run' else 14) * s if anim in ('walk','cross','run') else 0
+        hip_y = base - (42 if anim=='sit' else 70) * sy
         # ekor kucing bergoyang (secondary motion) di belakang badan
         if typ == 'cat':
             wag = math.sin(t * 3.2 + ph) * 26 * s
@@ -618,6 +646,47 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         dance_r = -dance_l
         hand_l = (cx - 78*sx + arm_swing, base - 95*sy - dance_l)
         hand_r = (cx + 78*sx - arm_swing, base - 95*sy - (58*s + wave if anim == 'wave' else dance_r))
+        # Pustaka aksi: posisi tangan yang terbaca jelas di frame diam pun
+        _k = .5 + .5 * math.sin(t * 2.2 + ph - math.pi/2)
+        _sw = math.sin(t * 3.6 + ph); _ham = math.sin(t * 7 + ph)
+        if anim == 'lift':
+            hand_l = (cx - 62*sx, base - (150 + 105*_k)*sy); hand_r = (cx + 62*sx, base - (150 + 105*_k)*sy)
+        elif anim == 'throw':
+            hand_l = (cx - 72*sx, base - 105*sy); hand_r = (cx + (70 + 42*_sw)*sx, base - (205 + 55*_sw)*sy)
+        elif anim == 'install':
+            hand_l = (cx - 48*sx, base - 92*sy); hand_r = (cx + 58*sx, base - (118 + 42*_ham)*sy)
+        elif anim == 'cross':
+            hand_r = (cx + 82*sx, base - (185 + math.sin(t*7+ph)*22)*sy)
+        elif anim in ('hold', 'pull', 'push'):
+            _fwd = 28*s if anim == 'push' else -18*s if anim == 'pull' else 0
+            hand_l = (cx - 42*sx + _fwd, base - 132*sy); hand_r = (cx + 42*sx + _fwd, base - 132*sy)
+        elif anim == 'swim':
+            hand_l = (cx - (82 + 34*math.sin(t*5+ph))*sx, base - (150 + 42*math.cos(t*5+ph))*sy)
+            hand_r = (cx + (82 + 34*math.cos(t*5+ph))*sx, base - (150 + 42*math.sin(t*5+ph))*sy)
+        elif anim == 'fly':
+            _flap = math.sin(t*8+ph)*52*s
+            hand_l = (cx - 105*sx, base - 165*sy - _flap); hand_r = (cx + 105*sx, base - 165*sy + _flap)
+        elif anim in ('fall', 'surprised', 'wake'):
+            hand_l = (cx - 92*sx, base - 235*sy); hand_r = (cx + 92*sx, base - 235*sy)
+        elif anim == 'open':
+            hand_l = (cx - (72 + 48*_k)*sx, base - (130 + 55*_k)*sy); hand_r = (cx + (72 + 48*_k)*sx, base - (130 + 55*_k)*sy)
+        elif anim == 'close':
+            hand_l = (cx - 24*sx, base - 150*sy); hand_r = (cx + 24*sx, base - 150*sy)
+        elif anim in ('eat', 'drink'):
+            hand_r = (cx + 24*sx, base - (198 if anim == 'eat' else 218)*sy)
+        elif anim == 'point':
+            hand_r = (cx + 128*sx, base - 175*sy)
+        elif anim == 'clap':
+            _gap = abs(math.sin(t*8+ph)) * 34*s
+            hand_l = (cx - 12*sx - _gap, base - 168*sy); hand_r = (cx + 12*sx + _gap, base - 168*sy)
+        elif anim in ('cry', 'scared'):
+            hand_l = (cx - 30*sx, base - 218*sy); hand_r = (cx + 30*sx, base - 218*sy)
+        elif anim == 'angry':
+            hand_l = (cx - 88*sx, base - 82*sy); hand_r = (cx + 88*sx, base - 82*sy)
+        elif anim == 'bite':
+            hand_l = (cx - 82*sx, base - 150*sy); hand_r = (cx + 82*sx, base - 150*sy)
+        elif anim == 'sit':
+            hand_l = (cx - 66*sx, base - 58*sy); hand_r = (cx + 66*sx, base - 58*sy)
         for sgn, hand in ((-1, hand_l), (1, hand_r)):
             elbow = (cx + sgn * 62*sx, base - 128*sy + (hand[1] - (base - 95*sy)) * .35)
             d.line([cx + sgn*40*sx, base - 160*sy, elbow, hand], fill=outfit,
@@ -625,7 +694,7 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
             d.ellipse([hand[0]-9*s, hand[1]-9*s, hand[0]+9*s, hand[1]+9*s], fill=skin)
         # kepala (ikut squash, sedikit miring saat jalan/menari)
         tilt = math.sin(t * 6 + ph) * 4 * s if anim in ('walk', 'dance') else math.sin(t * 1.4 + ph) * 2 * s
-        hy = base - 225 * sy
+        hy = base - (185 if anim=='sit' else 225) * sy + (34*sy if anim=='cry' else -18*sy if anim=='laugh' else 0)
         hx = cx + tilt
         if typ == 'cat':
             flop = math.sin(t * 6 + ph) * 5 * s if anim in ('walk', 'jump') else 0
@@ -654,7 +723,7 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
             d.ellipse([hx+8*sx, hy-68*sy+wig, hx+44*sx, hy-38*sy+wig], fill=(236, 72, 153))
             d.ellipse([hx+40*sx, hy-68*sy-wig, hx+76*sx, hy-38*sy-wig], fill=(236, 72, 153))
             d.ellipse([hx+34*sx, hy-58*sy, hx+50*sx, hy-42*sy], fill=(190, 24, 93))
-        draw_face(d, hx, hy, s, obj, t, speaking)
+        draw_face(d, hx, hy, s, {**obj,'expression':{'laugh':'excited','cry':'sad','angry':'angry','scared':'wow','surprised':'wow','sleep':'sleepy'}.get(anim,obj.get('expression','happy'))}, t, speaking)
         return
     sway = math.sin(t * 1.6 + ph) * 6 * s
     if typ == 'tree':
@@ -799,6 +868,20 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         draw_bridge_crossing(d, W, H, obj, t)
     elif typ in CATALOG_TYPES:
         draw_catalog(d,cx,base,s,typ,col,t,ph,obj)
+    elif typ == 'plank':
+        lift_k = .5 + .5 * math.sin(t * 2.2 + ph - math.pi/2) if anim == 'lift' else 0
+        py = base - (52 + 58*lift_k) * s
+        rrect(d, [cx-150*s, py-18*s, cx+150*s, py+18*s], radius=int(8*s), fill=col,
+              outline=(107,68,35), width=max(2,int(4*s)))
+        for gx in (-105, -35, 35, 105):
+            d.line([cx+gx*s, py-14*s, cx+gx*s, py+14*s], fill=(124,74,33), width=max(2,int(4*s)))
+        d.line([cx-142*s, py, cx+142*s, py], fill=(146,64,14), width=max(2,int(3*s)))
+    elif typ == 'rope':
+        sag = (26 + 18*math.sin(t*3.2+ph)) * s
+        pts = [(cx + (-150 + i*30)*s, base - 88*s + math.sin(i/10*math.pi)*sag) for i in range(11)]
+        d.line(pts, fill=col, width=max(3,int(9*s)), joint='curve')
+        for px, py in pts[::2]:
+            d.ellipse([px-8*s, py-8*s, px+8*s, py+8*s], outline=(217,119,6), width=max(2,int(4*s)))
     else:  # box, model, lainnya
         rot = math.sin(t * 2 + ph) * .06 if anim == 'spin' else 0
         rrect(d, [cx-58*s, base-116*s, cx+58*s, base], radius=int(12*s), fill=col,
