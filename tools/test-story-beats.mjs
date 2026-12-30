@@ -21,6 +21,9 @@ assert.equal(plan.beats.length,2,'sequential actions must become separate beats'
 assert.ok(plan.beats[0].includes('Yusup mengambil papan'));
 assert.ok(plan.beats[1].includes('Yusup memasangnya'),'implicit actor must carry forward');
 assert.ok(plan.normalized.includes('Adegan 2:'));
+const acrossSentences=planner('Yusup mengambil papan. Kemudian memasangnya di jembatan.');
+assert.equal(acrossSentences.beats.length,2,'sequential sentences must remain separate beats');
+assert.ok(acrossSentences.beats[1].startsWith('Yusup '),'implicit actor must carry across sentence boundaries');
 const explicit='Adegan 1: Yusup berjalan.'+String.fromCharCode(10)+'Adegan 2: Oyen melompat.';
 const locked=planner(explicit);
 assert.equal(locked.normalized,explicit,'explicit scene numbering must be preserved');
