@@ -107,3 +107,11 @@ upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
 - Trek audio VO/SFX terpisah dari visual
 - Uji pilot 4 shot di website + `node tools/test-pipeline.mjs`
 - Detail: SCENE-LOCK.md
+
+## v5.0 — Beat Sheet, Continuity Checker, Render Queue, Bundle
+
+- Pacing VO Indonesia 2–2,5 kata/detik, batas shot 3–5 detik + peringatan pecah shot
+- Continuity checker facing/eye_line + peringatan sumbu 180°
+- Render queue pending/processing/failed/done + retry + error log prompt_hash
+- Master audio VO/BGM/SFX, export bundle JSON + manifest
+- Detail: SCENE-LOCK.md

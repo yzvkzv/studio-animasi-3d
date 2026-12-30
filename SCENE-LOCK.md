@@ -107,3 +107,32 @@ Yang paling cocok dari panduan pipeline lanjutan, diterapkan:
 Batas jujur v4.9: payload siap kirim, tetapi belum ada API generator
 gambar/video cloud yang terhubung (tanpa budget/API key); estimasi durasi
 VO adalah perkiraan dari jumlah kata, bukan pengukuran audio asli.
+
+## Bagian 3 v5.0 (2026-12-30)
+
+1. **Pacing & Beat Sheet Timer** — VO Bahasa Indonesia 2–2,5 kata/detik
+   (`estimateVoRange`: min kata/2,5, max kata/2). Beat sheet per shot:
+   durasi shot, kata VO, rentang detik VO. Shot >5 detik = peringatan
+   "pecah jadi 2 shot", <3 detik = terlalu pendek, VO bisa melewati klip
+   atau ruang kosong terlalu banyak. Peringatan ikut Pre-Stitch Validator.
+2. **Continuity Checker** — tiap shot punya `facing` (kiri/kanan/depan) dan
+   `eye_line` (kiri/kanan/tengah), bisa diedit di Inspector (editnya
+   menurunkan status ke draft). Peringatan bila: eye_line berlawanan facing,
+   facing berbalik antar-shot tanpa catatan sumbu 180° di transisi, atau
+   lokasi berubah tanpa transisi eksplisit. Payload compiler membawa
+   `facing`, `eye_line`, dan `continuity.prev_facing`.
+3. **Render Queue** — antrean lokal per shot `pending -> processing ->
+   done/failed`, retry item gagal (penghitung retries), error log tersimpan
+   (`render_log`: waktu, shot_id, prompt_hash, pesan error). Shot belum
+   `locked` yang diantrekan/diproses langsung `failed`. Jujur: antrean ini
+   penjaga urutan + catatan; render file final tetap Mode 1/2/3 langkah 5.
+4. **Master Audio** — `sceneLock.audio_tracks`: `vo[]` per shot, `bgm`
+   (nama + volume, diedit di panel), `sfx[]` gabungan semua shot.
+5. **Export Project JSON Bundle** — satu file
+   `studio-animasi-3d/project-bundle@1`: proyek utuh + manifest (payload
+   compiler, beat sheet, continuity warnings, validator, render queue/log,
+   master audio, daftar file media keyframe/clip per shot lengkap
+   aspect_ratio & duration_sec & status present).
+
+Uji: `node tools/test-pipeline.mjs` mencakup pilot 4 shot + pacing +
+continuity 180° + render queue retry.

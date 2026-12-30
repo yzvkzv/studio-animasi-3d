@@ -81,3 +81,31 @@ assert.notEqual(compilePromptPayload(pilot, { ...pilot.shots[0], seed: 9999 }, '
                 compilePromptPayload(pilot, pilot.shots[0], '9:16').prompt_hash);
 
 console.log('PIPELINE PILOT OK: 4 shot x 4 dtk, validator blokir draft -> lolos locked, payload shot_02 prompt_hash=' + payload.prompt_hash);
+
+// --- Bagian 3: pacing, continuity, render queue ---
+const core3 = new Function(core + ';return {estimateVoRange,beatSheet,checkContinuity,makeQueueItem,transitionQueueItem}')();
+const range = core3.estimateVoRange('satu dua tiga empat lima enam tujuh delapan sembilan sepuluh');
+assert.equal(range.words, 10);
+assert.equal(range.min_sec, 4);   // 10 kata / 2,5 kata per detik
+assert.equal(range.max_sec, 5);   // 10 kata / 2 kata per detik
+const longShot = [{ ...pilot.shots[0], duration_sec: 9, duration: 9 }];
+assert.ok(core3.beatSheet(longShot)[0].notes.some(n => n.includes('pecah')));
+assert.ok(core3.beatSheet(pilot.shots).every(r => r.shot_sec === 4));
+const flip = structuredClone(pilot.shots);
+flip.forEach(sh => { sh.facing = 'kanan'; sh.eye_line = 'kanan'; });
+flip[1].facing = 'kiri'; flip[1].eye_line = 'kiri';
+assert.ok(core3.checkContinuity(flip).some(w => w.includes('180')));
+flip[2].facing = 'kiri'; flip[2].eye_line = 'kiri'; flip[3].facing = 'kiri'; flip[3].eye_line = 'kiri';
+flip[1].transition = 'CUT eksplisit, kamera tetap di sisi sumbu 180 yang sama';
+assert.ok(!core3.checkContinuity(flip).some(w => w.includes('berbalik')));
+const item = core3.makeQueueItem(pilot.shots[0], payload);
+assert.equal(item.status, 'pending');
+assert.ok(core3.transitionQueueItem(item, 'processing'));
+assert.ok(core3.transitionQueueItem(item, 'failed', 'uji gagal'));
+assert.equal(item.error, 'uji gagal');
+assert.ok(core3.transitionQueueItem(item, 'pending')); // retry
+assert.equal(item.retries, 1);
+assert.ok(core3.transitionQueueItem(item, 'processing'));
+assert.ok(core3.transitionQueueItem(item, 'done'));
+assert.equal(core3.transitionQueueItem(item, 'pending'), false);
+console.log('BAGIAN 3 OK: pacing 2-2,5 kata/dtk, beat sheet pecah shot, continuity 180, render queue retry.');

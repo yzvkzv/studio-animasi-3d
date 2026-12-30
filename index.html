@@ -105,7 +105,7 @@ body.playing #selectedTag,body.playing #hint{display:none!important}
 .shotCard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#14110b}
 .shotCard.active{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37 inset}
 .statusBadge{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2f10;color:#ffd94d;font-size:11px;font-weight:700}
-#promptBuilderBox,#payloadBox,#validatorBox{white-space:pre-wrap;max-height:260px;overflow:auto;background:#0c0b08;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12px;line-height:1.55}
+#promptBuilderBox,#payloadBox,#validatorBox,#beatSheetBox,#queueBox{white-space:pre-wrap;max-height:260px;overflow:auto;background:#0c0b08;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12px;line-height:1.55}
 #keyframePreview{width:100%;max-width:220px;border-radius:12px;border:1px solid var(--line);display:none;margin:8px auto}
 .registryItem{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:12.5px}
 textarea.small{width:100%;min-height:56px}
@@ -113,7 +113,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.9 • Scene Lock + Pipeline Produksi + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v5.0 • Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -160,6 +160,8 @@ textarea.small{width:100%;min-height:56px}
 <label>Lokasi</label><input id="shotLocation" type="text">
 <label>Kamera</label><input id="shotCamera" type="text">
 <label>Transisi eksplisit</label><input id="shotTransition" type="text">
+<div class="grid"><div><label>Arah hadap karakter (facing)</label><select id="shotFacing"><option value="kanan">Menghadap kanan</option><option value="kiri">Menghadap kiri</option><option value="depan">Menghadap kamera</option></select></div>
+<div><label>Garis mata (eye_line)</label><select id="shotEyeLine"><option value="kanan">Ke kanan</option><option value="kiri">Ke kiri</option><option value="tengah">Ke tengah/kamera</option></select></div></div>
 <label>Negative Lock</label><textarea class="small" id="shotNegative"></textarea>
 <img id="keyframePreview" alt="Keyframe shot terpilih">
 <div class="grid">
@@ -189,6 +191,21 @@ textarea.small{width:100%;min-height:56px}
 <div id="validatorBox">Belum divalidasi.</div>
 <div class="grid"><button class="btn primary" id="validateBtn">🛡 Validasi Pre-Stitch</button><button class="btn" id="pilotBtn">🧪 Uji Pilot 4 Shot</button></div>
 <p class="note" id="pilotNote"></p>
+<h3>⏱ Pacing &amp; Beat Sheet</h3>
+<p class="note">Timer VO Bahasa Indonesia 2–2,5 kata/detik. Batas ideal shot 3–5 detik; shot lebih panjang diberi peringatan pecah shot.</p>
+<div id="beatSheetBox">Beat sheet tampil di sini.</div>
+<button class="btn wide" id="beatSheetBtn">⏱ Hitung Beat Sheet</button>
+<h3>🎛 Master Audio (VO / BGM / SFX)</h3>
+<p class="note" id="masterAudioBox">Trek master tampil di sini.</p>
+<label>Nama BGM</label><input id="bgmName" type="text" placeholder="cth: musik latar pelan buatan sendiri">
+<label>Volume BGM <span class="val" id="bgmVolVal">0.25</span></label><input id="bgmVolume" type="range" min="0" max="1" step="0.05" value="0.25">
+<h3>🧾 Render Queue</h3>
+<p class="note">Antrean lokal per shot: pending → processing → done, atau failed dengan error log + prompt_hash, bisa retry. Render file final tetap Mode 1/2/3 di langkah 5; antrean ini penjaga urutan &amp; catatan errornya.</p>
+<div id="queueBox">Antrean kosong.</div>
+<div class="grid"><button class="btn" id="queueAddBtn">＋ Antrekan Shot Locked</button><button class="btn primary" id="queueRunBtn">▶ Proses Antrean</button><button class="btn" id="queueRetryBtn">↻ Retry yang Gagal</button><button class="btn" id="queueClearBtn">🗑 Bersihkan Selesai</button></div>
+<h3>📦 Export Project JSON Bundle</h3>
+<p class="note">Satu file bundle: proyek + manifest (payload compiler, beat sheet, continuity, render queue, master audio, daftar media).</p>
+<button class="btn primary wide" id="bundleBtn">📦 Export Bundle JSON + Manifest</button>
 </section>
 <section class="stepCard" id="stepScene"><h2><span class="stepNo">1</span> Buat Adegan</h2><p class="stepHelp">Pilih adegan, beri nama, lalu atur durasinya.</p>
 <div id="sceneList"></div>
@@ -1445,7 +1462,7 @@ const SHOT_STATUS=['draft','keyframe_ready','keyframe_locked','clip_ready','lock
 const SHOT_STATUS_LEGACY={video_rendered:'clip_ready',approved:'locked'};
 // PIPELINE-CORE-START (fungsi murni, diuji tools/test-pipeline.mjs)
 function hashPrompt(text){let h=5381;const t=String(text||'');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return 'ph_'+h.toString(16).padStart(8,'0')}
-function estimateVoDuration(text,rate){const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;if(!words)return 0;return Math.round((words/2.4/Math.max(.5,rate||1))*10)/10}
+function estimateVoDuration(text,rate){const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;if(!words)return 0;return Math.round((words/2.25/Math.max(.5,rate||1))*10)/10}
 const SHOT_TRANSITIONS={draft:['keyframe_ready'],keyframe_ready:['keyframe_locked','draft'],keyframe_locked:['clip_ready','draft'],clip_ready:['locked','draft'],locked:['draft']};
 function canTransition(from,to){return (SHOT_TRANSITIONS[from]||[]).includes(to)}
 function compilePromptPayload(sl,shot,format){
@@ -1455,8 +1472,8 @@ function compilePromptPayload(sl,shot,format){
  const positive=sl.style_lock+'. Characters: '+(chars.map(c=>c.visual_desc).join(', ')||'-')+'. Location: '+shot.location+'. Camera: '+shot.camera+'. '+continuity+' Action: '+shot.action_only+'. Spatial lock: '+(shot.spatial_lock||'')+'. Transition: '+(shot.transition||'')+'.';
  return {schema:'studio-animasi-3d/prompt-payload@1',project_id:sl.project_id,shot_id:shot.id,index:shot.index,prev_shot_id:shot.prev_shot_id,
   style_lock:sl.style_lock,characters:chars.map(c=>({id:c.id,name:c.name,visual_desc:c.visual_desc,ref_image_url:c.ref_image_url||null})),
-  location:shot.location,camera:shot.camera,continuity:{prev_end_state:prev?(prev.end_state||prev.action_only):null,text:continuity},
-  action_only:shot.action_only,spatial_lock:shot.spatial_lock||'',transition:shot.transition||'',
+  location:shot.location,camera:shot.camera,continuity:{prev_end_state:prev?(prev.end_state||prev.action_only):null,prev_facing:prev?.facing||null,text:continuity},
+  action_only:shot.action_only,spatial_lock:shot.spatial_lock||'',transition:shot.transition||'',facing:shot.facing||null,eye_line:shot.eye_line||null,
   aspect_ratio:shot.aspect_ratio||format||'9:16',duration_sec:shot.duration_sec??shot.duration??6,
   seed:shot.seed??null,version:shot.version??1,status:shot.status,
   prompt:{positive,negative:shot.negative_lock},negative_lock:shot.negative_lock,
@@ -1482,7 +1499,34 @@ function validateShots(shots,format){
   if(!sh.negative_lock)errors.push(sh.id+': negative_lock kosong.')});
  const ids=(shots||[]).map(x=>x.id);
  if(new Set(ids).size!==ids.length)errors.push('Ada shot_id ganda.');
+ for(const b of beatSheet(shots||[]))for(const n of b.notes)warnings.push(b.shot_id+': '+n+'.');
+ warnings.push(...checkContinuity(shots||[]));
  return {ok:errors.length===0,errors,warnings,total_duration_sec:Math.round((shots||[]).reduce((a,x)=>a+(x.duration_sec??x.duration??0),0)*10)/10,shot_count:(shots||[]).length}}
+function estimateVoRange(text,rate){const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;const r=Math.max(.5,rate||1);
+ return {words,min_sec:Math.round(words/2.5/r*10)/10,max_sec:Math.round(words/2/r*10)/10,mid_sec:estimateVoDuration(text,rate)}}
+function beatSheet(shots){return (shots||[]).map(sh=>{const vo=estimateVoRange(sh.dialogue_vo);const dur=sh.duration_sec??sh.duration??0;
+ const notes=[];if(dur>5)notes.push('shot '+dur+' dtk > batas 5 dtk: pecah jadi 2 shot');
+ if(dur<3)notes.push('shot '+dur+' dtk < 3 dtk: terlalu pendek, gabung atau panjangkan');
+ if(vo.max_sec>dur)notes.push('VO lambat ~'+vo.max_sec+' dtk bisa melewati klip '+dur+' dtk');
+ if(vo.words&&vo.min_sec<dur*0.4)notes.push('VO singkat, banyak ruang kosong: tambah aksi/reaksi atau pendekkan shot');
+ return {shot_id:sh.id,index:sh.index,shot_sec:dur,vo_words:vo.words,vo_min_sec:vo.min_sec,vo_max_sec:vo.max_sec,ok:notes.length===0,notes}})}
+function checkContinuity(shots){const warnings=[];(shots||[]).forEach((sh,i)=>{
+ if(sh.facing&&sh.eye_line&&sh.facing!=='depan'&&sh.eye_line!=='tengah'&&sh.facing!==sh.eye_line)
+  warnings.push(sh.id+': facing '+sh.facing+' tetapi eye_line '+sh.eye_line+' (garis mata berlawanan arah hadap).');
+ if(i>0){const prev=shots[i-1];
+  if(prev.facing&&sh.facing&&prev.facing!=='depan'&&sh.facing!=='depan'&&prev.facing!==sh.facing&&!/180|sumbu|axis/i.test(sh.transition||''))
+   warnings.push(sh.id+': facing berbalik '+prev.facing+' → '+sh.facing+' dari '+prev.id+' tanpa catatan sumbu 180° di transisi. Pastikan kamera tidak menyeberang sumbu, atau tulis alasannya di transisi.');
+  if(prev.location&&sh.location&&prev.location!==sh.location&&!/cut|fade|pan|wipe|match/i.test(sh.transition||''))
+   warnings.push(sh.id+': lokasi berubah dari '+prev.id+' tanpa transisi eksplisit.')}});
+ return warnings}
+const QUEUE_STATUS=['pending','processing','failed','done'];
+function makeQueueItem(shot,payload){return {id:'q_'+shot.id,shot_id:shot.id,index:shot.index,status:'pending',retries:0,
+ prompt_hash:payload?.prompt_hash||shot.prompt_hash||null,error:null,queued_at:new Date().toISOString(),finished_at:null}}
+function transitionQueueItem(item,to,error){const allowed={pending:['processing','failed'],processing:['done','failed'],failed:['pending'],done:[]};
+ if(!(allowed[item.status]||[]).includes(to))return false;
+ if(item.status==='failed'&&to==='pending')item.retries=(item.retries||0)+1;
+ item.status=to;item.error=to==='failed'?(error||'gagal tanpa pesan'):null;
+ if(to==='done'||to==='failed')item.finished_at=new Date().toISOString();return true}
 // PIPELINE-CORE-END
 const slugId=t=>String(t||'karakter').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'karakter';
 function charVisualDesc(o){
@@ -1514,7 +1558,7 @@ function buildSceneLockData(title,scenes,chunks){
    spatial_lock:'kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)',
    negative_lock:NEGATIVE_LOCK_DEFAULT,status:'draft',keyframe_url:null,video_url:null,
    duration:sc.duration||6,duration_sec:sc.duration||6,aspect_ratio:project.format||'9:16',
-   end_state:'',seed:1000+i,version:1,prompt_hash:null,history:[],
+   end_state:'',seed:1000+i,version:1,prompt_hash:null,history:[],facing:'kanan',eye_line:'kanan',
    audio_track:{vo:{text:sc.dialogue||'',asset_id:sc.audioAssetId||null,start_sec:0,est_duration_sec:estimateVoDuration(sc.dialogue,sc.tts?.rate)},sfx:[]},
    media:{keyframe:null,clip:null}}});
  return {project_id:'film_'+slugId(title),style_lock:'stylized 3D cartoon, pencahayaan konsisten, rasio '+(project.format||'9:16')+', black-gold accent',
@@ -1528,7 +1572,7 @@ function ensureSceneLock(){
    if(o){const st=SHOT_STATUS_LEGACY[o.status]||o.status;sh.status=SHOT_STATUS.includes(st)?st:'draft';
     sh.keyframe_url=o.keyframe_url||null;sh.video_url=o.video_url||null;
     if(o.action_only)sh.action_only=o.action_only;if(o.negative_lock)sh.negative_lock=o.negative_lock;
-    for(const k of ['end_state','seed','version','prompt_hash','history','audio_track','media','aspect_ratio'])if(o[k]!==undefined)sh[k]=o[k]}});
+    for(const k of ['end_state','seed','version','prompt_hash','history','audio_track','media','aspect_ratio','facing','eye_line'])if(o[k]!==undefined)sh[k]=o[k]}});
   if(old?.style_lock)fresh.style_lock=old.style_lock;
   if(old?.characters?.length)fresh.characters=old.characters;
   project.sceneLock=fresh}
@@ -1538,7 +1582,7 @@ function ensureSceneLock(){
   sh.dialogue_vo=project.scenes[i]?.dialogue??sh.dialogue_vo;
   sh.duration=project.scenes[i]?.duration||sh.duration;sh.duration_sec=sh.duration;
   sh.aspect_ratio=sh.aspect_ratio||project.format||'9:16';
-  sh.seed=sh.seed??(1000+i);sh.version=sh.version??1;sh.history=Array.isArray(sh.history)?sh.history:[];
+  sh.facing=sh.facing||'kanan';sh.eye_line=sh.eye_line||sh.facing;sh.seed=sh.seed??(1000+i);sh.version=sh.version??1;sh.history=Array.isArray(sh.history)?sh.history:[];
   sh.end_state=sh.end_state||(sh.action_only+' | posisi akhir: '+(sh.spatial_lock||'terkunci')+' | lokasi: '+sh.location);
   sh.audio_track=sh.audio_track||{vo:{text:sh.dialogue_vo||'',asset_id:null,start_sec:0,est_duration_sec:0},sfx:[]};
   sh.audio_track.vo=sh.audio_track.vo||{text:'',asset_id:null,start_sec:0,est_duration_sec:0};
@@ -1549,6 +1593,8 @@ function ensureSceneLock(){
   sh.media=sh.media||{keyframe:null,clip:null};
   if(sh.keyframe_url&&!sh.media.keyframe)sh.media.keyframe={url:sh.keyframe_url,aspect_ratio:sh.aspect_ratio};
   sh.prompt_hash=compilePromptPayload(sl,sh,project.format).prompt_hash});
+ sl.render_queue=Array.isArray(sl.render_queue)?sl.render_queue:[];sl.render_log=Array.isArray(sl.render_log)?sl.render_log:[];
+ sl.audio_tracks=sl.audio_tracks||{bgm:{name:'',asset_id:null,volume:.25}};
  if(!sl.shots.some(sh=>sh.id===sl.selectedShotId))sl.selectedShotId=sl.shots[0]?.id||null;
  return sl}
 function selectedShot(){const sl=ensureSceneLock();return sl?.shots.find(sh=>sh.id===sl.selectedShotId)||null}
@@ -1617,6 +1663,7 @@ function renderSceneLockUI(){
   if(document.activeElement!==$('shotLocation'))$('shotLocation').value=sh.location||'';
   if(document.activeElement!==$('shotCamera'))$('shotCamera').value=sh.camera||'';
   if(document.activeElement!==$('shotTransition'))$('shotTransition').value=sh.transition||'';
+  $('shotFacing').value=sh.facing||'kanan';$('shotEyeLine').value=sh.eye_line||'kanan';
   if(document.activeElement!==$('shotNegative'))$('shotNegative').value=sh.negative_lock||'';
   const img=$('keyframePreview');
   if(sh.keyframe_url){img.src=sh.keyframe_url;img.style.display='block'}else img.style.display='none';
@@ -1625,7 +1672,25 @@ function renderSceneLockUI(){
    '\n\n[LOCKED SCENE '+sh.id.toUpperCase()+' | CONTINUITY: STRICT] status='+sh.status+' • version '+(sh.version||1)+' • seed '+(sh.seed??'-')+' • prompt_hash '+(sh.prompt_hash||'-')+' • riwayat '+(sh.history?.length||0)+' revisi';
   if($('payloadBox'))$('payloadBox').textContent=JSON.stringify(pr.payload,null,2);
   if($('audioTrackBox')){const at=sh.audio_track||{vo:{},sfx:[]};
-   $('audioTrackBox').textContent='VO: "'+(at.vo?.text||'')+'" • estimasi '+(at.vo?.est_duration_sec||0)+' dtk dari klip '+(sh.duration_sec||sh.duration)+' dtk'+(at.vo?.asset_id?' • aset audio terpasang':' • TTS browser')+'\nSFX: '+((at.sfx||[]).map(f=>f.name+' @'+f.start_sec+'s ('+f.duration_sec+'s)').join(', ')||'belum ada')}}}
+   $('audioTrackBox').textContent='VO: "'+(at.vo?.text||'')+'" • estimasi '+(at.vo?.est_duration_sec||0)+' dtk dari klip '+(sh.duration_sec||sh.duration)+' dtk'+(at.vo?.asset_id?' • aset audio terpasang':' • TTS browser')+'\nSFX: '+((at.sfx||[]).map(f=>f.name+' @'+f.start_sec+'s ('+f.duration_sec+'s)').join(', ')||'belum ada')}}
+ renderBeatSheet();renderQueueUI();renderMasterAudio()}
+function rebuildMasterAudio(){const sl=ensureSceneLock();if(!sl)return null;
+ sl.audio_tracks=sl.audio_tracks||{bgm:{name:'',asset_id:null,volume:.25}};
+ sl.audio_tracks.vo=sl.shots.map(sh=>({shot_id:sh.id,index:sh.index,text:sh.audio_track?.vo?.text||'',asset_id:sh.audio_track?.vo?.asset_id||null,start_sec:sh.audio_track?.vo?.start_sec||0,est_duration_sec:sh.audio_track?.vo?.est_duration_sec||0}));
+ sl.audio_tracks.sfx=sl.shots.flatMap(sh=>(sh.audio_track?.sfx||[]).map(f=>({shot_id:sh.id,...f})));
+ return sl.audio_tracks}
+function renderBeatSheet(){const sl=ensureSceneLock();if(!sl||!$('beatSheetBox'))return;
+ const rows=beatSheet(sl.shots);
+ $('beatSheetBox').textContent=rows.map(r=>(r.ok?'✅ ':'⚠ ')+r.shot_id+' | shot '+r.shot_sec+' dtk | VO '+r.vo_words+' kata ≈ '+r.vo_min_sec+'–'+r.vo_max_sec+' dtk'+(r.notes.length?'\n   • '+r.notes.join('\n   • '):'')).join('\n')+
+  '\nTotal film: '+rows.reduce((a,r)=>a+r.shot_sec,0)+' dtk • target pacing VO 2–2,5 kata/detik, shot 3–5 dtk.'}
+function renderQueueUI(){const sl=ensureSceneLock();if(!sl||!$('queueBox'))return;
+ const q=sl.render_queue||[];
+ $('queueBox').textContent=(q.length?q.map(it=>it.shot_id+' • '+it.status+(it.retries?' • retry '+it.retries:'')+' • '+(it.prompt_hash||'-')+(it.error?' • ERROR: '+it.error:'')).join('\n'):'Antrean kosong.')+
+  ((sl.render_log||[]).length?'\n\nError log:\n'+sl.render_log.slice(-8).map(l=>l.at+' '+l.shot_id+' '+l.prompt_hash+' '+l.error).join('\n'):'')}
+function renderMasterAudio(){const at=rebuildMasterAudio();if(!at||!$('masterAudioBox'))return;
+ $('masterAudioBox').textContent='VO: '+at.vo.filter(v=>v.text).length+' shot berdialog • BGM: '+(at.bgm.name||'belum diisi')+' (volume '+at.bgm.volume+') • SFX: '+at.sfx.length+' efek'+(at.sfx.length?' ('+at.sfx.map(f=>f.shot_id+':'+f.name).join(', ')+')':'');
+ if(document.activeElement!==$('bgmName'))$('bgmName').value=at.bgm.name||'';
+ $('bgmVolume').value=at.bgm.volume??.25;$('bgmVolVal').textContent=(+at.bgm.volume||0).toFixed(2)}
 function moveShot(i,dir){
  const sl=ensureSceneLock();const j=i+dir;
  if(j<0||j>=sl.shots.length)return;
@@ -1679,6 +1744,8 @@ function wireSceneLock(){
  const visualEdit=sh=>{invalidateShot(sh,'edit visual');sh.end_state=sh.action_only+' | posisi akhir: '+(sh.spatial_lock||'terkunci')+' | lokasi: '+sh.location};
  bind('shotAction','action_only',visualEdit);bind('shotLocation','location',visualEdit);bind('shotCamera','camera',visualEdit);
  bind('shotTransition','transition',visualEdit);bind('shotNegative','negative_lock',visualEdit);
+ $('shotFacing').onchange=e=>{const sh=selectedShot();if(sh){sh.facing=e.target.value;invalidateShot(sh,'facing berubah');renderSceneLockUI();autosaveSceneLock()}};
+ $('shotEyeLine').onchange=e=>{const sh=selectedShot();if(sh){sh.eye_line=e.target.value;invalidateShot(sh,'eye_line berubah');renderSceneLockUI();autosaveSceneLock()}};
  bind('shotDialogue','dialogue_vo',sh=>{const i=ensureSceneLock().shots.indexOf(sh);
   if(project.scenes[i])project.scenes[i].dialogue=sh.dialogue_vo;
   if(i===sceneIndex)$('dialogueInput').value=sh.dialogue_vo});
@@ -1750,7 +1817,48 @@ function wireSceneLock(){
   $('sfxName').value='';renderSceneLockUI();autosaveSceneLock();runPreStitchValidator(false);
   sceneLockNote('SFX "'+name+'" ditambah ke trek audio '+sh.id+' (terpisah dari visual).')};
  $('validateBtn').onclick=()=>runPreStitchValidator(true);
- $('pilotBtn').onclick=()=>{runPilotTest()}}
+ $('pilotBtn').onclick=()=>{runPilotTest()};
+ $('beatSheetBtn').onclick=()=>{renderBeatSheet();runPreStitchValidator(false);sceneLockNote('Beat sheet dihitung: VO 2–2,5 kata/detik, batas shot 3–5 detik.')};
+ $('bgmName').oninput=e=>{ensureSceneLock().audio_tracks.bgm.name=e.target.value;renderMasterAudio();autosaveSceneLock()};
+ $('bgmVolume').oninput=e=>{ensureSceneLock().audio_tracks.bgm.volume=+e.target.value;renderMasterAudio();autosaveSceneLock()};
+ $('queueAddBtn').onclick=()=>{captureScene();const sl=ensureSceneLock();let added=0;
+  for(const sh of sl.shots){if(sl.render_queue.some(q=>q.shot_id===sh.id&&q.status!=='done'))continue;
+   const item=makeQueueItem(sh,compilePromptPayload(sl,sh,project.format));
+   if(sh.status!=='locked'){transitionQueueItem(item,'failed','shot belum locked (status '+sh.status+')');
+    sl.render_log.push({at:new Date().toISOString(),shot_id:sh.id,prompt_hash:item.prompt_hash,error:item.error})}
+   sl.render_queue.push(item);added++}
+  renderQueueUI();autosaveSceneLock();sceneLockNote(added+' shot masuk render queue. Shot belum locked langsung failed dengan error log.')};
+ $('queueRetryBtn').onclick=()=>{const sl=ensureSceneLock();let n=0;
+  for(const it of sl.render_queue)if(it.status==='failed'){const sh=sl.shots.find(x=>x.id===it.shot_id);
+   it.prompt_hash=sh?compilePromptPayload(sl,sh,project.format).prompt_hash:it.prompt_hash;
+   if(transitionQueueItem(it,'pending'))n++}
+  renderQueueUI();autosaveSceneLock();sceneLockNote(n+' item gagal dikembalikan ke pending untuk retry.')};
+ $('queueClearBtn').onclick=()=>{const sl=ensureSceneLock();sl.render_queue=sl.render_queue.filter(q=>q.status!=='done');
+  renderQueueUI();autosaveSceneLock();sceneLockNote('Item done dibersihkan dari antrean.')};
+ $('queueRunBtn').onclick=()=>{const sl=ensureSceneLock();
+  const step=()=>{const it=sl.render_queue.find(q=>q.status==='pending');
+   if(!it){renderQueueUI();autosaveSceneLock();sceneLockNote('Render queue selesai diproses. Export file final di langkah 5 Render.');return}
+   const sh=sl.shots.find(x=>x.id===it.shot_id);
+   transitionQueueItem(it,'processing');renderQueueUI();
+   setTimeout(()=>{if(!sh||sh.status!=='locked'){const err='shot belum locked (status '+(sh?.status||'hilang')+')';
+     transitionQueueItem(it,'failed',err);
+     sl.render_log.push({at:new Date().toISOString(),shot_id:it.shot_id,prompt_hash:it.prompt_hash,error:err})}
+    else transitionQueueItem(it,'done');
+    renderQueueUI();autosaveSceneLock();step()},350)};
+  step()};
+ $('bundleBtn').onclick=()=>{captureScene();const sl=ensureSceneLock();const at=rebuildMasterAudio();
+  const bundle={schema:'studio-animasi-3d/project-bundle@1',exported_at:new Date().toISOString(),
+   project:serialize(),
+   manifest:{project_id:sl.project_id,title:project.title,format:project.format,shot_count:sl.shots.length,
+    total_duration_sec:validateShots(sl.shots,project.format).total_duration_sec,
+    validator:validateShots(sl.shots,project.format),beat_sheet:beatSheet(sl.shots),
+    continuity_warnings:checkContinuity(sl.shots),
+    payloads:sl.shots.map(sh=>compilePromptPayload(sl,sh,project.format)),
+    render_queue:sl.render_queue,render_log:sl.render_log,audio_tracks:at,
+    files:sl.shots.flatMap(sh=>[{path:'media/'+sh.id+'/keyframe.png',kind:'keyframe',shot_id:sh.id,aspect_ratio:sh.aspect_ratio,present:!!sh.keyframe_url},
+     {path:'media/'+sh.id+'/clip.mp4',kind:'clip',shot_id:sh.id,aspect_ratio:sh.aspect_ratio,duration_sec:sh.duration_sec,present:!!sh.video_url}])}};
+  download(URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'})),'bundle-proyek-studio-animasi-3d.json');
+  sceneLockNote('Bundle JSON + manifest terunduh: proyek, payload, beat sheet, continuity, queue, master audio, daftar media.')}}
 
 // ===== Prompt Otomatis: generator aturan lokal (bukan AI cloud) =====
 const PROMPT_OBJECTS=[
