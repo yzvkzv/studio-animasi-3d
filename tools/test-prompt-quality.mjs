@@ -9,7 +9,7 @@ const guard = html.slice(start, end);
 const makePromptToProject = new Function(
   'promptToProjectBase_v73', 'smartNameMatches', 'validateSmartControl',
   'buildSceneLockData', 'buildStoryboard', 'project',
-  guard + '\\nreturn promptToProject;'
+  guard + '\nreturn promptToProject;'
 );
 let lockCalls = 0, storyboardCalls = 0;
 const base = () => ({
