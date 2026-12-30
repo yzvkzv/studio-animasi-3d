@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 let checked = 0;
 for (const [, attrs, body] of scripts) {
-  if (/\\bsrc\\s*=/.test(attrs) || /type\\s*=\\s*["']importmap["']/.test(attrs) ||
-      /type\\s*=\\s*["']application\\/(?:json|ld\\+json)["']/.test(attrs) || !body.trim()) continue;
-  const isModule = /type\\s*=\\s*["']module["']/.test(attrs);
+  if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["']importmap["']/.test(attrs) ||
+      /type\s*=\s*["']application\/(?:json|ld\+json)["']/.test(attrs) || !body.trim()) continue;
+  const isModule = /type\s*=\s*["']module["']/.test(attrs);
   const file = join(tmpdir(), 'studio-inline-check-' + checked + (isModule ? '.mjs' : '.js'));
   writeFileSync(file, body);
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
