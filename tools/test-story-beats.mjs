@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=html.indexOf('function buildNarrativeBeatPlan(raw){');
-const end=html.indexOf('const promptToProject_v73=promptToProject;',start);
+const end=html.indexOf('\nfunction promptToProject(raw){',start);
 assert.ok(start>=0&&end>start,'story beat planner must exist');
 const source=html.slice(start,end);
 const planner=new Function('smartSubjectsIn','detectActions',source+String.fromCharCode(10)+'return buildNarrativeBeatPlan;')(
