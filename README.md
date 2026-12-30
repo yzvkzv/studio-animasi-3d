@@ -188,7 +188,7 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
 - Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.
 
-## v6.9 — Episode 001 Full di Web + HP Attach + Aksi Bersama
+## v7.0 — Episode 001 Full di Web + HP Attach + Aksi Bersama
 
 - Tombol **Episode 001 — Dengan Ikhlas Kita Bisa ke Atas** di Prompt Otomatis: 8 shot × 15 detik = 120 detik, karakter resmi Ibu+Cecep, dialog subtitle, **web tanpa suara (TTS mati), dubbing Jarvis terpisah**.
 - HP/prop kecil posisi dasar sinkron ke tangan aktor (bukan tepi frame); kata kerja shot berlaku ke semua subjek (cewek+cowok mendorong = dua-duanya); target besar dorong/tarik kontak di belakang target, tidak ditempel tangan.

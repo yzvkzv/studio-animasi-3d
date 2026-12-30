@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.9") && html.includes("no-store") && html.includes("searchParams.set('v','6.9')"),'anti-cache v6.9 hilang');
+assert.ok(html.includes("v7.0") && html.includes("no-store") && html.includes("searchParams.set('v','7.0')"),'anti-cache v7.0 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -50,7 +50,7 @@ for(let i=0;i<5;i++){const sc=proj.scenes[i];
   assert.ok(sc.objects.filter(o=>o.type==='crocodile').length<=1,'maks satu buaya shot '+(i+1));
   const croc=sc.objects.find(o=>o.type==='crocodile');
   if(croc)assert.ok(croc.scale<=.8&&croc.z>=-.8&&croc.z<=-.4,'buaya di sungai latar shot '+(i+1));
-  for(const o of sc.objects.filter(o=>['character','cat','yusup'].includes(o.type)))
+  for(const o of sc.objects.filter(o=>['character','cat','yusup','ibu','cecep'].includes(o.type)))
     assert.ok(o.scale<=.9&&Math.abs(o.x)<=1.8&&o.z<=1.9,'karakter tidak terpotong '+o.name+' shot '+(i+1));
   assert.ok(sc.objects.some(o=>o.type==='river')&&sc.objects.some(o=>o.type==='bridge'),'sungai+jembatan terlihat shot '+(i+1));}
 const plank0=find(0,'Papan Kayu Diangkat');
@@ -77,7 +77,7 @@ assert.deepEqual(sm.shots.map(x=>x.target?.type),['plank','rope','fish','plank',
 assert.ok(sm.shots.every(x=>x.phases?.length===3 && x.duration_sec===6 && x.order===x.index));
 assert.equal(sm.validation.ok,true,JSON.stringify(sm.validation.checks));
 // hanya karakter relevan per shot (tanpa pendukung ganda penghalang)
-const cast=proj.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type)).map(o=>o.name));
+const cast=proj.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','ibu','cecep','crocodile'].includes(o.type)).map(o=>o.name));
 assert.deepEqual(cast,[['Buaya','Yusup'].filter(n=>n==='Yusup'),['Buaya'],['Buaya','Oyen'],['Yusup','Warga'],['Anak Desa 1','Anak Desa 2']].map((a,i)=>i===2?['Buaya','Oyen']:a));
 // identitas konsisten Yusup antar shot
 const yusups=proj.scenes.flatMap(sc=>sc.objects.filter(o=>o.name==='Yusup'));
@@ -116,21 +116,21 @@ console.log('V6.7 VITHREE OK: converter cast relevan, aksi carry/throw/put/wave,
 
 // v6.8 STAGING anti-tumpang-tindih
 const st=promptToProject('Buat film kartun 12 detik. Adegan 1: Cecep memegang hp di dapur. Adegan 2: Ibu melambai. Adegan 3: Cewek dan cowok mendorong mobil.');
-const stCast=st.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type)).map(o=>o.name));
+const stCast=st.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','ibu','cecep','crocodile'].includes(o.type)).map(o=>o.name));
 assert.deepEqual(stCast,[['Cecep'],['Ibu'],['Perempuan','Laki-laki']],'karakter hanya dari prompt per shot: '+JSON.stringify(stCast));
 assert.ok(st.scenes.every(sc=>sc.camera.move==='none'),'kamera prompt terkunci');
-for(const sc of st.scenes){const cs=sc.objects.filter(o=>['character','cat','yusup'].includes(o.type));
+for(const sc of st.scenes){const cs=sc.objects.filter(o=>['character','cat','yusup','ibu','cecep'].includes(o.type));
  for(let a=0;a<cs.length;a++)for(let b=a+1;b<cs.length;b++)
   assert.ok(Math.abs(cs[a].x-cs[b].x)>=(cs[a].scale+cs[b].scale)*.62,'tidak tumpang tindih '+cs[a].name+'/'+cs[b].name)}
 const hp=st.scenes[0].objects.find(o=>o.type==='phone');
 assert.ok(hp?.attach?.refs[0].to==='Cecep'&&hp.attach.refs[0].anchor==='handR','hp attach tangan Cecep');
 assert.ok(!st.scenes.flatMap(s=>s.objects).some(o=>o.name==='Oyen'),'tanpa Oyen fallback');
 const empty=promptToProject('Adegan 1: Langit pagi cerah. Adegan 2: Angin bertiup pelan.');
-assert.ok(empty.scenes.every(sc=>!sc.objects.some(o=>['character','cat','yusup','crocodile'].includes(o.type))),'shot tanpa karakter = kosong');
+assert.ok(empty.scenes.every(sc=>!sc.objects.some(o=>['character','cat','yusup','ibu','cecep','crocodile'].includes(o.type))),'shot tanpa karakter = kosong');
 assert.ok(html.includes('STAGING SOLVER v6.8')&&html.includes('KAMERA TERKUNCI v6.8'),'staging solver v6.8 hilang');
 console.log('V6.8 STAGING OK: slot anti-overlap, karakter prompt saja, kosong tanpa fallback, prop attach, kamera terkunci');
 
-// v6.9 HP attach posisi dasar + aksi bersama + kontak dorong + episode 001
+// v7.0 HP attach posisi dasar + aksi bersama + kontak dorong + episode 001
 const hp69=st.scenes[0].objects.find(o=>o.type==='phone');
 const cecep69=st.scenes[0].objects.find(o=>o.name==='Cecep');
 assert.ok(Math.abs(hp69.x-(cecep69.x+.38))<.01&&hp69.y>1,'HP posisi dasar di tangan Cecep, bukan tepi: '+hp69.x);
@@ -144,7 +144,7 @@ assert.ok(!car69.attach,'mobil tidak ditempel ke tangan');
 for(const n of ['Perempuan','Laki-laki']){const a=pushSc.objects.find(o=>o.name===n);
  assert.ok(a.x<car69.x-.6,'kontak dorong di belakang mobil: '+n+' x='+a.x+' mobil x='+car69.x)}
 assert.equal(st.smartControl.validation.ok,true,JSON.stringify(st.smartControl.validation.checks));
-for(const needle of ['episode001Btn','function episode001Project','Dengan Ikhlas Kita Bisa ke Atas — Ep.001','Web tanpa suara'])
+for(const needle of ['episode001Btn','function episode001Project','function makeIbu','function makeCecep','traycucur','wajan','dingklik','sawah','rumahpanggung','dapur','jendelasawah',"Adegan persis prompt Episode 001. TANPA subtitle",'Web tanpa suara'])
  assert.ok(html.includes(needle),'episode 001 hilang: '+needle);
 console.log('V6.9 OK: HP di tangan, aksi bersama push, kontak mobil, subtitle bersih, TTS mati, episode 001 full web');
 assert.ok(html.includes('Share ke Drive')&&!html.includes('driveClientId')&&!html.includes('accounts.google.com'),'Drive harus Share tanpa OAuth Client ID');
