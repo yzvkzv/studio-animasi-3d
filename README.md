@@ -178,3 +178,12 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
   melempar; pegang→turunkan→ketuk memasang; menyeberang sambil melambai.
 - Kamera jembatan terkunci z=9.8, aktor utama sedang (skala .8) di tengah,
   sungai+jembatan terlihat di latar, hanya karakter relevan per shot.
+
+## v6.6 — Open Source MIT/Apache (konsep, implementasi sendiri)
+
+- Wajah canvas ekspresif (mata besar, alis, mulut lip-sync, kedip) — konsep labs-studio (MIT).
+- Pose blending: pose aksi menyatu halus dari pose dasar di awal/akhir shot — konsep labs-studio (MIT).
+- Screenplay JSON sumber kebenaran + lint + tombol unduh di langkah Render — konsep vithree (MIT).
+- Frame deterministik: renderFrame dikuantisasi grid 24 fps, fase karakter dari seed nama — konsep vithree (MIT).
+- Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
+- Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.

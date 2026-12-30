@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v6.5 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v6.6 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.3'){u.searchParams.set('v','6.5');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.6'){u.searchParams.set('v','6.6');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -118,7 +118,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.5 • Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.6 • Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -338,6 +338,8 @@ textarea.small{width:100%;min-height:56px}
 </select>
 <p class="note" id="renderModeNote"></p>
 <button class="btn wide" id="contactBtn">🧾 Contact Sheet QA (frame tengah tiap shot)</button>
+<button class="btn wide" id="screenplayBtn">🎬 Unduh Screenplay JSON (sumber kebenaran + lint)</button>
+<p class="note">Konsep open-source berlisensi aman (implementasi sendiri, lihat THIRD-PARTY-NOTICES.md): screenplay JSON &amp; frame deterministik ala vithree (MIT), wajah canvas &amp; pose blending ala labs-studio (MIT), pola auto-rig client-side ala auto-rig-web (Apache-2.0).</p>
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
 <button class="btn primary wide" id="webmBtn">🎬 Rekam WebM (Mode 2)</button>
 <button class="btn wide" id="mp4Btn">🎞 Rekam MP4 langsung bila browser mendukung</button>
@@ -427,6 +429,69 @@ function rigLeg(color,shoeColor,x,y,z){
  const shoe=mesh(new THREE.SphereGeometry(.19,18,12),shoeColor,0,-.02,.1);shoe.scale.set(1,.55,1.5);foot.add(shoe);
  return {g,shin,foot}}
 
+
+// ===== WAJAH CANVAS v6.6 (konsep labs-studio MIT, implementasi sendiri) =====
+// Wajah digambar di canvas 256x256 -> tekstur plane di depan kepala.
+// Ekspresi/kedip/lip-sync/gaze adalah fungsi murni dari (expr,t,phase):
+// frame yang sama selalu menghasilkan wajah yang sama (deterministik).
+function makeFaceCanvas(){
+ const cv=document.createElement('canvas');cv.width=cv.height=256;
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.86,.86),
+  new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+ m.position.set(0,.02,.545);m.castShadow=false;m.renderOrder=3;
+ return {cv,ctx:cv.getContext('2d'),tex,mesh:m,key:''}}
+function drawFace(face,expr,t,ph,talk){
+ const blink=((t+ph*1.7)%3.4)<.12||expr==='sleepy';
+ const gaze=Math.round(Math.sin(t*.7+ph)*2)/2; // terkuantisasi: deterministik
+ const talkQ=Math.round(talk*4)/4;
+ const key=expr+'|'+blink+'|'+gaze+'|'+talkQ;
+ if(face.key===key)return;face.key=key;
+ const c=face.ctx;c.clearRect(0,0,256,256);
+ c.lineCap='round';
+ // pipi
+ c.fillStyle='rgba(255,120,130,.55)';
+ for(const sx of[-1,1]){c.beginPath();c.ellipse(128+sx*82,158,26,15,0,0,7);c.fill()}
+ // mata besar: putih + pupil + kilau (kedip = garis)
+ for(const sx of[-1,1]){
+  const ex=128+sx*46,ey=104;
+  if(blink){c.strokeStyle='#241407';c.lineWidth=9;c.beginPath();
+   c.moveTo(ex-26,ey);c.quadraticCurveTo(ex,ey+12,ex+26,ey);c.stroke()}
+  else{const r=expr==='wow'?34:29;
+   c.fillStyle='#ffffff';c.beginPath();c.ellipse(ex,ey,r*.82,r,0,0,7);c.fill();
+   c.strokeStyle='rgba(36,20,7,.85)';c.lineWidth=5;c.stroke();
+   c.fillStyle='#241407';c.beginPath();c.ellipse(ex+gaze*7,ey+3,r*.42,r*.52,0,0,7);c.fill();
+   c.fillStyle='#ffffff';c.beginPath();c.arc(ex+gaze*7-7,ey-8,6,0,7);c.fill()}}
+ // alis mengikuti ekspresi
+ c.strokeStyle='#2b1a0c';c.lineWidth=11;
+ for(const sx of[-1,1]){const bx=128+sx*46;
+  const lift=expr==='wow'?-16:expr==='angry'?8:expr==='sad'?-6:0;
+  const tilt=expr==='angry'?sx*16:expr==='determined'?sx*11:expr==='sad'?-sx*14:sx*3;
+  c.beginPath();c.moveTo(bx-30,58+lift-tilt);c.quadraticCurveTo(bx,48+lift,bx+30,58+lift+tilt);c.stroke()}
+ // hidung kecil
+ c.strokeStyle='rgba(120,70,40,.8)';c.lineWidth=6;
+ c.beginPath();c.moveTo(128,128);c.quadraticCurveTo(136,142,126,148);c.stroke();
+ // mulut: bentuk per ekspresi + lip-sync saat bicara
+ const my=182;c.fillStyle='#6b2d16';c.strokeStyle='#6b2d16';
+ if(expr==='wow'||talkQ>.12){const h=expr==='wow'?34:14+talkQ*44;
+  c.beginPath();c.ellipse(128,my,expr==='wow'?20:26,h/2,0,0,7);c.fill();
+  c.fillStyle='#e86a7a';c.beginPath();c.ellipse(128,my+h/4,14,h/5,0,0,7);c.fill()}
+ else if(expr==='angry'||expr==='sad'){c.lineWidth=10;c.beginPath();
+  c.arc(128,my+26,30,Math.PI*1.18,Math.PI*1.82);c.stroke()}
+ else if(expr==='determined'){c.lineWidth=10;c.beginPath();
+  c.moveTo(98,my);c.lineTo(158,my-4);c.stroke()}
+ else if(expr==='sleepy'){c.lineWidth=8;c.beginPath();
+  c.ellipse(128,my,13,8,0,0,7);c.stroke()}
+ else{const open=expr==='excited'; // senyum lebar / tertawa terbuka
+  c.beginPath();c.arc(128,my-12,open?40:34,Math.PI*.12,Math.PI*.88);
+  if(open){c.closePath();c.fill();
+   c.fillStyle='#ffffff';c.fillRect(96,my-8,64,12);
+   c.fillStyle='#e86a7a';c.beginPath();c.ellipse(128,my+16,20,9,0,0,7);c.fill()}
+  else{c.lineWidth=11;c.stroke()}}
+ if(expr==='cry'){c.fillStyle='rgba(80,170,255,.9)';
+  for(const sx of[-1,1]){c.beginPath();c.ellipse(128+sx*46,142,8,17,0,0,7);c.fill()}}
+ face.tex.needsUpdate=true}
+
 function makeCharacter(color='#f59e0b',cat=false,opts={}){
  const g=new THREE.Group();const dark=new THREE.Color(color).multiplyScalar(.72).getStyle();
  const body=mesh(new THREE.CapsuleGeometry(.48,.72,8,20),opts.outfit||color,0,1.18,0);body.scale.z=.82;g.add(body);
@@ -448,6 +513,7 @@ function makeCharacter(color='#f59e0b',cat=false,opts={}){
  if(opts.expression==='wow'){mouth.scale.set(.55,1.5,1);mouth.rotation.z=0}
  if(opts.expression==='sleepy'){mouth.scale.set(1,.35,1)}
  if(opts.expression==='determined'){mouth.scale.set(1.25,.45,1)}
+ const face=makeFaceCanvas();headG.add(face.mesh);eyes.forEach(e=>e.visible=false);brows.forEach(b=>b.visible=false);mouth.visible=false;nose.visible=false;
  if(opts.hair==='hair'){const hair=mesh(new THREE.SphereGeometry(.58,24,14),'#3b2414',0,.22,-.04);hair.scale.set(1,.62,.95);headG.add(hair)}
  if(opts.hair==='cap'){const cap=mesh(new THREE.SphereGeometry(.58,24,12),'#d4af37',0,.28,0);cap.scale.set(1,.42,1);headG.add(cap);const brim=mesh(new THREE.CylinderGeometry(.42,.42,.05,24),'#b8860b',0,.34,.48);brim.scale.z=.65;headG.add(brim)}
  if(opts.hair==='bow'){for(const sx of [-1,1]){const bow=mesh(new THREE.ConeGeometry(.18,.38,4),'#ec4899',.34+sx*.16,.58,.18);bow.rotation.z=sx*1.25;headG.add(bow)}}
@@ -458,7 +524,7 @@ function makeCharacter(color='#f59e0b',cat=false,opts={}){
  const legL=lL.g,legR=lR.g;g.add(legL,legR);
  let tail=null;
  if(cat){tail=new THREE.Group();tail.position.set(0,.85,-.42);const t=mesh(new THREE.CapsuleGeometry(.09,.75,6,12),color,0,.38,-.18);t.rotation.x=.65;tail.add(t);g.add(tail)}
- g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail,mouth,eyes,brows};
+ g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail,mouth,eyes,brows,face};
  return g;
 }
 
@@ -497,6 +563,7 @@ function makeYusup(color='#6b7280',opts={}){
  if(opts.expression==='wow'){mouth.scale.set(.55,1.45,1);mouth.rotation.z=0}
  if(opts.expression==='sleepy'){mouth.scale.set(1,.35,1)}
  if(opts.expression==='determined'){mouth.scale.set(1.25,.5,1)}
+ const face=makeFaceCanvas();face.mesh.position.z=.5;headG.add(face.mesh);eyes.forEach(e=>e.visible=false);brows.forEach(b=>b.visible=false);mouth.visible=false;nose.visible=false;
  const hair=mesh(new THREE.SphereGeometry(.57,28,16),hairColor,.035,.27,-.035);hair.scale.set(.98,.58,.94);headG.add(hair);
  const sweep=mesh(new THREE.SphereGeometry(.42,24,14),hairColor,.14,.42,.18);sweep.scale.set(1.12,.34,.72);sweep.rotation.z=-.12;headG.add(sweep);
  const sideHair=mesh(new THREE.BoxGeometry(.13,.42,.42),hairColor,-.47,.12,-.02);sideHair.rotation.z=.08;headG.add(sideHair);
@@ -513,7 +580,7 @@ function makeYusup(color='#6b7280',opts={}){
  const screen=mesh(new THREE.BoxGeometry(.8,.56,.018),'#334155',0,0,.037);screen.castShadow=false;tablet.add(screen);
  const screenGlow=mesh(new THREE.BoxGeometry(.62,.08,.012),'#d4af37',0,.17,.052);screenGlow.castShadow=false;tablet.add(screenGlow);
  const stylus=mesh(new THREE.CylinderGeometry(.025,.025,.52,10),'#f8fafc',-.34,.18,.07);stylus.rotation.z=.72;stylus.rotation.x=.15;tablet.add(stylus);
- g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail:null,tablet,mouth,eyes,brows,armBaseL:.42,armBaseR:-.42,armBaseX:-.55,foreBaseX:-.85};
+ g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail:null,tablet,mouth,eyes,brows,face,armBaseL:.42,armBaseR:-.42,armBaseX:-.55,foreBaseX:-.85};
  return g;
 }
 function makeTree(color='#2f9e44'){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.18,.28,1.5,12),'#7a4a21',0,.75,0));
@@ -589,7 +656,7 @@ const CATALOG={
  monkey:['Monyet','#92400e','animal'],rabbit:['Kelinci','#f8fafc','animal'],chicken:['Ayam','#f8fafc','animal'],
  duck:['Bebek','#fde047','animal'],cow:['Sapi','#f8fafc','animal'],horse:['Kuda','#92400e','animal'],
  turtle:['Kura-kura','#16a34a','animal'],frog:['Katak','#22c55e','animal'],butterfly:['Kupu-kupu','#ec4899','animal'],
- bee:['Lebah','#facc15','animal'],snake:['Ular','#16a34a','animal'],bear:['Beruang','#78350f','animal'],
+ bee:['Lebah','#facc15','animal'],fly:['Lalat','#374151','animal'],mosquito:['Nyamuk','#6b7280','animal'],ant:['Semut','#7c2d12','animal'],snake:['Ular','#16a34a','animal'],bear:['Beruang','#78350f','animal'],
  panda:['Panda','#f8fafc','animal'],owl:['Burung Hantu','#92400e','animal'],shark:['Hiu','#64748b','animal'],crocodile:['Buaya','#15803d','animal'],
  whale:['Paus','#2563eb','animal'],dinosaur:['Dinosaurus','#65a30d','animal'],robot:['Robot','#94a3b8','animal'],
  apple:['Apel','#dc2626','food'],banana:['Pisang','#fde047','food'],cake:['Kue','#ec4899','food'],
@@ -752,11 +819,16 @@ function makeCatalog(type,color,data={}){
   }else if(type==='snake'){
    for(let i=0;i<9;i++)add(mesh(new THREE.SphereGeometry(.24-i*.012,16,10),color,-1.2+i*.3,.28+Math.sin(i*1.2)*.18,Math.sin(i*1.4)*.35));
    add(mesh(new THREE.SphereGeometry(.3,18,12),color,1.45,.62,0));
-  }else if(type==='butterfly'||type==='bee'||type==='bird'||type==='owl'){
-   add(mesh(new THREE.SphereGeometry(.42,24,16),color,0,1.05,0));
-   for(const sx of[-1,1]){const wing=add(mesh(new THREE.SphereGeometry(.62,24,14),type==='bee'?'#e0f2fe':color,sx*.72,1.28,-.08));
-    wing.scale.set(1.25,.18,.72);wing.rotation.z=sx*.35}
-   add(mesh(new THREE.ConeGeometry(.16,.42,12),'#f59e0b',0,1.05,.5)).rotation.x=Math.PI/2;
+  }else if(type==='butterfly'||type==='bee'||type==='bird'||type==='owl'||type==='fly'||type==='mosquito'){
+   const insect=type==='fly'||type==='mosquito';
+   const bd=add(mesh(new THREE.SphereGeometry(insect?.34:.42,24,16),color,0,1.05,0));if(insect)bd.scale.set(.85,.85,1.35);
+   if(insect){for(const sx of[-1,1]){const eye=add(mesh(new THREE.SphereGeometry(.16,18,12),'#dc2626',sx*.17,1.18,.34));eye.scale.set(1,1.15,.7)}
+    for(let i=0;i<6;i++){const sx=i%2?1:-1,leg=add(mesh(new THREE.CylinderGeometry(.025,.025,.55,6),'#111827',sx*.34,.72,.18-Math.floor(i/2)*.2));leg.rotation.z=sx*.9}}
+   const wings=[];
+   for(const sx of[-1,1]){const wing=add(mesh(new THREE.SphereGeometry(.62,24,14),insect||type==='bee'?'#e0f2fe':color,sx*.72,1.28,-.08));
+    wing.scale.set(1.25,.18,.72);wing.rotation.z=sx*.35;wing.material=wing.material.clone();if(insect){wing.material.transparent=true;wing.material.opacity=.55}wings.push(wing)}
+   if(!insect)add(mesh(new THREE.ConeGeometry(.16,.42,12),'#f59e0b',0,1.05,.5)).rotation.x=Math.PI/2;
+   g.userData.parts={wings};
   }else{
    const body=add(mesh(new THREE.CapsuleGeometry(.52,.85,8,20),color,0,1.05,0));body.rotation.z=Math.PI/2;
    add(mesh(new THREE.SphereGeometry(.46,28,20),color,.92,1.42,0));
@@ -981,6 +1053,7 @@ const labels={plank:'Papan Kayu',rope:'Tali',...Object.fromEntries(Object.entrie
 const defaultColors={plank:'#b45309',rope:'#fde68a',...Object.fromEntries(Object.entries(CATALOG).map(([k,v])=>[k,v[1]])),saturn:'#e8c98a',earth:'#38bdf8',jupiter:'#d9a066',image:'#d4af37',model:'#38bdf8',character:'#38bdf8',yusup:'#6b7280',cat:'#f59e0b',tree:'#2f9e44',house:'#f4d58d',ball:'#e63946',box:'#d4af37',star:'#ffd94d',cloud:'#ffffff',lamp:'#ffd94d',flower:'#ec4899',fence:'#a16207',mountain:'#64748b',balloon:'#e63946'};
 
 let objects=[],selected=null,counter=0;
+function seedPhase(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%6283)/1000} // fase deterministik dari nama (vithree-style)
 const ring=new THREE.Mesh(new THREE.RingGeometry(.82,.92,48),new THREE.MeshBasicMaterial({color:'#ffd94d',side:THREE.DoubleSide,transparent:true,opacity:.95}));
 ring.rotation.x=-Math.PI/2;ring.position.y=.025;scene.add(ring);
 
@@ -988,9 +1061,9 @@ function addObject(type,data={}){
  counter++;const color=data.color||defaultColors[type];
  const group=makers[type](color,data);
  const obj={id:data.id||('obj'+Date.now()+'-'+counter),type,name:data.name||(labels[type]+' '+counter),color,
-  assetId:data.assetId||null,variant:data.variant||null,stage:data.stage,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],attach:data.attach||null,
+  assetId:data.assetId||null,variant:data.variant||null,stage:data.stage,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??seedPhase((data.name||type)+counter),expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],attach:data.attach||null,
   baseY:type==='cloud'?3.4:type==='balloon'?.4:['plane','helicopter','sun','moon','rainbow','wind'].includes(type)?1.2:0,group};
- group.position.set(data.x??(Math.random()*4-2),data.y??obj.baseY,data.z??(Math.random()*3-1));
+ group.position.set(data.x??((counter%5)-2),data.y??obj.baseY,data.z??((counter%3)-1)*.6);
  group.rotation.y=data.rotY||0;const s=data.scale||1;group.scale.setScalar(s);
  group.traverse(o=>o.userData.objectId=obj.id);
  obj.base={x:group.position.x,y:group.position.y,z:group.position.z,rotY:group.rotation.y,scale:s};
@@ -1007,7 +1080,43 @@ function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
  sc.tts={enabled:$('ttsEnabled').checked,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value};sc.camera={view:$('cameraView').value,move:$('cameraMove').value,targetY:sc.camera?.targetY};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
 function showStoryboard(sb){const box=$('storyboardBox');if(box)box.textContent=sb?.text||'Belum ada storyboard. Buat film dari Prompt Otomatis dulu.'}
-function serialize(){captureScene();ensureSceneLock();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';return clone(project)}
+
+// ===== SCREENPLAY JSON v6.6 (konsep vithree MIT, implementasi sendiri) =====
+// Satu dokumen sumber kebenaran: cast registry + shots berurutan + lint.
+// Frame deterministik: waktu dikuantisasi ke grid 24 fps, sample(t) murni.
+const STUDIO_FPS=24;
+const quantizeFrame=t=>Math.round(t*STUDIO_FPS)/STUDIO_FPS;
+function buildScreenplay(proj){
+ const cast={};let start=0;
+ const shots=(proj.scenes||[]).map((sc,i)=>{
+  const dur=+sc.duration||6;
+  const actors=(sc.objects||[]).filter(o=>['character','cat','yusup'].includes(o.type)||CATALOG[o.type]?.[2]==='animal')
+   .map(o=>{const id=(o.name||o.type).toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    if(!cast[id])cast[id]={id,name:o.name||o.type,type:o.type,color:o.color,outfit:o.outfit||null,hair:o.hair||null};
+    return {actor:id,action:o.anim||'idle',expression:o.expression||'happy'}});
+  const shot={id:'shot_'+String(i+1).padStart(2,'0'),index:i+1,start_sec:+start.toFixed(3),
+   duration_sec:dur,frames:Math.round(dur*STUDIO_FPS),name:sc.name||('Adegan '+(i+1)),
+   title:sc.title||'',dialogue:sc.dialogue||'',camera:sc.camera||{view:'front',move:'none'},
+   sky:sc.sky,ground:sc.ground,actors,objects:clone(sc.objects||[])};
+  start+=dur;return shot});
+ return {schema:'studio-animasi-3d/screenplay@1',title:proj.title||'Animasi Saya',
+  format:proj.format||'9:16',fps:STUDIO_FPS,total_sec:+start.toFixed(3),
+  total_frames:Math.round(start*STUDIO_FPS),cast:Object.values(cast),shots,
+  credits:'Yusup Supyana (YZVKZV) & Muse',
+  attribution:'Konsep screenplay/frame deterministik terinspirasi vithree (MIT); wajah canvas/pose blending terinspirasi labs-studio (MIT); pola auto-rig client-side terinspirasi auto-rig-web (Apache-2.0). Implementasi ditulis sendiri.'}}
+function lintScreenplay(sp){
+ const errors=[],warnings=[];
+ if(!sp.shots.length)errors.push('Tidak ada shot.');
+ let expect=0;
+ sp.shots.forEach((sh,i)=>{
+  if(Math.abs(sh.start_sec-expect)>.001)errors.push(sh.id+': start_sec '+sh.start_sec+' != '+expect.toFixed(3));
+  if(!(sh.duration_sec>0))errors.push(sh.id+': durasi tidak valid.');
+  if(!sh.actors.length)warnings.push(sh.id+': tidak ada aktor (shot kosong/latar saja).');
+  sh.actors.forEach(a=>{if(!sp.cast.find(c=>c.id===a.actor))errors.push(sh.id+': aktor '+a.actor+' tidak ada di cast registry.')});
+  expect+=sh.duration_sec});
+ return {ok:!errors.length,errors,warnings}}
+
+function serialize(){captureScene();ensureSceneLock();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';const out=clone(project);out.screenplay=buildScreenplay(out);out.screenplay_lint=lintScreenplay(out.screenplay);return out}
 function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
 function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
 function refreshScenes(){const list=$('sceneList');list.innerHTML='';
@@ -1025,6 +1134,7 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
  currentBgId=sc.backgroundAssetId||null;currentAudioId=sc.audioAssetId||null;applyBackground();setupSceneAudio();applySceneSettings();refreshScenes();refreshAssets();setCameraView($('cameraView').value);
  if(globalT!==null)setTime(globalT,true)}
 function loadProject(p){
+ if(!p.scenes&&p.schema==='studio-animasi-3d/screenplay@1'){p={version:3,title:p.title,format:p.format,scenes:p.shots.map(sh=>({name:sh.name,duration:sh.duration_sec,title:sh.title,dialogue:sh.dialogue,sky:sh.sky,ground:sh.ground,light:2.4,camera:sh.camera,objects:sh.objects}))}}
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
  project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),smartControl:clone(p.smartControl||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
  showStoryboard(project.storyboard);
@@ -1369,6 +1479,9 @@ function animateObjects(t){
    if(p.foreL){p.foreL.rotation.set(p.foreBaseX||-.18,0,0);p.foreR.rotation.set(p.foreBaseX||-.18,0,0)}
    p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);
    if(p.shinL){p.shinL.rotation.set(0,0,0);p.shinR.rotation.set(0,0,0)}p.headG.rotation.set(0,0,0)}
+  const _joints=['armL','armR','foreL','foreR','legL','legR','shinL','shinR','headG'].filter(k=>p[k]);
+  const _basePose=_joints.map(k=>[p[k].rotation.x,p[k].rotation.y,p[k].rotation.z]);
+  const _basePos=o.group.position.clone(),_baseRot=[o.group.rotation.x,o.group.rotation.y,o.group.rotation.z];
   const s=Math.sin(t*6+ph),c=Math.cos(t*6+ph);
   const A=o.anim, u=(t%3)/3, pulse=Math.sin(t*5+ph), slow=Math.sin(t*2+ph);
   if(p.tablet)p.tablet.visible=!['lift','install','throw','hold','pull','push','clap','wave','cross','bite'].includes(A);
@@ -1478,6 +1591,22 @@ function animateObjects(t){
     p.eyes.forEach(e=>{e.scale.y=blink?.12:expr==='wow'?1.35:1;e.position.x+=(Math.sin(t*.7+ph)*.012-e.userData.lx||0);e.userData.lx=Math.sin(t*.7+ph)*.012})}
    if(p.body)p.body.scale.y=1+Math.sin(t*2+ph)*.018;
    if(p.headG&&!['lift','install','bite','cry','laugh'].includes(A))p.headG.rotation.y=Math.sin(t*.9+ph)*.14}
+  // POSE BLENDING v6.6 (konsep labs-studio): pose aksi menyatu halus dari
+  // pose dasar di awal shot dan kembali di akhir shot (deterministik dari t).
+  {const durB=+project.scenes[sceneIndex]?.duration||6;
+   const fade=Math.min(.45,durB/4);
+   const ssB=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+   const blend=Math.min(ssB(0,fade,t),ssB(0,fade,durB-t));
+   if(blend<1){_joints.forEach((k,i)=>{const r=p[k].rotation,b=_basePose[i];
+     r.x=b[0]+(r.x-b[0])*blend;r.y=b[1]+(r.y-b[1])*blend;r.z=b[2]+(r.z-b[2])*blend});
+    o.group.position.lerpVectors(_basePos,o.group.position,blend);
+    o.group.rotation.set(_baseRot[0]+(o.group.rotation.x-_baseRot[0])*blend,
+     _baseRot[1]+(o.group.rotation.y-_baseRot[1])*blend,
+     _baseRot[2]+(o.group.rotation.z-_baseRot[2])*blend)}}
+  if(p.face){const exprF={lift:'determined',install:'determined',throw:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',sleep:'sleepy'}[A]||o.expression||'happy';
+   drawFace(p.face,exprF,t,ph,o.speaking?Math.abs(Math.sin(t*13+ph))*.55:0)}
+  if(p.wings){const flap=Math.sin(t*(o.type==='fly'||o.type==='mosquito'?38:16)+ph);
+   p.wings.forEach((w,i)=>{w.rotation.z=(i? -1:1)*(.35+flap*.55)})}
   if(p.tail)p.tail.rotation.y=Math.sin(t*4+ph)*.45;
   if(p.jaw&&o.anim!=='bite')p.jaw.rotation.z=-.08+Math.sin(t*2.2+ph)*.08;
   if(p.flame){const burst=.72+.28*Math.sin(t*2.4+ph)+.12*Math.sin(t*11+ph);p.flame.scale.set(1,Math.max(.45,burst),1);p.flame.visible=burst>.58;if(p.glow)p.glow.intensity=p.flame.visible?2.4:0;o.group.position.y+=Math.sin(t*.9+ph)*.12;o.group.rotation.z=Math.sin(t*.7+ph)*.035}
@@ -1550,6 +1679,9 @@ $('contactBtn').onclick=()=>{ // QA visual deterministik: sample(project,t) di t
  download(out.toDataURL('image/png'),'contact-sheet-qa.png');
  $('exportNote').textContent='Contact sheet QA dibuat: periksa tiap shot — aksi terbaca tanpa subtitle? karakter tidak terpotong? prop menempel? Bila belum, perbaiki shot itu saja.';
 };
+$('screenplayBtn').onclick=()=>{const sp=buildScreenplay(serialize());const lint=lintScreenplay(sp);
+ download(URL.createObjectURL(new Blob([JSON.stringify({...sp,lint},null,2)],{type:'application/json'})),'screenplay-studio-animasi-3d.json');
+ $('exportNote').textContent='Screenplay JSON terunduh: '+sp.shots.length+' shot, '+sp.total_frames+' frame @'+sp.fps+'fps, cast '+sp.cast.length+'. Lint: '+(lint.ok?'lolos':'ERROR '+lint.errors.join('; '))+(lint.warnings.length?' Peringatan: '+lint.warnings.join(' '):'')};
 async function recordBrowser(kind){
  const canvas=renderer.domElement;
  if(!canvas.captureStream||typeof MediaRecorder==='undefined'){$('exportNote').textContent='Browser ini belum mendukung rekaman. Gunakan Chrome/Edge terbaru, atau Mode 1/3 GitHub Actions.';return}
@@ -2246,7 +2378,7 @@ const PROMPT_OBJECTS=[
  ['bintang','star'],['api','fire'],['angin','wind'],['anjing','dog'],['kucing','cat'],['burung','bird'],
  ['buaya','crocodile'],['ikan','fish'],['gajah','elephant'],['singa','lion'],['harimau','tiger'],['monyet','monkey'],
  ['kelinci','rabbit'],['ayam','chicken'],['bebek','duck'],['sapi','cow'],['kuda','horse'],
- ['kura-kura','turtle'],['katak','frog'],['lebah','bee'],['ular','snake'],['beruang','bear'],
+ ['kura-kura','turtle'],['katak','frog'],['lebah','bee'],['lalat','fly'],['nyamuk','mosquito'],['semut','ant'],['ular','snake'],['beruang','bear'],
  ['panda','panda'],['hiu','shark'],['paus','whale'],['dinosaurus','dinosaur'],['robot','robot'],
  ['apel','apple'],['pisang','banana'],['kue','cake'],['pizza','pizza'],['burger','burger'],['nasi','rice'],
  ['kopi','coffee'],['teh','tea'],['telur','egg'],['roti','bread'],['komputer','computer'],['laptop','computer'],
@@ -2477,8 +2609,8 @@ applySceneSettings();setTime(0);syncRenderMode();
 const renderParams=new URLSearchParams(location.search);
 if(renderParams.has('render')){document.body.classList.add('renderMode');controls.enabled=false;resize()}
 window.__studio={ready:true,actionLibrary:ACTION_LIBRARY,detectActions,parseSmartControl,validateSmartControl,applySmartControl,promptToProject,loadProject:p=>{loadProject(p);resize();return totalDuration()},
- totalDuration,serialize,
- renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(t,totalDuration()-.001)));
+ totalDuration,serialize,buildScreenplay,lintScreenplay,quantizeFrame,fps:STUDIO_FPS,
+ renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(quantizeFrame(t),totalDuration()-.001)));
   controls.update();renderer.render(scene,camera);return time},
  setSize:(w,h)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}};
 </script>

@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.5") && html.includes("no-store") && html.includes("searchParams.set('v','6.5')"),'anti-cache v6.5 hilang');
+assert.ok(html.includes("v6.6") && html.includes("no-store") && html.includes("searchParams.set('v','6.6')"),'anti-cache v6.6 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -88,3 +88,12 @@ assert.ok(uns.smartControl.warnings.some(w=>w.includes('memasak')&&w.includes('b
 assert.equal(uns.scenes[0].objects.find(o=>o.name==='Ibu').anim,'idle');
 assert.equal(uns.scenes[1].objects.find(o=>o.name==='Ibu').anim,'wave');
 console.log('SMART CONTROL OK: registry relevan, subjek/aksi/target/urutan/durasi, validasi lolos, koreksi',sm.corrections.length,'peringatan aksi tak didukung');
+
+// v6.6 open-source MIT/Apache concepts: screenplay, deterministic, face, blend, fly
+for(const needle of ['function buildScreenplay','function lintScreenplay','quantizeFrame','function drawFace','POSE BLENDING','screenplayBtn',"'lalat','fly'"])
+  assert.ok(html.includes(needle),'v6.6 hilang: '+needle);
+const flyProj=promptToProject('Buat film kartun 6 detik. Adegan 1: Seekor lalat terbang di atas padi.');
+const flyObjs=flyProj.scenes.flatMap(s=>s.objects);
+assert.ok(flyObjs.some(o=>o.type==='fly'),'lalat harus jadi aset fly, bukan missing/karakter pink');
+assert.ok(!flyObjs.some(o=>o.type==='missing'),'lalat tidak boleh missing');
+console.log('V6.6 OK: screenplay+lint, frame deterministik 24fps, wajah canvas, pose blending, lalat bersayap');
