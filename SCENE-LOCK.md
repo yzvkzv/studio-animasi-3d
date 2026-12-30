@@ -67,3 +67,43 @@ Hasilnya tampil di panel dan bisa disalin.
 ## Kredit
 
 Yusup Supyana (YZVKZV) & Muse
+
+## Pipeline Produksi v4.9 (lanjutan, 2026-12-30)
+
+Yang paling cocok dari panduan pipeline lanjutan, diterapkan:
+
+1. **Prompt Compiler** — `compilePromptPayload()` menyatukan `style_lock`,
+   `visual_desc` karakter aktif, `end_state` shot sebelumnya (`prev_shot_id`),
+   `action_only`, kamera, spatial lock, transisi, dan `negative_lock` menjadi
+   satu payload JSON (`studio-animasi-3d/prompt-payload@1`) siap kirim ke API
+   generator. Tombol Salin Payload JSON + Unduh Payload Semua Shot di panel
+   Scene Lock. Trek audio tidak masuk prompt visual.
+2. **State Machine per Shot** — `draft -> keyframe_ready -> keyframe_locked
+   -> clip_ready -> locked`. Lompat tahap ditolak. Status lama
+   `video_rendered`/`approved` dimigrasi otomatis ke `clip_ready`/`locked`.
+   Riwayat revisi per shot menyimpan `version`, `seed`, `prompt_hash`,
+   status, alasan, dan waktu; regenerate/rollback menaikkan version+seed
+   hanya pada shot itu. Edit visual setelah terkunci menurunkan status ke
+   `draft` (edit dialog/VO tidak, karena trek terpisah).
+3. **Metadata & media terpisah** — metadata JSON + riwayat di `sceneLock`
+   (localStorage/JSON proyek; Supabase/Firebase tahap berikutnya), media di
+   `shot.media.keyframe/clip` lengkap `aspect_ratio` & `duration_sec`.
+4. **Pre-Stitch Validator** — `validateShots()` memblokir export film utuh
+   (Rekam WebM/MP4 + Render Server) bila: index loncat/ganda, rantai
+   `prev_shot_id` putus, ada shot belum `locked`, rasio tidak seragam dengan
+   format proyek, durasi VO (estimasi kata/2,4 per detik, disesuaikan rate
+   TTS) melebihi durasi klip, atau `action_only`/`negative_lock` kosong.
+   SFX melewati akhir klip = peringatan. Ekspor PNG satu frame tidak diblokir.
+5. **Trek audio terpisah** — `shot.audio_track.vo` (teks, aset, estimasi
+   durasi) dan `shot.audio_track.sfx[]` (nama, mulai, durasi) diedit di
+   panel Scene Lock; digabung ke visual pada tahap stitching/render akhir.
+6. **Uji pilot 3–5 shot** — tombol "Uji Pilot 4 Shot" di website dan
+   `node tools/test-pipeline.mjs` (menguji fungsi murni yang sama dari
+   index.html): 4 shot × 4 detik jembatan buaya, validator memblokir saat
+   draft, lolos setelah semua locked, payload membawa `end_state` shot
+   sebelumnya. Konsistensi wajah/baju/pencahayaan tetap dicek visual dari
+   keyframe sebelum film penuh.
+
+Batas jujur v4.9: payload siap kirim, tetapi belum ada API generator
+gambar/video cloud yang terhubung (tanpa budget/API key); estimasi durasi
+VO adalah perkiraan dari jumlah kata, bukan pengukuran audio asli.

@@ -95,3 +95,15 @@ upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
 - **Workflow Lock**: `draft -> keyframe_locked -> video_rendered -> approved`; Generate Video menolak sebelum keyframe dikunci.
 - **3 Panel UI**: Project Bible / Shot Sequencer / Inspector & Preview, Auto Prompt Builder, rollback & re-order shot, autosave `localStorage` (`studio_project`).
 - Detail dan batas jujur: [SCENE-LOCK.md](SCENE-LOCK.md).
+
+## v4.9 — Pipeline Produksi (Prompt Compiler + Validator)
+
+- Prompt Compiler: payload JSON per shot (style lock + karakter + end_state
+  shot sebelumnya + aksi + kamera + negative lock), siap kirim ke API generator
+- State machine per shot: draft → keyframe_ready → keyframe_locked →
+  clip_ready → locked, riwayat version/seed/prompt_hash, rollback per shot
+- Pre-Stitch Validator memblokir export film utuh bila urutan/status/rasio/
+  durasi VO bermasalah
+- Trek audio VO/SFX terpisah dari visual
+- Uji pilot 4 shot di website + `node tools/test-pipeline.mjs`
+- Detail: SCENE-LOCK.md
