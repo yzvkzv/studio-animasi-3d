@@ -1,0 +1,83 @@
+{
+  "$schema": "../node_modules/vithree/docs/screenplay.schema.json",
+  "size": [
+    720,
+    1280
+  ],
+  "fps": 24,
+  "set": {
+    "preset": "meadow",
+    "props": [
+      {
+        "type": "tree",
+        "at": [
+          -4.4,
+          -2.4
+        ],
+        "scale": 1.3
+      },
+      {
+        "type": "tree",
+        "at": [
+          4.4,
+          -2.6
+        ],
+        "scale": 1.1
+      },
+      {
+        "type": "flower",
+        "at": [
+          -2.6,
+          1.2
+        ]
+      },
+      {
+        "type": "flower",
+        "at": [
+          2.8,
+          1.2
+        ]
+      }
+    ]
+  },
+  "music": "playful",
+  "subtitles": true,
+  "cast": {
+    "lalat": {
+      "kind": "bird",
+      "at": [
+        -2.2,
+        0.2
+      ],
+      "label": "LALAT",
+      "color": "#1f2937",
+      "accent": "#dc2626",
+      "scale": 0.55
+    }
+  },
+  "script": [
+    {
+      "shot": "medium:lalat",
+      "title": "Lalat di Atas Padi",
+      "sub": "Seekor lalat terbang di atas padi.",
+      "lalat": "hop",
+      "for": 6
+    },
+    {
+      "lalat": "spin",
+      "for": 1.2
+    },
+    {
+      "lalat": [
+        "walk",
+        {
+          "to": [
+            0.19999999999999973,
+            0.2
+          ]
+        }
+      ],
+      "for": 4
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "$schema": "../node_modules/vithree/docs/screenplay.schema.json",
+  "size": [
+    720,
+    1280
+  ],
+  "fps": 24,
+  "set": {
+    "preset": "lake",
+    "props": [
+      {
+        "type": "tree",
+        "at": [
+          -4.4,
+          -2.4
+        ],
+        "scale": 1.3
+      },
+      {
+        "type": "tree",
+        "at": [
+          4.4,
+          -2.6
+        ],
+        "scale": 1.1
+      },
+      {
+        "type": "flower",
+        "at": [
+          -2.6,
+          1.2
+        ]
+      },
+      {
+        "type": "flower",
+        "at": [
+          2.8,
+          1.2
+        ]
+      }
+    ]
+  },
+  "music": "playful",
+  "subtitles": true,
+  "cast": {
+    "jembatan": {
+      "kind": "sign",
+      "at": [
+        0,
+        -0.4
+      ],
+      "label": "TIANG JEMBATAN",
+      "color": "#92400e",
+      "text": "JEMBATAN",
+      "ink": "#ffffff",
+      "scale": 1.4
+    },
+    "yusup": {
+      "kind": "person",
+      "at": [
+        0,
+        1.1
+      ],
+      "label": "YUSUP",
+      "color": "#6b7280",
+      "accent": "#6b7280",
+      "sex": "male",
+      "hair": {
+        "style": "crop",
+        "color": "#111111"
+      },
+      "top": {
+        "style": "shirt",
+        "color": "#6b7280"
+      },
+      "bottom": {
+        "style": "trousers",
+        "color": "#374151"
+      },
+      "scale": 0.8
+    },
+    "papan": {
+      "kind": "sign",
+      "at": [
+        0,
+        1.35
+      ],
+      "label": "PAPAN KAYU DIA",
+      "color": "#b45309",
+      "text": "PAPAN\nKAYU",
+      "ink": "#ffffff",
+      "scale": 0.72
+    },
+    "buaya": {
+      "kind": "creature",
+      "at": [
+        -1.05,
+        -0.6
+      ],
+      "label": "BUAYA",
+      "color": "#15803d",
+      "accent": "#bbf7d0",
+      "seed": "buaya",
+      "scale": 1.35
+    },
+    "tali": {
+      "kind": "sign",
+      "at": [
+        0.55,
+        -0.5
+      ],
+      "label": "TALI JEMBATAN ",
+      "color": "#92400e",
+      "text": "TALI\nJEMBATAN",
+      "ink": "#ffffff",
+      "scale": 0.66
+    },
+    "oyen": {
+      "kind": "cat",
+      "at": [
+        -0.35,
+        1.1
+      ],
+      "label": "OYEN",
+      "color": "#f59e0b",
+      "accent": "#dc2626",
+      "scale": 0.8
+    },
+    "ikan": {
+      "kind": "fish",
+      "at": [
+        0.15,
+        1.35
+      ],
+      "label": "IKAN MAINAN DI",
+      "color": "#fb923c",
+      "scale": 0.46
+    },
+    "warga": {
+      "kind": "kid",
+      "at": [
+        0.82,
+        1.1
+      ],
+      "label": "WARGA",
+      "color": "#38bdf8",
+      "accent": "#2563eb",
+      "hair": "short",
+      "hairColor": "#111111",
+      "scale": 0.78
+    },
+    "anak_desa_1": {
+      "kind": "kid",
+      "at": [
+        -0.42,
+        -1.5
+      ],
+      "label": "ANAK DESA 1",
+      "color": "#f59e0b",
+      "accent": "#dc2626",
+      "hair": "pigtails",
+      "hairColor": "#111111",
+      "scale": 0.68
+    },
+    "anak_desa_2": {
+      "kind": "kid",
+      "at": [
+        0.42,
+        -1.5
+      ],
+      "label": "ANAK DESA 2",
+      "color": "#38bdf8",
+      "accent": "#2563eb",
+      "hair": "short",
+      "hairColor": "#111111",
+      "scale": 0.68
+    }
+  },
+  "script": [
+    {
+      "buaya": "hide",
+      "tali": "hide",
+      "oyen": "hide",
+      "ikan": "hide",
+      "warga": "hide",
+      "anak_desa_1": "hide",
+      "anak_desa_2": "hide",
+      "for": 0.1
+    },
+    {
+      "shot": "medium:yusup",
+      "title": "Yusup Mengangkat Papan",
+      "sub": "Yusup mengangkat papan kayu di tepi sungai",
+      "yusup": [
+        "carry",
+        "papan"
+      ],
+      "for": 6
+    },
+    {
+      "yusup": "hide",
+      "papan": "hide",
+      "buaya": "show",
+      "tali": "show",
+      "for": 0.1
+    },
+    {
+      "shot": "medium:buaya",
+      "title": "Buaya Menggigit Tali",
+      "sub": "Buaya muncul dan menggigit tali jembatan",
+      "buaya": [
+        [
+          "mood",
+          "angry"
+        ],
+        "hop"
+      ],
+      "for": 6
+    },
+    {
+      "buaya": [
+        "point",
+        "tali"
+      ],
+      "for": 1.4
+    },
+    {
+      "tali": "hide",
+      "oyen": "show",
+      "ikan": "show",
+      "for": 0.1
+    },
+    {
+      "shot": "two:buaya,oyen",
+      "title": "Oyen Melempar Ikan",
+      "sub": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan",
+      "buaya": [
+        "walk",
+        {
+          "to": [
+            2.85,
+            -0.4
+          ]
+        }
+      ],
+      "oyen": [
+        "throw",
+        {
+          "prop": "ikan",
+          "to": "buaya"
+        }
+      ],
+      "for": 6
+    },
+    {
+      "yusup": "show",
+      "papan": "show",
+      "buaya": "hide",
+      "oyen": "hide",
+      "ikan": "hide",
+      "warga": "show",
+      "for": 0.1
+    },
+    {
+      "shot": "two:yusup,warga",
+      "title": "Memasang Papan Terakhir",
+      "sub": "Yusup dan warga memasang papan terakhir",
+      "yusup": [
+        "put",
+        {
+          "prop": "papan",
+          "at": [
+            0,
+            0.4
+          ]
+        }
+      ],
+      "warga": [
+        "point",
+        "papan"
+      ],
+      "for": 6
+    },
+    {
+      "yusup": "hide",
+      "papan": "hide",
+      "warga": "hide",
+      "anak_desa_1": "show",
+      "anak_desa_2": "show",
+      "for": 0.1
+    },
+    {
+      "shot": "two:anak_desa_1,anak_desa_2",
+      "title": "Anak Menyeberang",
+      "sub": "Anak-anak menyeberangi jembatan sambil melambai",
+      "anak_desa_1": [
+        "walk",
+        {
+          "to": [
+            2.6,
+            0.3
+          ]
+        }
+      ],
+      "anak_desa_2": [
+        "walk",
+        {
+          "to": [
+            2.6,
+            0.3
+          ]
+        }
+      ],
+      "for": 6
+    },
+    {
+      "anak_desa_1": "wave",
+      "for": 1.6
+    },
+    {
+      "anak_desa_2": "wave",
+      "for": 1.6
+    }
+  ]
+}

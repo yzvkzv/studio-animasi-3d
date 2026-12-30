@@ -1,0 +1,25 @@
+{
+  "$schema": "../node_modules/vithree/docs/screenplay.schema.json",
+  "size": [720, 1280],
+  "fps": 24,
+  "set": { "preset": "street" },
+  "music": "upbeat",
+  "subtitles": true,
+  "cast": {
+    "cowok": { "kind": "person", "sex": "male", "at": [-0.8, 0.4], "label": "COWOK",
+      "hair": { "style": "crop", "color": "#111111" },
+      "top": { "style": "shirt", "color": "#2563eb" },
+      "bottom": { "style": "jeans", "color": "#1f2937" } },
+    "cewek": { "kind": "person", "sex": "female", "at": [0.8, 0.4], "label": "CEWEK",
+      "hair": { "style": "long", "color": "#7c2d12" },
+      "top": { "style": "shirt", "color": "#ec4899" },
+      "bottom": { "style": "jeans", "color": "#374151" } }
+  },
+  "script": [
+    { "shot": "close:cowok", "title": "Mobil Kencang", "sub": "Shot dari pengemudi: si cowok menyetir, cewek di sampingnya.", "cowok": ["mood", "proud"], "cewek": "wave", "for": 6 },
+    { "shot": "two:cowok,cewek", "cowok": ["point", "cewek"], "cewek": "laugh", "for": 6 },
+    { "shot": "close:cewek", "cewek": "cheer", "cowok": ["look", "cewek"], "for": 6 },
+    { "shot": "two:cowok,cewek", "cowok": "nod", "cewek": "clap", "for": 6 },
+    { "shot": { "type": "wide", "on": ["cowok", "cewek"], "zoom": 1.2 }, "title": "Kencang tapi Aman", "cowok": "wave", "cewek": "wave", "for": 6 }
+  ]
+}

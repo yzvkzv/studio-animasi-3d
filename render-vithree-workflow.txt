@@ -1,0 +1,44 @@
+name: Render vithree
+# Engine render: vithree (MIT, dogukanerguner/vithree) — lihat THIRD-PARTY-NOTICES.md
+# Hanya workflow_dispatch: tidak jalan otomatis saat push.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Nama film di films/ (tanpa .json)
+        required: true
+        default: jembatan-buaya
+      scale:
+        description: Skala render (1 = 720x1280)
+        required: true
+        default: "1"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITHREE_GL: software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install vithree (MIT) dari GitHub, dipin commit 9ae233b
+        run: npm install --no-audit --no-fund
+      - name: Lint screenplay
+        run: npx vithree lint "${{ inputs.film }}"
+      - name: Still QA frame tengah
+        run: npx vithree still "${{ inputs.film }}" --frame 72,216,360,504,648 --out "out/qa-%d.png" || true
+      - name: Render MP4 24fps
+        run: |
+          npx vithree render "${{ inputs.film }}" --scale "${{ inputs.scale }}"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "out/${{ inputs.film }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-vithree-${{ inputs.film }}
+          path: out/
+          retention-days: 14

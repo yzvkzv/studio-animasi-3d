@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.6") && html.includes("no-store") && html.includes("searchParams.set('v','6.6')"),'anti-cache v6.6 hilang');
+assert.ok(html.includes("v6.7") && html.includes("no-store") && html.includes("searchParams.set('v','6.7')"),'anti-cache v6.7 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -97,3 +97,19 @@ const flyObjs=flyProj.scenes.flatMap(s=>s.objects);
 assert.ok(flyObjs.some(o=>o.type==='fly'),'lalat harus jadi aset fly, bukan missing/karakter pink');
 assert.ok(!flyObjs.some(o=>o.type==='missing'),'lalat tidak boleh missing');
 console.log('V6.6 OK: screenplay+lint, frame deterministik 24fps, wajah canvas, pose blending, lalat bersayap');
+
+// v6.7 vithree engine: converter + films + workflow + attribution
+import { studioToVithree } from './studio-to-vithree.mjs';
+import { readFileSync as rf } from 'node:fs';
+const vf = studioToVithree(JSON.parse(rf(new URL('../projects/jembatan-buaya-aksi.json', import.meta.url),'utf8')));
+assert.equal(vf.fps,24); assert.deepEqual(vf.size,[720,1280]);
+assert.ok(vf.cast.yusup.kind==='person' && vf.cast.buaya && vf.cast.oyen.kind==='cat');
+assert.ok(!Object.keys(vf.cast).some(k=>k.includes('pohon')||k==='sungai'),'scenery tidak boleh jadi cast');
+const flat=JSON.stringify(vf.script);
+for(const needle of ['"carry","papan"','"throw"','"ikan"','"put"','"wave"','"hide"','"show"'])
+  assert.ok(flat.includes(needle),'vithree script hilang: '+needle);
+const fly=JSON.parse(rf(new URL('../films/lalat-padi.json',import.meta.url),'utf8'));
+assert.deepEqual(Object.keys(fly.cast),['lalat'],'lalat: hanya karakter relevan');
+assert.ok(html.includes('buildVithreeScreenplay')&&html.includes('vithreeBtn'),'tombol vithree website hilang');
+assert.ok(rf(new URL('../THIRD-PARTY-NOTICES.md',import.meta.url),'utf8').includes('Copyright (c) 2026 vithree contributors'),'atribusi MIT vithree hilang');
+console.log('V6.7 VITHREE OK: converter cast relevan, aksi carry/throw/put/wave, lalat solo, atribusi MIT');

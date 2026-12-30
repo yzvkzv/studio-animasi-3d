@@ -1,0 +1,3 @@
+{"schema":"studio-animasi-3d/screenplay@1","title":"Lalat di Atas Padi","format":"9:16","fps":24,
+ "shots":[{"name":"Lalat Terbang","duration_sec":6,"title":"Lalat di Atas Padi","dialogue":"Seekor lalat terbang di atas padi.",
+  "objects":[{"type":"fly","name":"Lalat","color":"#1f2937","anim":"fly","expression":"excited","x":-2.2,"z":0.2,"scale":1}]}]}

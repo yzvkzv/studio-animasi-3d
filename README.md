@@ -187,3 +187,12 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Frame deterministik: renderFrame dikuantisasi grid 24 fps, fase karakter dari seed nama — konsep vithree (MIT).
 - Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
 - Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.
+
+## v6.7 — Engine Render vithree (MIT)
+
+Website tetap editor/prompt; render film memakai **vithree** (MIT,
+dogukanerguner/vithree, dipin `9ae233b`) di GitHub Actions.
+Tombol **Unduh Screenplay vithree JSON** di langkah 5 Render menghasilkan
+`films/<nama>.json`; konverter CLI: `node tools/studio-to-vithree.mjs`.
+Film uji: `films/jembatan-buaya.json`, `films/lalat-padi.json`.
+Panduan: `RENDER-VITHREE.md`; lisensi: `THIRD-PARTY-NOTICES.md`.
