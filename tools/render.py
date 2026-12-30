@@ -213,7 +213,12 @@ def main():
         # Mode 1: Three.js asli via Chromium headless (GitHub Actions)
         sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
         sys.argv=[sys.argv[0],'--project',a.project,'--output',a.output,'--fps',str(a.fps)]
-        import render_threejs; render_threejs.main(); return
+        import render_threejs, traceback
+        try: render_threejs.main()
+        except Exception:
+            tb=traceback.format_exc(); print(tb,flush=True)
+            print('::error::'+tb.replace('%','%25').replace(chr(10),'%0A')[-1500:],flush=True); raise
+        return
     # Mode 3: renderer prosedural cepat (di bawah ini)
     if proj.get('film')=='modal-goceng':
         sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
