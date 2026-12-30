@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v7.0") && html.includes("no-store") && html.includes("searchParams.set('v','7.0')"),'anti-cache v7.0 hilang');
+assert.ok(html.includes("v7.1") && html.includes("no-store") && html.includes("searchParams.set('v','7.1')"),'anti-cache v7.1 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -149,3 +149,16 @@ for(const needle of ['episode001Btn','function episode001Project','function make
 console.log('V6.9 OK: HP di tangan, aksi bersama push, kontak mobil, subtitle bersih, TTS mati, episode 001 full web');
 assert.ok(html.includes('Share ke Drive')&&!html.includes('driveClientId')&&!html.includes('accounts.google.com'),'Drive harus Share tanpa OAuth Client ID');
 console.log('DRIVE OK: tombol Share ke Drive, tanpa OAuth/Client ID');
+
+// v7.1 rekam langsung anti ribet: tanpa blokir validator/Scene Lock
+for(const needle of ['recordEpisode001Btn','recordNowBtn','Play + Rekam Episode 001 Sekarang','Rekam Sekarang (Langsung)',
+  "$('recordNowBtn').onclick=e=>recordBrowser('auto',e.currentTarget)",
+  "$('webmBtn').onclick=e=>recordBrowser('webm',e.currentTarget)",
+  "$('mp4Btn').onclick=e=>recordBrowser('mp4',e.currentTarget)",
+  'TIDAK PERNAH memblokir','tidak memblokir'])
+ assert.ok(html.includes(needle),'v7.1 hilang: '+needle);
+assert.ok(!html.includes('if(guardExportFinal())recordBrowser'),'rekam masih diblokir guard validator');
+assert.ok(!html.includes('if(!guardExportFinal())return'),'export masih diblokir guard validator');
+assert.ok(!html.includes('DIBLOKIR Pre-Stitch'),'validator masih menampilkan DIBLOKIR');
+assert.ok(!html.includes("getElementById('stepSceneLock')?.scrollIntoView"),'masih diarahkan ke Scene Lock saat rekam');
+console.log('V7.1 OK: Play+Rekam Episode 001 sekali tap, Rekam Sekarang format otomatis, validator opsional tanpa blokir, Share ke Drive siap');

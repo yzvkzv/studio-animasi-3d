@@ -102,8 +102,9 @@ upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
   shot sebelumnya + aksi + kamera + negative lock), siap kirim ke API generator
 - State machine per shot: draft → keyframe_ready → keyframe_locked →
   clip_ready → locked, riwayat version/seed/prompt_hash, rollback per shot
-- Pre-Stitch Validator memblokir export film utuh bila urutan/status/rasio/
-  durasi VO bermasalah
+- Pre-Stitch Validator memeriksa urutan/status/rasio/durasi VO.
+  Sejak v7.1 hasilnya hanya catatan opsional dan tidak memblokir
+  play/rekam/export.
 - Trek audio VO/SFX terpisah dari visual
 - Uji pilot 4 shot di website + `node tools/test-pipeline.mjs`
 - Detail: SCENE-LOCK.md
@@ -187,6 +188,19 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Frame deterministik: renderFrame dikuantisasi grid 24 fps, fase karakter dari seed nama — konsep vithree (MIT).
 - Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
 - Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.
+
+## v7.1 — Rekam Langsung Anti Ribet (Tanpa Blokir Validator)
+
+- Tombol besar **● Play + Rekam Episode 001 Sekarang (120 dtk)** di Prompt
+  Otomatis: satu tap memuat Episode 001, play dari awal, dan merekam.
+- Tombol besar **● Rekam Sekarang (Langsung)** di langkah 5 Render untuk
+  film apa pun; format otomatis MP4 bila browser mendukung, selain itu WebM.
+- Rekam WebM/MP4 dan render server **tidak lagi diblokir** Pre-Stitch
+  Validator/Scene Lock dan tidak diarahkan ke panel Scene Lock. Validator
+  tetap ada sebagai pemeriksaan opsional (catatan saja).
+- Selesai rekam: file terunduh, halaman bergeser ke tombol
+  **Share ke Drive** (Web Share API, tanpa login OAuth/Client ID);
+  cadangan Unduh + Buka Drive tetap ada.
 
 ## v7.0 — Episode 001 Full di Web + HP Attach + Aksi Bersama
 

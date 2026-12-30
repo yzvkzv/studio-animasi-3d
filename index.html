@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v7.0 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v7.1 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.0'){u.searchParams.set('v','7.0');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.1'){u.searchParams.set('v','7.1');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -118,7 +118,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v7.0 • Model Ibu & Cecep Sesuai Desain Resmi + Episode 001 Tanpa Suara Tanpa Subtitle (Dubbing Jarvis) + HP Attach Tangan + Aksi Bersama Semua Subjek +  Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Share ke Drive Tanpa Login + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v7.1 • Rekam Langsung Anti Ribet Tanpa Blokir Validator/Scene Lock + Play+Rekam Episode 001 Sekali Tap + Share ke Drive • Model Ibu & Cecep Sesuai Desain Resmi + Episode 001 Tanpa Suara Tanpa Subtitle (Dubbing Jarvis) + HP Attach Tangan + Aksi Bersama Semua Subjek +  Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Share ke Drive Tanpa Login + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -130,7 +130,7 @@ textarea.small{width:100%;min-height:56px}
 <aside class="panel panelLeft">
 <section class="stepCard" id="stepPrompt"><h2><span class="stepNo">✨</span> Prompt Otomatis</h2><p class="stepHelp">Ketik ide/cerita, website membuat adegan, karakter, dialog, animasi, kamera, dan TTS otomatis. Generator aturan lokal di browser — bukan AI cloud, tanpa API berbayar.</p>
 <label>Ide / cerita kamu</label><textarea id="promptInput" rows="9" placeholder="Contoh: Oyen kucing oranye bertemu Yusup di taman, mereka menari lalu melihat bintang jatuh"></textarea>
-<button class="btn primary wide" id="episode001Btn">🎬 Episode 001 — Dengan Ikhlas Kita Bisa ke Atas (Full di Web, Tanpa Suara, Tanpa Subtitle)</button><div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
+<button class="btn primary wide" id="episode001Btn">🎬 Episode 001 — Dengan Ikhlas Kita Bisa ke Atas (Full di Web, Tanpa Suara, Tanpa Subtitle)</button><button class="btn primary wide" id="recordEpisode001Btn" style="min-height:60px;font-size:17px;background:linear-gradient(135deg,#ff8a7a,#d4af37)">● Play + Rekam Episode 001 Sekarang (120 dtk)</button><p class="note">Anti ribet: satu tap langsung play dari awal + merekam. Tanpa validator, tanpa Scene Lock, tanpa subtitle, tanpa suara. Selesai rekam, file terunduh dan tombol Share ke Drive siap di langkah 5.</p><div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
 <label>Contoh prompt</label><div class="grid">
 <button class="btn promptExample">Oyen bertemu Yusup di taman dan menari gembira</button>
 <button class="btn promptExample">Saturnus dan Bumi di antariksa, fakta cincin es yang indah</button>
@@ -146,7 +146,7 @@ textarea.small{width:100%;min-height:56px}
 </section>
 
 <section class="stepCard" id="stepSceneLock"><h2><span class="stepNo">🔒</span> Scene Lock Architecture</h2>
-<p class="stepHelp">Anti adegan berantakan: Project Bible mengunci gaya/karakter/lokasi, Shot Sequencer berantai satu aksi utama per shot, dan workflow wajib draft → keyframe_ready → keyframe_locked → clip_ready → locked. Prompt Compiler, Pre-Stitch Validator, dan trek audio VO/SFX terpisah menjaga export film utuh.</p>
+<p class="stepHelp">Anti adegan berantakan: Project Bible mengunci gaya/karakter/lokasi, Shot Sequencer berantai satu aksi utama per shot, dan workflow draft → keyframe_ready → keyframe_locked → clip_ready → locked bersifat OPSIONAL untuk kerapian. Scene Lock dan Pre-Stitch Validator TIDAK memblokir play, rekam, export, maupun Share ke Drive.</p>
 <h3>Panel A • Project Bible</h3>
 <label>Style Lock</label><input id="styleLockInput" type="text">
 <div id="characterRegistry"></div>
@@ -192,7 +192,7 @@ textarea.small{width:100%;min-height:56px}
 <div><label>Durasi SFX (detik)</label><input id="sfxDur" type="number" min="0.1" step="0.1" value="1"></div></div>
 <button class="btn wide" id="sfxAddBtn">＋ Tambah SFX ke Shot Ini</button>
 <h3>🛡 Pre-Stitch Validator</h3>
-<p class="note">Penjaga sebelum export film utuh: urutan index rapi, semua shot locked, rasio seragam, durasi VO tidak melebihi klip. Export WebM/MP4/server diblokir bila validator gagal.</p>
+<p class="note">Pemeriksaan OPSIONAL saja: urutan index, status shot, rasio, durasi VO. Hasilnya hanya catatan — rekam/export tetap jalan walau ada catatan.</p>
 <div id="validatorBox">Belum divalidasi.</div>
 <div class="grid"><button class="btn primary" id="validateBtn">🛡 Validasi Pre-Stitch</button><button class="btn" id="pilotBtn">🧪 Uji Pilot 4 Shot</button></div>
 <p class="note" id="pilotNote"></p>
@@ -329,7 +329,7 @@ textarea.small{width:100%;min-height:56px}
 </div>
 <label><input id="orbitToggle" type="checkbox"> Orbit kamera aktif</label>
 </section>
-<section class="stepCard" id="stepRender"><h2><span class="stepNo">5</span> Render Film</h2><p class="stepHelp">Pilih cara render. Untuk film panjang, Mode 1 atau 3 memakai GitHub Actions.</p>
+<section class="stepCard" id="stepRender"><h2><span class="stepNo">5</span> Render Film</h2><p class="stepHelp">Anti ribet: tekan tombol besar di bawah, film langsung diputar dari awal sambil direkam. Tanpa validator, tanpa Scene Lock. Selesai, Share ke Drive.</p><button class="btn primary wide" id="recordNowBtn" style="min-height:60px;font-size:17px;background:linear-gradient(135deg,#ff8a7a,#d4af37)">● Rekam Sekarang (Langsung)</button><p class="note" id="recordNowNote">Format otomatis: MP4 bila browser mendukung, kalau tidak WebM. Rekaman realtime sesuai durasi film; jangan tutup halaman.</p>
 <label>Mode render</label>
 <select id="renderMode">
 <option value="threejs">1 • Three.js Asli — GitHub Actions + Chromium headless (MP4)</option>
@@ -342,8 +342,8 @@ textarea.small{width:100%;min-height:56px}
 <button class="btn wide" id="vithreeBtn">🎥 Unduh Screenplay vithree JSON (engine render GitHub Actions)</button>
 <p class="note">Engine render vithree (MIT, dogukanerguner/vithree) di GitHub Actions — simpan file unduhan sebagai films/&lt;nama&gt;.json lalu jalankan workflow Render vithree. Konsep lain implementasi sendiri (lihat THIRD-PARTY-NOTICES.md): wajah canvas &amp; pose blending ala labs-studio (MIT), pola auto-rig client-side ala auto-rig-web (Apache-2.0).</p>
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
-<button class="btn primary wide" id="webmBtn">🎬 Rekam WebM (Mode 2)</button>
-<button class="btn wide" id="mp4Btn">🎞 Rekam MP4 langsung bila browser mendukung</button>
+<button class="btn primary wide" id="webmBtn">🎬 Rekam WebM Langsung (Mode 2)</button>
+<button class="btn wide" id="mp4Btn">🎞 Rekam MP4 Langsung bila browser mendukung</button>
 <p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar, judul + dialog/subtitle terbakar ke file, ring seleksi tidak ikut. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
 <h3>☁️ Simpan Hasil ke Google Drive</h3>
 <p class="note">Tanpa login rumit, tanpa Client ID. Tekan tombol besar di bawah, lalu pilih <b>Drive</b> di menu bagikan HP kamu. Akun Drive yang sudah login di HP yang dipakai.</p>
@@ -2048,12 +2048,14 @@ $('vithreeBtn').onclick=()=>{const sp=buildVithreeScreenplay(serialize());
 $('screenplayBtn').onclick=()=>{const sp=buildScreenplay(serialize());const lint=lintScreenplay(sp);
  download(URL.createObjectURL(new Blob([JSON.stringify({...sp,lint},null,2)],{type:'application/json'})),'screenplay-studio-animasi-3d.json');
  $('exportNote').textContent='Screenplay JSON terunduh: '+sp.shots.length+' shot, '+sp.total_frames+' frame @'+sp.fps+'fps, cast '+sp.cast.length+'. Lint: '+(lint.ok?'lolos':'ERROR '+lint.errors.join('; '))+(lint.warnings.length?' Peringatan: '+lint.warnings.join(' '):'')};
-async function recordBrowser(kind){
+async function recordBrowser(kind,triggerBtn){
+ if(recording){$('exportNote').textContent='Sedang merekam. Tunggu sampai selesai, lalu Share ke Drive.';return}
  const canvas=renderer.domElement;
  if(!canvas.captureStream||typeof MediaRecorder==='undefined'){$('exportNote').textContent='Browser ini belum mendukung rekaman. Gunakan Chrome/Edge terbaru, atau Mode 1/3 GitHub Actions.';return}
+ if(kind==='auto')kind=['video/mp4;codecs=avc1','video/mp4'].some(m=>MediaRecorder.isTypeSupported(m))?'mp4':'webm';
  const candidates=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
  const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
- if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Rekam WebM lalu konversi dengan tools/convert-webm-ke-mp4.sh.':'Format WebM tidak didukung browser ini.');return}
+ if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Tekan Rekam Sekarang, format WebM otomatis dipakai.':'Format WebM tidak didukung browser ini.');return}
  // Rekam lewat canvas komposit agar judul + dialog/subtitle ikut terbakar
  // ke file (overlay HTML tidak tertangkap captureStream canvas 3D).
  const comp=document.createElement('canvas');comp.width=canvas.width;comp.height=canvas.height;
@@ -2086,18 +2088,21 @@ async function recordBrowser(kind){
    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- const btn=kind==='mp4'?$('mp4Btn'):$('webmBtn'),label=btn.textContent;
+ const btn=triggerBtn||(kind==='mp4'?$('mp4Btn'):$('webmBtn')),label=btn.textContent;
  rec.onstop=()=>{cancelAnimationFrame(compRaf);recording=false;const blob=new Blob(chunks,{type:mime.split(';')[0]});
   lastRender={blob,name:'studio-animasi-3d-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+kind};
   download(URL.createObjectURL(blob),lastRender.name);syncDriveNote();
-  $('exportNote').textContent=kind.toUpperCase()+' selesai dibuat dan diunduh. Bisa langsung diupload ke Drive dengan tombol di bawah.'+(kind==='webm'?' Untuk MP4: tools/convert-webm-ke-mp4.sh':'');
-  btn.disabled=false;btn.textContent=label};
- btn.disabled=true;btn.textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
+  $('exportNote').textContent=kind.toUpperCase()+' selesai dibuat dan diunduh. Sekarang tekan Share ke Drive di bawah, lalu pilih Drive.'+(kind==='webm'?' Untuk MP4: tools/convert-webm-ke-mp4.sh':'');
+  btn.disabled=false;btn.textContent=label;
+  document.getElementById('driveShareBtn')?.scrollIntoView({behavior:'smooth',block:'center'})};
+ btn.disabled=true;btn.textContent='● Merekam…';$('exportNote').textContent='Merekam langsung dari awal timeline ('+kind.toUpperCase()+'). Tanpa validator. Jangan tutup halaman.';document.getElementById('stageWrap')?.scrollIntoView({behavior:'smooth',block:'start'});
  setTime(0);recording=true;playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});rec.start(250);
  setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
 }
-$('webmBtn').onclick=()=>{if(guardExportFinal())recordBrowser('webm')};
-$('mp4Btn').onclick=()=>{if(guardExportFinal())recordBrowser('mp4')};
+// v7.1 ANTI RIBET: rekam LANGSUNG, tanpa Pre-Stitch Validator / Scene Lock.
+$('recordNowBtn').onclick=e=>recordBrowser('auto',e.currentTarget);
+$('webmBtn').onclick=e=>recordBrowser('webm',e.currentTarget);
+$('mp4Btn').onclick=e=>recordBrowser('mp4',e.currentTarget);
 // ===== Share ke Drive TANPA OAuth/Client ID (Web Share API) =====
 function syncDriveNote(){const n=$('driveNote');if(!n)return;
  n.textContent=lastRender?('Hasil terakhir siap: '+lastRender.name+' ('+(lastRender.blob.size/1048576).toFixed(1)+' MB). Tekan Share ke Drive, lalu pilih Drive.')
@@ -2179,7 +2184,7 @@ $('sbUploadBtn').onclick=async()=>{const c=sbCfg();
    a.url=`${c.url}/storage/v1/object/public/${c.bucket}/${path}`;a.storage='supabase';delete a.dataUrl;ok++}
   catch(err){$('assetNote').textContent='Upload '+a.name+' gagal ('+err.message+'). Cek bucket ada dan policy mengizinkan upload dengan anon key.'}}
  refreshAssets();if(ok)$('assetNote').textContent=ok+' aset terupload ke Supabase Storage dan URL-nya tersimpan di proyek.'};
-$('serverRenderBtn').onclick=()=>{if(!guardExportFinal())return;const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
+$('serverRenderBtn').onclick=()=>{const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
  download(URL.createObjectURL(blob),'proyek-render-server.json');
  $('exportNote').textContent='JSON Mode '+($('renderMode').value==='procedural'?'3 Prosedural':'1 Three.js Asli')+' terunduh. Simpan ke folder projects/ di repo studio-animasi-3d, lalu jalankan workflow Render MP4 di tab Actions GitHub.';
  window.open('https://github.com/yzvkzv/studio-animasi-3d/actions','_blank')};
@@ -2456,14 +2461,13 @@ function invalidateShot(shot,reason){if(shot.status!=='draft'){shot.status='draf
 function runPreStitchValidator(show){
  captureScene();const sl=ensureSceneLock();const res=validateShots(sl.shots,project.format);
  const box=$('validatorBox');
- if(box)box.textContent=(res.ok?'✅ LOLOS Pre-Stitch Validator':'⛔ DIBLOKIR Pre-Stitch Validator')+' • '+res.shot_count+' shot • total '+res.total_duration_sec+' dtk'+
+ if(box)box.textContent=(res.ok?'✅ LOLOS Pre-Stitch Validator (opsional)':'ℹ️ Ada catatan Pre-Stitch Validator (opsional, tidak memblokir)')+' • '+res.shot_count+' shot • total '+res.total_duration_sec+' dtk'+
   (res.errors.length?'\n\nMasalah:\n• '+res.errors.join('\n• '):'')+(res.warnings.length?'\n\nPeringatan:\n• '+res.warnings.join('\n• '):'');
- if(show)sceneLockNote(res.ok?'Validator lolos. Export film utuh boleh jalan.':'Export diblokir validator. Perbaiki masalah di kotak Pre-Stitch Validator.');
+ if(show)sceneLockNote(res.ok?'Validator lolos.':'Ada catatan validator, tapi rekam/export tetap boleh jalan. Catatan lengkap di kotak Pre-Stitch Validator.');
  return res}
 function guardExportFinal(){
- const res=runPreStitchValidator(false);
- if(!res.ok){const n=$('exportNote');if(n)n.textContent='⛔ Export diblokir Pre-Stitch Validator: '+res.errors[0]+' Buka panel Scene Lock → Pre-Stitch Validator untuk daftar lengkap.';
-  document.getElementById('stepSceneLock')?.scrollIntoView({behavior:'smooth'});return false}
+ // v7.1: validator/Scene Lock hanya catatan opsional, TIDAK PERNAH memblokir
+ // play/rekam/export dan tidak mengarahkan pengguna ke panel Scene Lock.
  return true}
 function autosaveSceneLock(){
  try{const data=JSON.stringify(serialize());
@@ -2561,7 +2565,7 @@ function runPilotTest(){
  const after=validateShots(pilot.shots,'9:16');
  const payload=compilePromptPayload(pilot,pilot.shots[1],'9:16');
  const pass=!before.ok&&after.ok&&transitionsOk&&payload.continuity.prev_end_state.includes('mengangkat papan')&&payload.prompt_hash.startsWith('ph_');
- const msg=(pass?'✅ PILOT LOLOS':'⛔ PILOT GAGAL')+': 4 shot × 4 dtk, 1 karakter utama. Validator memblokir saat draft ('+before.errors.length+' masalah), lolos setelah semua locked. Payload shot_02 membawa end_state shot_01, prompt_hash '+payload.prompt_hash+'. Konsistensi wajah/baju/pencahayaan tetap perlu dicek visual dari keyframe.';
+ const msg=(pass?'✅ PILOT LOLOS':'⛔ PILOT GAGAL')+': 4 shot × 4 dtk, 1 karakter utama. Validator memberi catatan saat draft ('+before.errors.length+' masalah) tanpa memblokir rekam, lolos setelah semua locked. Payload shot_02 membawa end_state shot_01, prompt_hash '+payload.prompt_hash+'. Konsistensi wajah/baju/pencahayaan tetap perlu dicek visual dari keyframe.';
  if($('pilotNote'))$('pilotNote').textContent=msg;sceneLockNote(msg);return pass}
 function captureKeyframe(shot){
  const idx=ensureSceneLock().shots.indexOf(shot);
@@ -2989,7 +2993,11 @@ $('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
  download(URL.createObjectURL(new Blob([sb.text],{type:'text/plain'})),'storyboard-terkunci.txt')};
 $('promptMakeBtn').onclick=()=>runPrompt(false);
 $('promptPlayBtn').onclick=()=>runPrompt(true);
-$('episode001Btn').onclick=()=>{const proj=episode001Project();loadProject(proj);setTime(0,true);playing=true;$('playBtn').textContent='⏸ Jeda';$('promptNote').textContent='Episode 001 full di web: 8 shot, 120 detik, model Ibu+Cecep sesuai desain resmi, TANPA SUARA, TANPA SUBTITLE. Suara/dubbing dibuat Jarvis terpisah. Rekam visualnya di langkah 5 Render.'};
+$('episode001Btn').onclick=()=>{const proj=episode001Project();loadProject(proj);setTime(0,true);playing=true;$('playBtn').textContent='⏸ Jeda';$('promptNote').textContent='Episode 001 full di web: 8 shot, 120 detik, model Ibu+Cecep sesuai desain resmi, TANPA SUARA, TANPA SUBTITLE. Suara/dubbing dibuat Jarvis terpisah. Mau rekam? Tekan tombol Play + Rekam Episode 001 Sekarang.'};
+$('recordEpisode001Btn').onclick=e=>{if(recording){$('promptNote').textContent='Sedang merekam Episode 001. Tunggu sampai selesai, lalu Share ke Drive.';return}
+ const proj=episode001Project();loadProject(proj);setTime(0,true);
+ $('promptNote').textContent='Merekam Episode 001 langsung dari awal: 120 detik, tanpa suara, tanpa subtitle, tanpa validator. Jangan tutup halaman. Selesai, tekan Share ke Drive.';
+ recordBrowser('auto',e.currentTarget)};
 document.querySelectorAll('.promptExample').forEach(b=>b.onclick=()=>{$('promptInput').value=b.textContent.trim();runPrompt(true)});
 
 try{const saved=JSON.parse(localStorage.getItem('studio_project')||'null');
