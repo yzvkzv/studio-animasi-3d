@@ -62,3 +62,41 @@ python3 tools/render.py --project projects/contoh.json --output render.mp4 --fps
 
 Batas: GitHub Actions gratis punya kuota menit dan timeout job 30 menit di
 workflow ini; film 5–7 menit masih masuk akal, render per adegan bila perlu.
+
+## 3. Tiga mode render (ditetapkan Yusup, semuanya tanpa budget)
+
+Di panel **Render / Ekspor** studio ada pilihan **Mode render**:
+
+### Mode 1 — Three.js Asli (GitHub Actions + Chromium headless)
+Tampilan WebGL Three.js yang persis seperti di browser, ditangkap frame
+demi frame secara deterministik (waktu diatur eksplisit per frame, bukan
+realtime) oleh Chromium headless di runner GitHub Actions, lalu di-encode
+MP4. Gratis, tanpa server berbayar; beban berat di GitHub.
+- Cara: pilih Mode 1 → **Siapkan Render Server MP4** → JSON berisi
+  `"renderMode":"threejs"` → simpan ke `projects/` → jalankan workflow
+  **Render MP4** (atau workflow khusus **Render Three.js Asli** bila sudah
+  dipasang dari `render-threejs-workflow.txt`).
+- Mesinnya: `tools/render_threejs.py` (Playwright + Chrome bawaan runner,
+  software rendering SwiftShader). Judul/dialog overlay ikut terekam.
+  Audio per adegan dari aset dataUrl ikut dimux; tanpa audio, track senyap.
+- Batas: lebih lambat dari Mode 3 (screenshot per frame); film panjang
+  render per adegan/bagian. Timeout job workflow 30–60 menit.
+
+### Mode 2 — Rekam WebM dari browser (+ konversi MP4)
+Tombol **Rekam WebM** merekam canvas studio secara realtime dari browser
+ini (termasuk audio adegan bila browser mengizinkan). Bila browser
+mendukung, tombol **Rekam MP4 langsung** menghasilkan MP4 tanpa konversi.
+Konversi WebM→MP4:
+```bash
+bash tools/convert-webm-ke-mp4.sh studio-animasi-3d.webm
+# atau manual:
+ffmpeg -i studio-animasi-3d.webm -c:v libx264 -pix_fmt yuv420p -c:a aac studio-animasi-3d.mp4
+```
+Batas: realtime (film 3 menit = rekam 3 menit), kualitas tergantung
+perangkat, judul/dialog overlay HTML tidak ikut (hanya canvas 3D).
+
+### Mode 3 — Prosedural Cepat (GitHub Actions)
+Renderer prosedural 2.5D `tools/render.py` seperti sebelumnya: paling
+cepat dan stabil untuk film panjang, subtitle/dialog terbakar, audio per
+adegan. Visual bergaya studio, bukan tangkapan WebGL.
+Pilih Mode 3 → JSON berisi `"renderMode":"procedural"` → workflow yang sama.

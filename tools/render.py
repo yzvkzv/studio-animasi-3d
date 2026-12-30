@@ -209,6 +209,12 @@ def main():
     ap.add_argument('--output',default='render.mp4'); ap.add_argument('--fps',type=int,default=24)
     a=ap.parse_args()
     proj=json.load(open(a.project,encoding='utf-8'))
+    if proj.get('renderMode')=='threejs':
+        # Mode 1: Three.js asli via Chromium headless (GitHub Actions)
+        sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+        sys.argv=[sys.argv[0],'--project',a.project,'--output',a.output,'--fps',str(a.fps)]
+        import render_threejs; render_threejs.main(); return
+    # Mode 3: renderer prosedural cepat (di bawah ini)
     if proj.get('film')=='modal-goceng':
         sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
         import modal_goceng

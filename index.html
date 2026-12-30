@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v3 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v4 — YZVKZV</title>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -42,12 +42,15 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 .note{font-size:12px;line-height:1.5;color:var(--muted)}footer{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.5}
 .swatchRow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.swatch{height:32px;border-radius:10px;border:2px solid #fff3}
 .asset{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;background:#0c0b08}.asset b{font-size:13px;word-break:break-all}.asset small{display:block;color:var(--muted);margin:3px 0 7px;line-height:1.4}.asset .grid{gap:6px}.asset .btn{padding:7px 5px;font-size:12px}
+body.renderMode header,body.renderMode aside,body.renderMode #timeline,body.renderMode #hint,body.renderMode #selectedTag{display:none!important}
+body.renderMode main{display:block;height:100%;padding:0}
+body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radius:0;aspect-ratio:auto!important}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(360px,52vh) auto auto 92px;overflow:auto;height:calc(100% - 58px)}#stageWrap{order:-1;min-height:360px}.panel{overflow:visible}#timeline{position:sticky;bottom:0;z-index:5;grid-template-columns:auto 1fr auto}.badge{display:none}header h1{font-size:15px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v3 • Aset gambar/audio/model, multi-adegan, render PNG/WebM/Server MP4</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4 • 3 mode render: Three.js asli (Actions) • WebM browser • prosedural cepat</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <main>
 <aside class="panel">
 <h2>Adegan Film</h2>
@@ -150,11 +153,19 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 </div>
 <label><input id="orbitToggle" type="checkbox" checked> Orbit kamera aktif</label>
 <h3>Render / Ekspor</h3>
+<label>Mode render</label>
+<select id="renderMode">
+<option value="threejs">1 • Three.js Asli — GitHub Actions + Chromium headless (MP4)</option>
+<option value="webm">2 • Rekam WebM dari browser ini (+ konversi MP4)</option>
+<option value="procedural">3 • Prosedural Cepat — GitHub Actions (MP4)</option>
+</select>
+<p class="note" id="renderModeNote"></p>
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
-<button class="btn primary wide" id="webmBtn">🎬 Rekam WebM</button>
-<p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser.</p>
-<button class="btn wide" id="serverRenderBtn">🖥 Siapkan Render Server MP4</button>
-<p class="note">Render server berjalan di GitHub Actions: unduh JSON proyek, simpan ke folder <b>projects/</b> di repo, lalu jalankan workflow <b>Render MP4</b> di tab Actions. Hasil MP4 diunduh dari Artifacts. Lihat RENDER-SERVER.md di repo.</p>
+<button class="btn primary wide" id="webmBtn">🎬 Rekam WebM (Mode 2)</button>
+<button class="btn wide" id="mp4Btn">🎞 Rekam MP4 langsung bila browser mendukung</button>
+<p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
+<button class="btn wide" id="serverRenderBtn">🖥 Siapkan Render Server MP4 (Mode 1/3)</button>
+<p class="note">Render server berjalan di GitHub Actions (gratis, tanpa server berbayar): unduh JSON proyek, simpan ke folder <b>projects/</b> di repo, lalu jalankan workflow <b>Render MP4</b> di tab Actions. Mode 1 menangkap WebGL Three.js asli frame demi frame; Mode 3 renderer prosedural cepat. Hasil MP4 diunduh dari Artifacts. Lihat RENDER-SERVER.md di repo.</p>
 </aside>
 
 <section class="panel" id="timeline">
@@ -351,7 +362,7 @@ function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
  sc.camera={view:$('cameraView').value,move:$('cameraMove').value};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
-function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;return clone(project)}
+function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';return clone(project)}
 function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
 function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
 function refreshScenes(){const list=$('sceneList');list.innerHTML='';
@@ -370,7 +381,7 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
  if(globalT!==null)setTime(globalT,true)}
 function loadProject(p){
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
- project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',assets:clone(p.assets||[]),scenes:clone(p.scenes)};
+ project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',assets:clone(p.assets||[]),scenes:clone(p.scenes)};if($('renderMode'))$('renderMode').value=project.renderMode;
  $('formatSelect').value=project.format;applyFormat();loadScene(0,0)}
 function demo(){loadProject({version:3,assets:[],title:'Petualangan Oyen',format:'9:16',scenes:[
  {name:'Bintang Jatuh',duration:5,title:'Petualangan Oyen',dialogue:'Oyen: Lihat! Bintang jatuh di sana!',sky:'#87ceeb',ground:'#58a447',light:2.4,camera:{view:'front',move:'zoom'},objects:[
@@ -545,19 +556,37 @@ $('pngBtn').onclick=()=>{
   ctx.fillStyle='#fff';ctx.fillText(dialogue,out.width/2,out.height*.86+h*.64)}
  download(out.toDataURL('image/png'),'studio-animasi-3d-frame.png');
 };
-$('webmBtn').onclick=async()=>{
+async function recordBrowser(kind){
  const canvas=renderer.domElement;
- if(!canvas.captureStream||typeof MediaRecorder==='undefined'){$('exportNote').textContent='Browser ini belum mendukung rekaman WebM. Gunakan Chrome/Edge terbaru.';return}
- const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
- if(!mime){$('exportNote').textContent='Format WebM tidak didukung browser ini.';return}
- const stream=canvas.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];
+ if(!canvas.captureStream||typeof MediaRecorder==='undefined'){$('exportNote').textContent='Browser ini belum mendukung rekaman. Gunakan Chrome/Edge terbaru, atau Mode 1/3 GitHub Actions.';return}
+ const candidates=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
+ if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Rekam WebM lalu konversi dengan tools/convert-webm-ke-mp4.sh.':'Format WebM tidak didukung browser ini.');return}
+ const stream=canvas.captureStream(30);
+ try{ // ikutkan audio adegan bila browser mengizinkan
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC&&sceneAudio.src){const ac=new AC(),dest=ac.createMediaStreamDestination();
+   const srcNode=ac.createMediaElementSource(sceneAudio);srcNode.connect(dest);srcNode.connect(ac.destination);
+   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- rec.onstop=()=>{download(URL.createObjectURL(new Blob(chunks,{type:'video/webm'})),'studio-animasi-3d.webm');
-  $('exportNote').textContent='WebM selesai dibuat dan diunduh.';$('webmBtn').disabled=false;$('webmBtn').textContent='🎬 Rekam WebM'};
- $('webmBtn').disabled=true;$('webmBtn').textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
- setTime(0);playing=true;$('playBtn').textContent='⏸ Jeda';rec.start(250);
+ const btn=kind==='mp4'?$('mp4Btn'):$('webmBtn'),label=btn.textContent;
+ rec.onstop=()=>{download(URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]})),'studio-animasi-3d.'+kind);
+  $('exportNote').textContent=kind.toUpperCase()+' selesai dibuat dan diunduh.'+(kind==='webm'?' Untuk MP4: tools/convert-webm-ke-mp4.sh studio-animasi-3d.webm':'');
+  btn.disabled=false;btn.textContent=label};
+ btn.disabled=true;btn.textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
+ setTime(0);playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});rec.start(250);
  setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
-};
+}
+$('webmBtn').onclick=()=>recordBrowser('webm');
+$('mp4Btn').onclick=()=>recordBrowser('mp4');
+const modeNotes={threejs:'Mode 1: tampilan Three.js asli ditangkap Chromium headless di GitHub Actions, frame deterministik, hasil MP4. Paling setia visual, render lebih lama.',
+webm:'Mode 2: rekam langsung dari browser ini (realtime). Hasil WebM, bisa dikonversi ke MP4; tombol MP4 langsung tersedia bila browser mendukung.',
+procedural:'Mode 3: renderer prosedural 2.5D di GitHub Actions. Paling cepat & stabil untuk film panjang, visual bergaya studio (bukan tangkapan WebGL).'};
+function syncRenderMode(){$('renderModeNote').textContent=modeNotes[$('renderMode').value]||'';
+ $('webmBtn').style.opacity=$('renderMode').value==='webm'?'1':'.75';
+ $('serverRenderBtn').textContent='🖥 Siapkan Render Server MP4 (Mode '+($('renderMode').value==='procedural'?'3 • Prosedural':'1 • Three.js Asli')+')'}
+$('renderMode').onchange=syncRenderMode;
 $('saveBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
  localStorage.setItem('studio-animasi-3d-project',JSON.stringify(serialize()));
@@ -617,10 +646,18 @@ $('sbUploadBtn').onclick=async()=>{const c=sbCfg();
  refreshAssets();if(ok)$('assetNote').textContent=ok+' aset terupload ke Supabase Storage dan URL-nya tersimpan di proyek.'};
 $('serverRenderBtn').onclick=()=>{const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
  download(URL.createObjectURL(blob),'proyek-render-server.json');
- $('exportNote').textContent='JSON terunduh. Simpan ke folder projects/ di repo studio-animasi-3d, lalu jalankan workflow Render MP4 di tab Actions GitHub.';
+ $('exportNote').textContent='JSON Mode '+($('renderMode').value==='procedural'?'3 Prosedural':'1 Three.js Asli')+' terunduh. Simpan ke folder projects/ di repo studio-animasi-3d, lalu jalankan workflow Render MP4 di tab Actions GitHub.';
  window.open('https://github.com/yzvkzv/studio-animasi-3d/actions','_blank')};
 
-demo();applySceneSettings();setTime(0);
+demo();applySceneSettings();setTime(0);syncRenderMode();
+// ===== API render headless (Mode 1: GitHub Actions + Chromium) =====
+const renderParams=new URLSearchParams(location.search);
+if(renderParams.has('render')){document.body.classList.add('renderMode');controls.enabled=false;resize()}
+window.__studio={ready:true,loadProject:p=>{loadProject(p);resize();return totalDuration()},
+ totalDuration,serialize,
+ renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(t,totalDuration()-.001)),true);
+  controls.update();renderer.render(scene,camera);return time},
+ setSize:(w,h)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}};
 </script>
 </body>
 </html>

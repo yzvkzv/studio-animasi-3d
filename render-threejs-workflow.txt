@@ -1,0 +1,37 @@
+name: Render Three.js Asli
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Path project JSON di repo (renderMode threejs)
+        required: true
+        default: projects/contoh-threejs.json
+      fps:
+        description: FPS render
+        required: true
+        default: "24"
+permissions:
+  contents: read
+jobs:
+  render-threejs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg, Pillow, Playwright
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet Pillow playwright
+      - name: Render Three.js asli (Chromium headless)
+        run: |
+          python3 tools/render_threejs.py --project "${{ inputs.project }}" --output render-threejs.mp4 --fps "${{ inputs.fps }}"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 render-threejs.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-animasi-3d-render-threejs
+          path: render-threejs.mp4
+          retention-days: 14

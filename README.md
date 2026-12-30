@@ -44,3 +44,16 @@ Yusup Supyana (YZVKZV) & Muse
 - **Render server MP4**: workflow GitHub Actions `Render MP4` merender project JSON di `projects/` menjadi MP4 artifact memakai `tools/render.py` (Pillow + ffmpeg), termasuk judul/dialog terbakar dan audio per adegan.
 
 Detail lengkap: [RENDER-SERVER.md](RENDER-SERVER.md)
+
+## v4 — Tiga Mode Render (tanpa budget)
+
+Pilihan **Mode render** di panel Render/Ekspor:
+
+1. **Three.js Asli** — Chromium headless di GitHub Actions menangkap WebGL
+   frame demi frame (deterministik) → MP4. `tools/render_threejs.py`.
+2. **Rekam WebM dari browser** — realtime dari perangkat ini; MP4 langsung
+   bila browser mendukung, atau konversi `tools/convert-webm-ke-mp4.sh`.
+3. **Prosedural Cepat** — renderer 2.5D `tools/render.py` di GitHub Actions,
+   tercepat untuk film panjang.
+
+Detail: [RENDER-SERVER.md](RENDER-SERVER.md)
