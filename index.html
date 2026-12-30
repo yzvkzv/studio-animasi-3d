@@ -686,7 +686,7 @@ function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math
  localTime=lt;$('scrub').value=time;$('scrub').max=total;
  $('timeLabel').textContent=`${time.toFixed(1)} / ${total.toFixed(1)} dtk`;
  const sc=project.scenes[sceneIndex],d=+sc.duration||6;
- $('fadeOverlay').style.opacity=(lt<.35?1-lt/.35:(d-lt<.35?1-(d-lt)/.35:0)).toFixed(2);
+ $('fadeOverlay').style.opacity=Math.max(0,Math.min(1,lt<.35?1-lt/.35:(d-lt<.35?1-(d-lt)/.35:0))).toFixed(2);
  animateObjects(localTime);applyCameraMove(localTime)}
 function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;const d=+sc.duration||6,u=d?t/d:0;
  const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
@@ -859,7 +859,7 @@ const renderParams=new URLSearchParams(location.search);
 if(renderParams.has('render')){document.body.classList.add('renderMode');controls.enabled=false;resize()}
 window.__studio={ready:true,loadProject:p=>{loadProject(p);resize();return totalDuration()},
  totalDuration,serialize,
- renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(t,totalDuration()-.001)),true);
+ renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(t,totalDuration()-.001)));
   controls.update();renderer.render(scene,camera);return time},
  setSize:(w,h)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}};
 </script>
