@@ -57,3 +57,11 @@ Pilihan **Mode render** di panel Render/Ekspor:
    tercepat untuk film panjang.
 
 Detail: [RENDER-SERVER.md](RENDER-SERVER.md)
+
+## v4.1 — Layout User Friendly
+
+Alur kerja kini bernomor jelas: **1 Buat Adegan → 2 Karakter & Properti →
+3 Animasi Objek → 4 Suara & Dialog → 5 Render Film**. Navigasi langkah di
+atas melompat ke bagian terkait. Di HP viewport tampil pertama, tombol/input
+minimal sekitar 48 px, panel mengalir ke bawah tanpa menutupi layar, dan
+timeline Putar/scrub tetap menempel di bawah agar mudah dijangkau.

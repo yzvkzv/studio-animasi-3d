@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v4 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v4.1 — YZVKZV</title>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -46,26 +46,85 @@ body.renderMode header,body.renderMode aside,body.renderMode #timeline,body.rend
 body.renderMode main{display:block;height:100%;padding:0}
 body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radius:0;aspect-ratio:auto!important}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(360px,52vh) auto auto 92px;overflow:auto;height:calc(100% - 58px)}#stageWrap{order:-1;min-height:360px}.panel{overflow:visible}#timeline{position:sticky;bottom:0;z-index:5;grid-template-columns:auto 1fr auto}.badge{display:none}header h1{font-size:15px}}
+
+/* v4.1 user-friendly layout */
+header{min-height:58px;height:auto}
+#stepNav{height:54px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:7px 10px;background:#100e09;border-bottom:1px solid var(--line);position:relative;z-index:20}
+#stepNav button{min-height:40px;border:1px solid var(--line);border-radius:999px;background:#211c11;color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 8px}
+#stepNav button b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#171106;flex:0 0 auto}
+#stepNav button:active,#stepNav button:focus-visible{outline:2px solid var(--gold2);outline-offset:1px}
+main{height:calc(100dvh - 112px);grid-template-columns:292px minmax(0,1fr) 312px;grid-template-rows:minmax(0,1fr) 86px;gap:12px;padding:12px}
+.panel{padding:10px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.stepCard{border:1px solid #3b3018;background:#17140e;border-radius:16px;padding:14px;margin:0 0 12px;scroll-margin-top:14px}
+.stepCard h2{display:flex;align-items:center;gap:9px;font-size:15px;text-transform:none;letter-spacing:0;margin:0 0 6px;color:var(--gold2)}
+.stepNo{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:var(--gold);color:#171106;font-size:15px;flex:0 0 auto}
+.stepHelp{margin:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.45}
+.panel h3{font-size:12.5px;margin:18px 0 9px}
+.btn{min-height:48px;padding:11px 10px;line-height:1.25;overflow-wrap:anywhere}
+input[type=text],input[type=number],select{min-height:48px;padding:11px 12px}
+input[type=color]{height:48px}
+input[type=range]{height:36px}
+label{font-size:13px;margin:13px 0 6px}
+.sceneBtns{grid-template-columns:repeat(3,1fr);gap:8px}.sceneBtns .btn{min-height:48px;padding:8px 5px}
+.obj{min-height:50px;align-items:center}
+.swatch{height:44px}
+#stageWrap{min-width:0;min-height:0}
+#hint{max-width:calc(100% - 24px);line-height:1.35}
+#selectedTag{max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dialogueOverlay{bottom:54px;max-width:92%}
+#timeline{padding:10px 14px;gap:12px;z-index:30}
+#playBtn{min-width:112px;min-height:52px;font-size:15px}
+#scrub{height:44px}
+body.renderMode #stepNav{display:none!important}
+@media(max-width:1100px) and (min-width:901px){main{grid-template-columns:252px minmax(0,1fr) 272px;gap:9px;padding:9px}.stepCard{padding:11px}}
+@media(max-width:900px){
+ header{padding:8px 10px}header p{font-size:11.5px;line-height:1.35}
+ #stepNav{position:sticky;top:0;height:58px;gap:5px;padding:7px 6px;overflow-x:auto}
+ #stepNav button{min-width:0;padding:5px 3px;font-size:12px;gap:4px}#stepNav button b{width:22px;height:22px}
+ main{height:auto;min-height:calc(100dvh - 116px);display:flex;flex-direction:column;gap:10px;padding:8px 8px 104px;overflow:visible}
+ #stageWrap{order:-2;flex:0 0 auto;height:min(52dvh,560px);min-height:340px;width:100%}
+ .panel{overflow:visible;padding:8px;border-radius:16px}
+ .panelLeft{order:0}.panelRight{order:1}
+ .stepCard{padding:14px 12px;scroll-margin-top:66px}
+ .grid{grid-template-columns:1fr 1fr}
+ #timeline{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 10px;padding:8px 10px;border-radius:16px;box-shadow:0 14px 38px #000c}
+ #playBtn{grid-row:1/3;min-width:104px;min-height:58px}
+ #scrub{grid-column:2;height:38px}
+ #timeLabel{grid-column:2;text-align:left!important;min-width:0}
+ .totalLabel,#totalLabel{display:none}
+ #hint{left:8px;bottom:8px;font-size:11px}
+ #dialogueOverlay{bottom:46px}
+ input[type=text],input[type=number],select{font-size:16px}
+}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.btn{font-size:12.5px;padding-inline:7px}#stepNav button span{font-size:11px}header h1{font-size:15px}.logo{width:34px;height:34px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4 • 3 mode render: Three.js asli (Actions) • WebM browser • prosedural cepat</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.1 • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<nav id="stepNav" aria-label="Langkah membuat film">
+<button data-step="stepScene"><b>1</b><span>Adegan</span></button>
+<button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
+<button data-step="stepAnimate"><b>3</b><span>Animasi</span></button>
+<button data-step="stepDialogue"><b>4</b><span>Dialog</span></button>
+<button data-step="stepRender"><b>5</b><span>Render</span></button>
+</nav>
 <main>
-<aside class="panel">
-<h2>Adegan Film</h2>
+<aside class="panel panelLeft">
+<section class="stepCard" id="stepScene"><h2><span class="stepNo">1</span> Buat Adegan</h2><p class="stepHelp">Pilih adegan, beri nama, lalu atur durasinya.</p>
 <div id="sceneList"></div>
 <div class="sceneBtns">
-<button class="btn" id="sceneAdd" title="Tambah adegan">＋</button>
-<button class="btn" id="sceneDup" title="Duplikat adegan">⧉</button>
-<button class="btn" id="sceneUp" title="Naik">↑</button>
-<button class="btn" id="sceneDown" title="Turun">↓</button>
-<button class="btn danger" id="sceneDel" title="Hapus adegan">🗑</button>
+<button class="btn" id="sceneAdd" title="Tambah adegan">＋ Tambah</button>
+<button class="btn" id="sceneDup" title="Duplikat adegan">⧉ Salin</button>
+<button class="btn" id="sceneUp" title="Pindah adegan ke atas">↑ Naik</button>
+<button class="btn" id="sceneDown" title="Pindah adegan ke bawah">↓ Turun</button>
+<button class="btn danger" id="sceneDel" title="Hapus adegan">🗑 Hapus</button>
 </div>
 <label>Nama adegan</label><input id="sceneName" type="text">
 <label>Durasi adegan (detik)</label><input id="sceneDuration" type="number" min="1" max="30" step="0.5" value="6">
-<label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!">
-<h3>Tambah ke Adegan</h3>
+</section>
+<section class="stepCard" id="stepObjects"><h2><span class="stepNo">2</span> Karakter &amp; Properti</h2><p class="stepHelp">Tambahkan isi adegan, lalu tap objek di layar atau daftar untuk memilihnya.</p>
+<h3>Tambah ke adegan</h3>
 <div class="grid">
 <button class="btn" data-add="character">🧑 Karakter</button>
 <button class="btn" data-add="yusup">👔 Yusup</button>
@@ -90,7 +149,8 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <button class="btn" id="duplicateBtn">⧉ Duplikat</button>
 <button class="btn danger" id="deleteBtn">🗑 Hapus</button>
 </div>
-<h3>Proyek</h3>
+</section>
+<section class="stepCard projectCard"><h2>Proyek &amp; Aset</h2><p class="stepHelp">Simpan pekerjaan atau upload gambar, audio, dan model 3D.</p><h3>File proyek</h3>
 <button class="btn wide" id="saveBtn">💾 Simpan JSON</button>
 <button class="btn wide" id="loadBtn">📂 Muat JSON</button>
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
@@ -109,7 +169,7 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <button class="btn wide" id="sbSaveBtn">💾 Simpan Konfigurasi Storage</button>
 <button class="btn wide" id="sbUploadBtn">☁ Upload Aset ke Supabase</button>
 <p class="note">Vercel Blob butuh token server, jadi tidak diupload langsung dari browser demi keamanan; gunakan Supabase Storage atau URL aset publik.</p>
-<footer>Kredit: Yusup Supyana (YZVKZV) &amp; Muse<br>Studio eksperimen personal.</footer>
+</section><footer>Kredit: Yusup Supyana (YZVKZV) &amp; Muse<br>Studio eksperimen personal.</footer>
 </aside>
 
 <section id="stageWrap">
@@ -119,8 +179,8 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <div id="dialogueOverlay"></div><div id="fadeOverlay"></div><div id="hint">Seret untuk orbit • Cubit/scroll untuk zoom • Tap objek untuk memilih</div>
 </section>
 
-<aside class="panel">
-<h2>Inspector</h2>
+<aside class="panel panelRight">
+<section class="stepCard" id="stepAnimate"><h2><span class="stepNo">3</span> Animasi Objek</h2><p class="stepHelp">Objek terpilih diatur di sini: gerakan, wajah, posisi, dan kamera.</p><h3>Objek terpilih</h3>
 <label>Nama objek</label><input id="objName" type="text">
 <label>Warna utama</label><input id="objColor" type="color" value="#f59e0b">
 <label>Animasi</label>
@@ -135,8 +195,8 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <p class="note">Atur posisi/rotasi/skala, lalu simpan keyframe pada waktu adegan saat ini. Gerakan di antara keyframe diinterpolasi otomatis.</p>
 <div class="grid"><button class="btn" id="keyAdd">◆ Simpan Keyframe</button><button class="btn danger" id="keyClear">Hapus Keyframe</button></div>
 <p class="note" id="keyInfo">Belum ada keyframe.</p>
-<h3>Adegan</h3>
-<label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60">
+</section>
+<section class="stepCard" id="stepDialogue"><h2><span class="stepNo">4</span> Suara &amp; Dialog</h2><p class="stepHelp">Tulis dialog/subtitle adegan ini. Audio dipilih dari Panel Aset di langkah Proyek &amp; Aset.</p><label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!"><label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60"><h3>Tampilan adegan</h3>
 <label>Warna langit</label><input id="skyColor" type="color" value="#87ceeb">
 <label>Warna tanah</label><input id="groundColor" type="color" value="#58a447">
 <label>Cahaya matahari <span class="val" id="lightVal">2.4</span></label><input id="lightRange" type="range" min="0.2" max="4" step="0.1" value="2.4">
@@ -152,7 +212,8 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <button class="btn" data-cam="top">Atas</button><button class="btn" data-cam="close">Close-up</button>
 </div>
 <label><input id="orbitToggle" type="checkbox" checked> Orbit kamera aktif</label>
-<h3>Render / Ekspor</h3>
+</section>
+<section class="stepCard" id="stepRender"><h2><span class="stepNo">5</span> Render Film</h2><p class="stepHelp">Pilih cara render. Untuk film panjang, Mode 1 atau 3 memakai GitHub Actions.</p>
 <label>Mode render</label>
 <select id="renderMode">
 <option value="threejs">1 • Three.js Asli — GitHub Actions + Chromium headless (MP4)</option>
@@ -166,13 +227,13 @@ body.renderMode #stageWrap{width:100%!important;height:100%;border:0;border-radi
 <p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
 <button class="btn wide" id="serverRenderBtn">🖥 Siapkan Render Server MP4 (Mode 1/3)</button>
 <p class="note">Render server berjalan di GitHub Actions (gratis, tanpa server berbayar): unduh JSON proyek, simpan ke folder <b>projects/</b> di repo, lalu jalankan workflow <b>Render MP4</b> di tab Actions. Mode 1 menangkap WebGL Three.js asli frame demi frame; Mode 3 renderer prosedural cepat. Hasil MP4 diunduh dari Artifacts. Lihat RENDER-SERVER.md di repo.</p>
-</aside>
+</section></aside>
 
 <section class="panel" id="timeline">
 <button class="btn primary" id="playBtn">▶ Putar</button>
 <div class="time" id="timeLabel">0.0 / 6.0 dtk</div>
 <input id="scrub" type="range" min="0" max="6" step="0.01" value="0">
-<label style="margin:0">Total</label><div class="time" id="totalLabel">6.0 dtk</div>
+<label class="totalLabel" style="margin:0">Durasi total</label><div class="time" id="totalLabel">6.0 dtk</div>
 </section>
 </main>
 
@@ -649,6 +710,12 @@ $('serverRenderBtn').onclick=()=>{const blob=new Blob([JSON.stringify(serialize(
  $('exportNote').textContent='JSON Mode '+($('renderMode').value==='procedural'?'3 Prosedural':'1 Three.js Asli')+' terunduh. Simpan ke folder projects/ di repo studio-animasi-3d, lalu jalankan workflow Render MP4 di tab Actions GitHub.';
  window.open('https://github.com/yzvkzv/studio-animasi-3d/actions','_blank')};
 
+
+document.querySelectorAll('#stepNav button').forEach(btn=>btn.addEventListener('click',()=>{
+ const el=document.getElementById(btn.dataset.step);if(!el)return;
+ el.scrollIntoView({behavior:'smooth',block:'start'});
+ el.animate([{outline:'2px solid #f3d67b'},{outline:'2px solid transparent'}],{duration:900});
+}));
 demo();applySceneSettings();setTime(0);syncRenderMode();
 // ===== API render headless (Mode 1: GitHub Actions + Chromium) =====
 const renderParams=new URLSearchParams(location.search);
