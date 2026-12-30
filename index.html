@@ -1060,13 +1060,13 @@ async function recordBrowser(kind){
  const candidates=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
  const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
  if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Rekam WebM lalu konversi dengan tools/convert-webm-ke-mp4.sh.':'Format WebM tidak didukung browser ini.');return}
- const stream=canvas.captureStream(30);
+ const stream=canvas.captureStream(24);
  try{ // ikutkan audio adegan bila browser mengizinkan
   const AC=window.AudioContext||window.webkitAudioContext;
   if(AC&&sceneAudio.src){const ac=new AC(),dest=ac.createMediaStreamDestination();
    const srcNode=ac.createMediaElementSource(sceneAudio);srcNode.connect(dest);srcNode.connect(ac.destination);
    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  const btn=kind==='mp4'?$('mp4Btn'):$('webmBtn'),label=btn.textContent;
  rec.onstop=()=>{download(URL.createObjectURL(new Blob(chunks,{type:mime.split(';')[0]})),'studio-animasi-3d.'+kind);
