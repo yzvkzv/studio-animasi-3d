@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v6.3 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v6.4 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -118,7 +118,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.3 • Smart Character & Action Control + Komposisi 9:16 Aktor Sedang + Prop Menempel Tangan + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.4 • Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -401,6 +401,27 @@ sunDisc.position.set(-7,7,-13);scene.add(sunDisc);
 const mat=(c,r=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.02});
 function mesh(geo,color,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m}
 function limb(color,x,y,z,len=.72,r=.13){const g=new THREE.Group();g.position.set(x,y,z);const m=mesh(new THREE.CapsuleGeometry(r,len,6,12),color,0,-len/2,0);g.add(m);return g}
+// RIG v6.4: lengan = bahu->lengan atas->siku->lengan bawah->tangan (anchor prop);
+// kaki = pinggul->paha->lutut->betis->sepatu. Pose dibaca dari siku/lutut.
+function rigArm(color,handColor,x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ g.add(mesh(new THREE.SphereGeometry(.17,16,12),color,0,0,0)); // bahu
+ g.add(mesh(new THREE.CapsuleGeometry(.135,.3,6,12),color,0,-.24,0)); // lengan atas
+ const fore=new THREE.Group();fore.position.y=-.48;g.add(fore);
+ fore.add(mesh(new THREE.SphereGeometry(.125,14,10),color,0,0,0)); // siku
+ fore.add(mesh(new THREE.CapsuleGeometry(.115,.28,6,12),color,0,-.22,0)); // lengan bawah
+ const hand=new THREE.Group();hand.position.y=-.46;fore.add(hand);
+ const palm=mesh(new THREE.SphereGeometry(.145,16,12),handColor,0,-.04,0);palm.scale.set(1,.85,1);hand.add(palm);
+ return {g,fore,hand}}
+function rigLeg(color,shoeColor,x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);
+ g.add(mesh(new THREE.CapsuleGeometry(.16,.3,6,12),color,0,-.24,0)); // paha
+ const shin=new THREE.Group();shin.position.y=-.48;g.add(shin);
+ shin.add(mesh(new THREE.SphereGeometry(.135,14,10),color,0,0,0)); // lutut
+ shin.add(mesh(new THREE.CapsuleGeometry(.13,.26,6,12),color,0,-.2,0)); // betis
+ const foot=new THREE.Group();foot.position.y=-.42;shin.add(foot);
+ const shoe=mesh(new THREE.SphereGeometry(.19,18,12),shoeColor,0,-.02,.1);shoe.scale.set(1,.55,1.5);foot.add(shoe);
+ return {g,shin,foot}}
 
 function makeCharacter(color='#f59e0b',cat=false,opts={}){
  const g=new THREE.Group();const dark=new THREE.Color(color).multiplyScalar(.72).getStyle();
@@ -426,13 +447,14 @@ function makeCharacter(color='#f59e0b',cat=false,opts={}){
  if(opts.hair==='hair'){const hair=mesh(new THREE.SphereGeometry(.58,24,14),'#3b2414',0,.22,-.04);hair.scale.set(1,.62,.95);headG.add(hair)}
  if(opts.hair==='cap'){const cap=mesh(new THREE.SphereGeometry(.58,24,12),'#d4af37',0,.28,0);cap.scale.set(1,.42,1);headG.add(cap);const brim=mesh(new THREE.CylinderGeometry(.42,.42,.05,24),'#b8860b',0,.34,.48);brim.scale.z=.65;headG.add(brim)}
  if(opts.hair==='bow'){for(const sx of [-1,1]){const bow=mesh(new THREE.ConeGeometry(.18,.38,4),'#ec4899',.34+sx*.16,.58,.18);bow.rotation.z=sx*1.25;headG.add(bow)}}
- const armL=limb(dark,-.55,1.55,0,.62,.13),armR=limb(dark,.55,1.55,0,.62,.13);
- armL.rotation.z=.28;armR.rotation.z=-.28;g.add(armL,armR);
- const legL=limb(dark,-.24,.72,0,.55,.15),legR=limb(dark,.24,.72,0,.55,.15);g.add(legL,legR);
- for(const sx of [-1,1]){const shoe=mesh(new THREE.SphereGeometry(.19,18,12),'#222222',sx*.24,.08,.12);shoe.scale.set(1,.55,1.45);g.add(shoe)}
+ const paw=cat?color:'#f2c49b';
+ const aL=rigArm(dark,paw,-.55,1.58,0),aR=rigArm(dark,paw,.55,1.58,0);
+ const armL=aL.g,armR=aR.g;armL.rotation.z=.3;armR.rotation.z=-.3;g.add(armL,armR);
+ const lL=rigLeg(dark,'#222222',-.24,.82,0),lR=rigLeg(dark,'#222222',.24,.82,0);
+ const legL=lL.g,legR=lR.g;g.add(legL,legR);
  let tail=null;
  if(cat){tail=new THREE.Group();tail.position.set(0,.85,-.42);const t=mesh(new THREE.CapsuleGeometry(.09,.75,6,12),color,0,.38,-.18);t.rotation.x=.65;tail.add(t);g.add(tail)}
- g.userData.parts={headG,armL,armR,legL,legR,body,tail,mouth,eyes,brows};
+ g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail,mouth,eyes,brows};
  return g;
 }
 
@@ -442,8 +464,8 @@ function makeYusup(color='#6b7280',opts={}){
  const suitDark=new THREE.Color(suit).multiplyScalar(.72).getStyle();
  const skin='#c98d64',hairColor='#111111';
  // Trousers and shoes
- const legL=limb('#4b5563',-.23,.82,0,.62,.16),legR=limb('#4b5563',.23,.82,0,.62,.16);g.add(legL,legR);
- for(const sx of [-1,1]){const shoe=mesh(new THREE.SphereGeometry(.2,18,12),'#171717',sx*.23,.08,.14);shoe.scale.set(1,.52,1.55);g.add(shoe)}
+ const lL=rigLeg('#4b5563','#171717',-.23,.9,0),lR=rigLeg('#4b5563','#171717',.23,.9,0);
+ const legL=lL.g,legR=lR.g;g.add(legL,legR);
  // Suit torso, white shirt, pale tie, and lapels
  const body=mesh(new THREE.CapsuleGeometry(.5,.78,8,22),suit,0,1.28,0);body.scale.set(1.02,1,.78);g.add(body);
  const shirt=mesh(new THREE.BoxGeometry(.42,.78,.08),'#ffffff',0,1.42,.4);shirt.rotation.x=-.04;g.add(shirt);
@@ -476,19 +498,18 @@ function makeYusup(color='#6b7280',opts={}){
  const sideHair=mesh(new THREE.BoxGeometry(.13,.42,.42),hairColor,-.47,.12,-.02);sideHair.rotation.z=.08;headG.add(sideHair);
  const sideHairR=mesh(new THREE.BoxGeometry(.11,.34,.4),hairColor,.48,.16,-.03);sideHairR.rotation.z=-.06;headG.add(sideHairR);
  // Arms bent inward to hold the tablet; hands stay at its lower edges.
- const armL=limb(suit,-.56,1.66,.02,.58,.14),armR=limb(suit,.56,1.66,.02,.58,.14);
- armL.rotation.set(-.72,0,.52);armR.rotation.set(-.72,0,-.52);g.add(armL,armR);
- for(const sx of [-1,1]){
-  const hand=mesh(new THREE.SphereGeometry(.13,16,12),skin,sx*.38,1.08,.62);hand.scale.set(1,.78,.72);g.add(hand);
-  const cuff=mesh(new THREE.CylinderGeometry(.13,.13,.12,14),'#ffffff',sx*.47,1.18,.5);cuff.rotation.x=1.05;cuff.rotation.z=sx*.45;g.add(cuff);
- }
+ const aL=rigArm(suit,skin,-.56,1.68,.02),aR=rigArm(suit,skin,.56,1.68,.02);
+ const armL=aL.g,armR=aR.g;
+ armL.rotation.set(-.55,0,.42);armR.rotation.set(-.55,0,-.42);
+ aL.fore.rotation.x=-.85;aR.fore.rotation.x=-.85;g.add(armL,armR);
+ for(const a of [aL,aR]){const cuff=mesh(new THREE.CylinderGeometry(.125,.125,.11,14),'#ffffff',0,-.36,0);a.fore.add(cuff)}
  // Black tablet + stylus, attached to the body so it follows every animation.
  const tablet=new THREE.Group();tablet.position.set(0,1.28,.58);tablet.rotation.x=-.14;g.add(tablet);
  const tabletBody=mesh(new THREE.BoxGeometry(.92,.68,.055),'#111827',0,0,0);tablet.add(tabletBody);
  const screen=mesh(new THREE.BoxGeometry(.8,.56,.018),'#334155',0,0,.037);screen.castShadow=false;tablet.add(screen);
  const screenGlow=mesh(new THREE.BoxGeometry(.62,.08,.012),'#d4af37',0,.17,.052);screenGlow.castShadow=false;tablet.add(screenGlow);
  const stylus=mesh(new THREE.CylinderGeometry(.025,.025,.52,10),'#f8fafc',-.34,.18,.07);stylus.rotation.z=.72;stylus.rotation.x=.15;tablet.add(stylus);
- g.userData.parts={headG,armL,armR,legL,legR,body,tail:null,tablet,mouth,eyes,brows,armBaseL:.52,armBaseR:-.52,armBaseX:-.72};
+ g.userData.parts={headG,armL,armR,foreL:aL.fore,foreR:aR.fore,handL:aL.hand,handR:aR.hand,legL,legR,shinL:lL.shin,shinR:lR.shin,body,tail:null,tablet,mouth,eyes,brows,armBaseL:.42,armBaseR:-.42,armBaseX:-.55,foreBaseX:-.85};
  return g;
 }
 function makeTree(color='#2f9e44'){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.18,.28,1.5,12),'#7a4a21',0,.75,0));
@@ -718,7 +739,8 @@ function makeCatalog(type,color,data={}){
    for(let i=0;i<7;i++)add(mesh(new THREE.ConeGeometry(.13,.3,5),'#166534',-.95+i*.34,.88,0));
    const tail=add(mesh(new THREE.ConeGeometry(.34,1.7,10),color,-1.75,.45,0));tail.rotation.z=Math.PI/2.25;
    for(const x of[-.75,.65])for(const z of[-.48,.48]){const leg=add(mesh(new THREE.CylinderGeometry(.11,.14,.55,10),color,x,.24,z));leg.rotation.x=z>0?.7:-.7}
-   g.userData.parts={jaw};
+   const snoutAnchor=new THREE.Group();snoutAnchor.position.set(1.95,.42,0);g.add(snoutAnchor);
+   g.userData.parts={jaw,snout:snoutAnchor};
   }else if(type==='fish'||type==='shark'||type==='whale'){
    const body=add(mesh(new THREE.SphereGeometry(.72,28,20),color,0,.85,0));body.scale.set(1.55,.72,.55);
    const tail=add(mesh(new THREE.ConeGeometry(.48,.85,4),color,-1.25,.85,0));tail.rotation.z=Math.PI/2;tail.scale.z=.25;
@@ -962,7 +984,7 @@ function addObject(type,data={}){
  counter++;const color=data.color||defaultColors[type];
  const group=makers[type](color,data);
  const obj={id:data.id||('obj'+Date.now()+'-'+counter),type,name:data.name||(labels[type]+' '+counter),color,
-  assetId:data.assetId||null,variant:data.variant||null,stage:data.stage,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],
+  assetId:data.assetId||null,variant:data.variant||null,stage:data.stage,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],attach:data.attach||null,
   baseY:type==='cloud'?3.4:type==='balloon'?.4:['plane','helicopter','sun','moon','rainbow','wind'].includes(type)?1.2:0,group};
  group.position.set(data.x??(Math.random()*4-2),data.y??obj.baseY,data.z??(Math.random()*3-1));
  group.rotation.y=data.rotY||0;const s=data.scale||1;group.scale.setScalar(s);
@@ -975,7 +997,7 @@ let project={version:3,title:'Petualangan Oyen',format:'9:16',assets:[],scenes:[
 let currentBgId=null,currentAudioId=null;const assetBlobs=new Map();const sceneAudio=new Audio();sceneAudio.loop=true;
 let sceneIndex=0,localTime=0;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function objectData(o){return {type:o.type,assetId:o.assetId||null,variant:o.variant||null,stage:o.stage,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
+function objectData(o){return {type:o.type,assetId:o.assetId||null,variant:o.variant||null,stage:o.stage,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),attach:clone(o.attach||null),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
 function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
@@ -1089,7 +1111,7 @@ function applySceneSettings(){
 }
 function applyFormat(){const f=$('formatSelect').value;wrap.style.aspectRatio=f.replace(':',' / ');
  wrap.style.width=f==='9:16'?'min(100%,calc((100vh - 190px)*.5625))':'100%';wrap.style.margin='auto';resize()}
-function setCameraView(view){const views={front:[0,3.2,11],bridge:[0,3.1,11.2],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
+function setCameraView(view){const views={front:[0,3.2,11],bridge:[0,2.75,9.8],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
  camera.position.fromArray(views[view]||views.front);controls.target.set(0,project.scenes[sceneIndex]?.camera?.targetY??1.4,0);controls.update()}
 for(const id of ['titleInput','skyColor','groundColor','lightRange','dialogueInput','sceneName','sceneDuration','cameraView','cameraMove'])
  $(id).addEventListener('input',()=>{captureScene();applySceneSettings();if(id==='cameraView')setCameraView($('cameraView').value)});
@@ -1126,7 +1148,7 @@ function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math
  $('fadeOverlay').style.opacity=Math.max(0,Math.min(1,lt<.35?1-lt/.35:(d-lt<.35?1-(d-lt)/.35:0))).toFixed(2);
  animateObjects(localTime);applyCameraMove(localTime)}
 function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;const d=+sc.duration||6,u=d?t/d:0;
- const views={front:[0,3.2,11],bridge:[0,3.1,11.2],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
+ const views={front:[0,3.2,11],bridge:[0,2.75,9.8],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
  const base=new THREE.Vector3().fromArray(views[sc.camera?.view||'front']);
  if(sc.camera?.move==='zoom')base.multiplyScalar(1-u*.35);
  if(sc.camera?.move==='zoom-soft')base.multiplyScalar(1-u*.05); // hampir tetap
@@ -1339,88 +1361,103 @@ function animateObjects(t){
     if(t>=a.t&&t<=b.t){const u=(t-a.t)/Math.max(.001,b.t-a.t),e=u*u*(3-2*u);
      for(const k of ['x','y','z','rotY','scale'])pose[k]=a[k]+(b[k]-a[k])*e;break}}}
   o.pose=pose;o.group.position.set(pose.x,pose.y,pose.z);o.group.rotation.set(0,pose.rotY,0);o.group.scale.setScalar(pose.scale);
-  if(p.armL){p.armL.rotation.set(p.armBaseX||0,0,p.armBaseL??.28);p.armR.rotation.set(p.armBaseX||0,0,p.armBaseR??-.28);p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);p.headG.rotation.set(0,0,0)}
+  if(p.armL){p.armL.rotation.set(p.armBaseX||0,0,p.armBaseL??.3);p.armR.rotation.set(p.armBaseX||0,0,p.armBaseR??-.3);
+   if(p.foreL){p.foreL.rotation.set(p.foreBaseX||-.18,0,0);p.foreR.rotation.set(p.foreBaseX||-.18,0,0)}
+   p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);
+   if(p.shinL){p.shinL.rotation.set(0,0,0);p.shinR.rotation.set(0,0,0)}p.headG.rotation.set(0,0,0)}
   const s=Math.sin(t*6+ph),c=Math.cos(t*6+ph);
   const A=o.anim, u=(t%3)/3, pulse=Math.sin(t*5+ph), slow=Math.sin(t*2+ph);
   if(p.tablet)p.tablet.visible=!['lift','install','throw','hold','pull','push','clap','wave','cross','bite'].includes(A);
-  const arms=(lz,rz,lx=0,rx=0)=>{if(p.armL){p.armL.rotation.z=lz;p.armR.rotation.z=rz;p.armL.rotation.x=(p.armBaseX||0)+lx;p.armR.rotation.x=(p.armBaseX||0)+rx}};
+  const dur=+project.scenes[sceneIndex]?.duration||6, uu=Math.max(0,Math.min(1,t/dur));
+  const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+  const arms=(lz,rz,lx=0,rx=0)=>{if(p.armL){p.armL.rotation.z=lz;p.armR.rotation.z=rz;p.armL.rotation.x=lx;p.armR.rotation.x=rx}};
+  const elbows=(lx,rx,lz=0,rz=0)=>{if(p.foreL){p.foreL.rotation.set(lx,0,lz);p.foreR.rotation.set(rx,0,rz)}};
   const legs=(lx,rx)=>{if(p.legL){p.legL.rotation.x=lx;p.legR.rotation.x=rx}};
-  if(A==='idle'){o.group.position.y+=slow*.035;if(p.headG)p.headG.rotation.z=Math.sin(t*1.6+ph)*.05}
+  const knees=(lx,rx)=>{if(p.shinL){p.shinL.rotation.x=lx;p.shinR.rotation.x=rx}};
+  if(A==='idle'){o.group.position.y+=slow*.035;elbows(p.tablet?-.85:-.22,p.tablet?-.85:-.22);if(p.headG)p.headG.rotation.z=Math.sin(t*1.6+ph)*.05}
   else if(A==='walk'||A==='cross'||A==='run'){
    const speed=A==='run'?11:A==='cross'?6.5:6, amp=A==='run'?1.25:.95, sw=Math.sin(t*speed+ph);
    if(!keys.length&&A!=='cross'){o.group.position.x+=Math.sin(t*(A==='run'?2.2:1.25)+ph)*(A==='run'?.9:.55);
     o.group.rotation.y=pose.rotY+Math.cos(t*(A==='run'?2.2:1.25)+ph)*.4}
    o.group.position.y+=Math.abs(sw)*(A==='run'?.16:.09);o.group.rotation.x=A==='run'?.14:0;
    legs(-sw*amp,sw*amp);
-   if(A==='cross')arms(.35+sw*.25,-2.5+Math.sin(t*7+ph)*.45,sw*.5,0);
-   else arms(.28,-.28,sw*(p.tablet?.25:.9),-sw*(p.tablet?.25:.9));
+   knees(Math.max(0,-sw)*1.05,Math.max(0,sw)*1.05);
+   if(A==='cross'){arms(.35+sw*.25,-2.65+Math.sin(t*7+ph)*.5,sw*.5,0);elbows(-.5,-.25,0,Math.sin(t*7+ph)*.35)}
+   else{arms(.3,-.3,sw*.95,-sw*.95);elbows(-.55-Math.max(0,sw)*.5,-.55-Math.max(0,-sw)*.5)}
    if(p.headG)p.headG.rotation.z=Math.cos(t*speed+ph)*.06}
   else if(A==='jump'||A==='surprised'){
    const hop=Math.abs(Math.sin(t*3.4+ph));o.group.position.y+=hop*(A==='surprised'?.55:.85);
    o.group.scale.y=pose.scale*(1-Math.max(0,Math.cos(t*3.4+ph))*.08);
-   arms(.28+hop*2.1,-.28-hop*2.1);legs(-hop*.5,hop*.5);if(p.headG)p.headG.rotation.x=-hop*.18}
-  else if(A==='wave'){arms(.3,-2.45+Math.sin(t*7+ph)*.45);o.group.position.y+=Math.abs(Math.sin(t*3+ph))*.05;
+   arms(.3+hop*2.35,-.3-hop*2.35);elbows(-.2,-.2);legs(-hop*.55,hop*.55);knees((1-hop)*.9,(1-hop)*.9);if(p.headG)p.headG.rotation.x=-hop*.18}
+  else if(A==='wave'){arms(.3,-2.7+Math.sin(t*7+ph)*.5);elbows(-.25,-.2,0,Math.sin(t*7+ph)*.4);o.group.position.y+=Math.abs(Math.sin(t*3+ph))*.05;
    if(p.headG)p.headG.rotation.z=Math.sin(t*3+ph)*.08}
   else if(A==='spin'){o.group.rotation.y=pose.rotY+t*2.2+ph;o.group.position.y+=Math.sin(t*3+ph)*.12;arms(1.5,-1.5)}
   else if(A==='dance'){o.group.position.y+=Math.abs(Math.sin(t*5+ph))*.22;o.group.rotation.z=pulse*.12;
-   arms(.7+pulse*.85,-.7+Math.cos(t*5+ph)*.85);legs(s*.5,-s*.5);
+   arms(.7+pulse*.95,-.7+Math.cos(t*5+ph)*.95);elbows(-.7+pulse*.6,-.7-pulse*.6);legs(s*.55,-s*.55);knees(Math.max(0,-s)*.8,Math.max(0,s)*.8);
    if(p.headG)p.headG.rotation.z=pulse*.16}
-  else if(A==='lift'){const k=.5+.5*Math.sin(t*2.2+ph-Math.PI/2);
-   o.group.position.y+=k*.12;o.group.scale.y=pose.scale*(1-(1-k)*.07);
-   arms(.55+k*2.15,-.55-k*2.15,-.25,-.25);legs(-.18,.18);if(p.headG)p.headG.rotation.x=-k*.22}
-  else if(A==='bite'){const lunge=Math.max(0,Math.sin(t*3.2+ph));
-   o.group.position.x+=lunge*.55*(Math.cos(pose.rotY)>=0?1:-1);o.group.rotation.z=-lunge*.07;
-   if(p.jaw)p.jaw.rotation.z=-.05-Math.abs(Math.sin(t*6.4+ph))*.55;
-   arms(.8,-.8,-.7,-.7);if(p.headG)p.headG.rotation.x=.28+Math.sin(t*6.4+ph)*.12}
-  else if(A==='throw'){const sw=Math.sin(t*3.6+ph);
-   arms(.35,-1.15-sw*1.55,0,-sw*.8);o.group.rotation.y=pose.rotY+sw*.28;
-   o.group.position.y+=Math.abs(sw)*.08;legs(-.25,.35)}
-  else if(A==='install'){const hammer=Math.sin(t*7+ph);
-   arms(.45,-.45,-1.05,-1.05+hammer*.55);o.group.rotation.x=.16+Math.max(0,hammer)*.08;
-   o.group.position.y+=Math.abs(hammer)*.035;legs(-.2,.2);if(p.headG)p.headG.rotation.x=.32}
-  else if(A==='hold'){arms(.72,-.72,-.95,-.95);o.group.position.y+=slow*.03}
-  else if(A==='pull'){const k=Math.sin(t*3+ph);arms(.55,-.55,-1.15+k*.35,-1.15+k*.35);
+  else if(A==='lift'){const k=ss(.05,.42,uu); // jongkok meraih -> angkat -> tahan di atas kepala
+   o.group.position.y-= (1-k)*.22*pose.scale;o.group.rotation.x=(1-k)*.38;
+   arms(.45+k*2.3,-.45-k*2.3,-.85*(1-k),-.85*(1-k));
+   elbows(-1.15*(1-k)-.08,-1.15*(1-k)-.08,.12*k,-.12*k);
+   legs(-(1-k)*.65,(1-k)*.3);knees((1-k)*1.15,(1-k)*.8);
+   if(p.headG)p.headG.rotation.x=.3*(1-k)-.28*k}
+  else if(A==='bite'){const k=ss(.08,.4,uu),shake=uu>.45?Math.sin(t*16+ph)*.045:0;
+   o.group.position.x+=k*.5*(Math.cos(pose.rotY)>=0?1:-1);o.group.position.y+=shake;o.group.rotation.z=-k*.06;
+   if(p.jaw)p.jaw.rotation.z=uu<.38?-.05-ss(.08,.34,uu)*.62:-.12+Math.abs(Math.sin(t*9+ph))*.1; // membuka lalu mengatup menggigit
+   arms(.9,-.9,-.8,-.8);elbows(-.6,-.6);if(p.headG)p.headG.rotation.x=.3*k}
+  else if(A==='throw'){const wind=ss(.02,.3,uu),rel=ss(.3,.46,uu);
+   arms(.4,-.5-wind*2.25+rel*1.85,0,-.3*wind+rel*.4);
+   elbows(-.35,-1.5*wind*(1-rel)-.1);
+   o.group.rotation.y=pose.rotY+.3*wind-.35*rel;o.group.rotation.x=-.12*wind+.22*rel;
+   o.group.position.y+=wind*.06;legs(-.35,.45);knees(.55,.25)}
+  else if(A==='install'){const lower=ss(.1,.55,uu),tap=uu>.55?Math.sin(t*10+ph):0;
+   arms(.62,-.62,-1.02-lower*.28+tap*.1,-1.02-lower*.28-tap*.1);
+   elbows(-.55+lower*.3,-.55+lower*.3);
+   o.group.rotation.x=.1+lower*.24;o.group.position.y-=lower*.1*pose.scale;
+   legs(-.3,.3);knees(.5,.35);if(p.headG)p.headG.rotation.x=.38}
+  else if(A==='hold'){arms(.72,-.72,-1.05,-1.05);elbows(-.75,-.75);o.group.position.y+=slow*.03}
+  else if(A==='pull'){const k=Math.sin(t*3+ph);arms(.55,-.55,-1.2+k*.3,-1.2+k*.3);elbows(-.45-k*.45,-.45-k*.45);knees(.7,.3);
    o.group.rotation.x=-.2-k*.1;o.group.position.z-=Math.max(0,k)*.12;legs(-.55,.45)}
-  else if(A==='push'){const k=Math.sin(t*3+ph);arms(.5,-.5,-1.35+k*.3,-1.35+k*.3);
+  else if(A==='push'){const k=Math.sin(t*3+ph);arms(.5,-.5,-1.4+k*.25,-1.4+k*.25);elbows(-.15-k*.3,-.15-k*.3);knees(.3,.7);
    o.group.rotation.x=.24+k*.09;o.group.position.z+=Math.max(0,k)*.12;legs(.5,-.45)}
   else if(A==='swim'){o.group.rotation.x=o.type==='crocodile'?0:1.05;if(o.type==='crocodile')o.group.position.y+=.16;o.group.position.y+=Math.sin(t*3+ph)*.13;
-   arms(1.3+Math.sin(t*5+ph)*1.15,-1.3-Math.cos(t*5+ph)*1.15);legs(s*.65,-s*.65);
+   arms(1.3+Math.sin(t*5+ph)*1.25,-1.3-Math.cos(t*5+ph)*1.25);elbows(-.8,-.8);legs(s*.7,-s*.7);knees(Math.max(0,-s)*.9,Math.max(0,s)*.9);
    if(p.tail)p.tail.rotation.y=Math.sin(t*6+ph)*.7}
   else if(A==='fly'){o.group.position.y+=1.15+Math.sin(t*2.4+ph)*.28;o.group.rotation.x=.18;
-   const flap=Math.sin(t*8+ph);arms(.35+flap*1.35,-.35-flap*1.35);legs(.25,-.25)}
+   const flap=Math.sin(t*8+ph);arms(.35+flap*1.45,-.35-flap*1.45);elbows(-.3,-.3);legs(.3,-.3);knees(.4,.4)}
   else if(A==='fall'){const k=(t*.55+ph*.1)%1, drop=k<.72?k/.72:1;
    o.group.position.y+=(1-drop)*1.65;o.group.rotation.z=drop*1.25;
-   arms(2.5,-2.5);legs(-.6,.7);if(k>.72)o.group.scale.y=pose.scale*.88}
+   arms(2.65,-2.65);elbows(-.4,-.4);legs(-.65,.75);knees(.8,.5);if(k>.72)o.group.scale.y=pose.scale*.88}
   else if(A==='open'){const k=.5+.5*Math.sin(t*2.4+ph);arms(.3+k*1.9,-.3-k*1.9,-.35,-.35);
    o.group.scale.x=pose.scale*(1+k*.08);if(p.headG)p.headG.rotation.x=-k*.15}
   else if(A==='close'){const k=.5+.5*Math.sin(t*2.4+ph);arms(1.15-k*.75,-1.15+k*.75,-.9,-.9);
    o.group.scale.x=pose.scale*(1-k*.07);if(p.headG)p.headG.rotation.x=k*.22}
   else if(A==='eat'){const biteK=Math.max(0,Math.sin(t*4.5+ph));
-   arms(.62,-.35,-.75,-1.65+biteK*.25);if(p.headG)p.headG.rotation.x=.18+biteK*.2;
+   arms(.62,-.35,-.75,-.95);elbows(-.7,-2.15+biteK*.35);if(p.headG)p.headG.rotation.x=.18+biteK*.2;
    o.group.position.y+=biteK*.025}
   else if(A==='drink'){const k=.5+.5*Math.sin(t*2+ph);
-   arms(.45,-.5,-.55,-2.05+k*.25);if(p.headG)p.headG.rotation.x=-.38*k}
+   arms(.45,-.5,-.55,-1.15);elbows(-.6,-2.25+k*.3);if(p.headG)p.headG.rotation.x=-.38*k}
   else if(A==='sleep'){o.group.rotation.z=1.32;o.group.position.y+=.18+slow*.025;
    arms(.55,-.55,-.35,-.35);legs(.12,-.12);if(p.headG)p.headG.rotation.z=.18}
   else if(A==='wake'){const k=.5+.5*Math.sin(t*1.8+ph-Math.PI/2);
    o.group.rotation.z=(1-k)*1.05;o.group.position.y+=k*.28;
    arms(.3+k*2.2,-.3-k*2.2);if(p.headG)p.headG.rotation.x=-k*.2}
   else if(A==='sit'){o.group.position.y-=.58*pose.scale;o.group.scale.y=pose.scale*.88;
-   legs(-1.45,-1.45);arms(.48,-.48,-.55,-.55)}
+   legs(-1.45,-1.45);knees(1.45,1.45);arms(.48,-.48,-.55,-.55);elbows(-.45,-.45)}
   else if(A==='stand'){arms(.22,-.22);legs(0,0);o.group.position.y+=slow*.02;if(p.headG)p.headG.rotation.x=-.06}
-  else if(A==='point'){arms(.3,-1.5,0,-1.25);o.group.rotation.y=pose.rotY-.18;
+  else if(A==='point'){arms(.3,-1.45,0,-1.35);elbows(-.25,-.05);o.group.rotation.y=pose.rotY-.18;
    if(p.headG)p.headG.rotation.y=-.35}
   else if(A==='clap'){const k=Math.abs(Math.sin(t*8+ph));
-   arms(.95-k*.55,-.95+k*.55,-1.15,-1.15);o.group.position.y+=k*.07}
+   arms(.95-k*.6,-.95+k*.6,-1.2,-1.2);elbows(-.35,-.35);o.group.position.y+=k*.07}
   else if(A==='laugh'){o.group.position.y+=Math.abs(Math.sin(t*7+ph))*.09;o.group.rotation.x=-.16;
    arms(.85,-.85,-.65,-.65);if(p.headG){p.headG.rotation.x=-.34;p.headG.rotation.z=Math.sin(t*7+ph)*.1}}
   else if(A==='cry'){o.group.position.y+=Math.sin(t*6+ph)*.035;o.group.rotation.x=.2;
-   arms(.95,-.95,-1.75,-1.75);if(p.headG)p.headG.rotation.x=.42}
+   arms(.85,-.85,-1.15,-1.15);elbows(-2.2,-2.2);if(p.headG)p.headG.rotation.x=.42}
   else if(A==='angry'){const stomp=Math.abs(Math.sin(t*6+ph));
    o.group.position.y+=stomp*.1;o.group.rotation.z=Math.sin(t*6+ph)*.06;
    arms(1.05,-1.05,-.35,-.35);legs(-stomp*.65,stomp*.65);if(p.headG)p.headG.rotation.x=.22}
   else if(A==='scared'){o.group.position.y-=.18;o.group.scale.y=pose.scale*.9;
-   o.group.position.x+=Math.sin(t*18+ph)*.025;arms(1.25,-1.25,-1.65,-1.65);
+   o.group.position.x+=Math.sin(t*18+ph)*.025;arms(1.35,-1.35,-1.2,-1.2);elbows(-2.05,-2.05);knees(.75,.75);
    legs(-.35,.35);if(p.headG)p.headG.rotation.x=.3}
   // Wajah hidup: ekspresi mengikuti aksi, kedip, alis, napas halus.
   if(p.mouth){const expr={lift:'determined',install:'determined',throw:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',sleep:'sleepy'}[A]||o.expression||'happy';
@@ -1446,6 +1483,23 @@ function animateObjects(t){
    if(p.ripples)p.ripples.forEach((r,i)=>{const k=1+Math.sin(t*1.8-i)*.045;r.scale.set(k,k,1)});
    if(p.bubbles)p.bubbles.forEach(b=>{b.position.y+=Math.sin(t*2.2+b.userData.ph)*.0016})}
  }
+ // PROP ATTACHMENT: prop mengikuti anchor tangan/moncong aktor (bukan posisi tebakan)
+ scene.updateMatrixWorld(true);
+ for(const o of objects){const at=o.attach;if(!at)continue;
+  const dur2=+project.scenes[sceneIndex]?.duration||6,uu2=Math.max(0,Math.min(1,t/dur2));
+  if(at.releaseAt!=null&&uu2>=at.releaseAt&&at.from&&at.to){ // lepas: busur ke tujuan
+   const k=Math.min(1,(uu2-at.releaseAt)/Math.max(.01,(at.landAt??.9)-at.releaseAt));
+   o.group.position.set(at.from[0]+(at.to[0]-at.from[0])*k,
+    at.from[1]+(at.to[1]-at.from[1])*k+Math.sin(k*Math.PI)*(at.arc??1.1),
+    at.from[2]+(at.to[2]-at.from[2])*k);
+   o.group.rotation.z=-k*2.2;continue}
+  const pts=[];
+  for(const ref of (at.refs||[])){const actor=objects.find(x=>x.name===ref.to);
+   const anchor=actor?.group.userData.parts?.[ref.anchor||'handR'];
+   if(anchor)pts.push(anchor.getWorldPosition(new THREE.Vector3()))}
+  if(pts.length){const mid=pts.reduce((a,v)=>a.add(v),new THREE.Vector3()).multiplyScalar(1/pts.length);
+   const off=at.offset||[0,0,0];o.group.position.set(mid.x+off[0],mid.y+off[1],mid.z+off[2]);
+   if(at.rotZ!=null)o.group.rotation.z=at.rotZ}}
  if(selected&&!playing&&!recording&&!document.body.classList.contains('renderMode')){ring.visible=true;ring.position.x=selected.group.position.x;ring.position.z=selected.group.position.z;
   const r=Math.max(.75,selected.pose?.scale||selected.base.scale);ring.scale.set(r,r,r)}else ring.visible=false;
 }
@@ -2269,11 +2323,9 @@ function promptToProject(raw){
     actThrow=/melempar|lempar/.test(cq),actInstall=/memasang|pasang/.test(cq),
     actCross=/menyeberang|melambai/.test(cq);
    const stage=n<=1?2:(last||actCross)?2:(actLift||i===0)?0:1;
-   // v6.3 komposisi 9:16 (kamera bridge z=11.2): aktor utama SEDANG di tengah
-   // (skala .82-.88, z=1.35), pendukung kecil di tepi (skala .5, x=+-1.72),
-   // sungai+jembatan+buaya selalu terlihat di latar tengah. Prop menempel
-   // tangan: papan di atas kepala / di antara dua tangan, tali di moncong,
-   // ikan mulai di cakar. Satu buaya saja, tanpa karakter ganda penghalang.
+   // v6.4 RIG + ATTACHMENT (kamera bridge terkunci z=9.8): aktor utama SEDANG
+   // di tengah (skala .8, z=1.1), sungai+jembatan terlihat di latar. Prop
+   // TIDAK ditebak posisinya: attach ke anchor tangan/moncong aktor.
    const objs=[
     {type:'tree',name:'Pohon Seberang Kiri',color:'#2f9e44',anim:'idle',x:-2.55,y:0,z:-3.2,scale:.5},
     {type:'tree',name:'Pohon Seberang Kanan',color:'#2f9e44',anim:'idle',x:2.55,y:0,z:-3.2,scale:.5},
@@ -2286,43 +2338,41 @@ function promptToProject(raw){
    const oyen=(anim,expr,x,z,scale)=>({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim,expression:expr,x,y:0,z,rotY:.12,scale});
    if(actLift){
     objs.push(croc(-1.15,-.55,'swim'));
-    objs.push(yusup('lift','determined',0,1.35,.86));
-    objs.push(oyen('wave','happy',-1.72,1.75,.5),warga('clap','excited',1.72,1.75,.5));
-    // papan tepat di atas kepala, ujung bawah menyentuh kedua tangan terangkat
-    objs.push({type:'plank',name:'Papan Kayu Diangkat',color:'#d97706',anim:'lift',x:0,y:1.02,z:1.62,scale:.78,
-     keyframes:[{t:0,x:0,y:1.02,z:1.62,scale:.78},{t:duration*.45,x:0,y:1.52,z:1.62,scale:.78},{t:duration,x:0,y:1.46,z:1.62,scale:.78}]});
+    objs.push(yusup('lift','determined',0,1.1,.8));
+    objs.push({type:'plank',name:'Papan Kayu Diangkat',color:'#d97706',anim:'lift',x:0,y:1.6,z:1.35,scale:.72,
+     attach:{refs:[{to:'Yusup',anchor:'handL'},{to:'Yusup',anchor:'handR'}],offset:[0,-.34,.05]},
+     keyframes:[{t:0,x:0,y:.7,z:1.35,scale:.72},{t:duration*.45,x:0,y:2.15,z:1.3,scale:.72},{t:duration,x:0,y:2.1,z:1.3,scale:.72}]});
    }else if(actBite){
     // buaya aktor utama di sungai tengah; tali menempel moncongnya
-    objs.push(croc(-.95,-.8,'bite',.66));
-    objs.push({type:'rope',name:'Tali Jembatan Digigit Buaya',color:'#fde68a',anim:'pull',x:.72,y:.02,z:-.45,scale:.62,
-     keyframes:[{t:0,x:.76,y:.06,z:-.45,scale:.62},{t:duration*.5,x:.62,y:-.04,z:-.45,scale:.62},{t:duration,x:.7,y:.03,z:-.45,scale:.62}]});
-    objs.push(yusup('scared','wow',-1.72,1.75,.52),warga('scared','wow',1.72,1.75,.52));
+    objs.push(croc(-1.05,-.55,'bite',.78));
+    objs.push({type:'rope',name:'Tali Jembatan Digigit Buaya',color:'#fde68a',anim:'pull',x:.55,y:.1,z:-.5,scale:.66,
+     attach:{refs:[{to:'Buaya',anchor:'snout'}],offset:[.45,-.48,.05]},
+     keyframes:[{t:0,x:.5,y:.1,z:-.5,scale:.66},{t:duration,x:.95,y:.12,z:-.5,scale:.66}]});
    }else if(actThrow){
-    objs.push(croc(.75,-1.45,'swim',.66));
-    objs.push(oyen('throw','determined',-.55,1.35,.85));
-    objs.push(yusup('point','happy',1.72,1.75,.52));
-    // ikan mulai di cakar Oyen, meluncur ke kiri jatuh ke sungai, buaya mengikuti
-    objs.push({type:'fish',name:'Ikan Mainan Dilempar',color:'#fb923c',anim:'throw',x:-.02,y:1.5,z:1.68,scale:.5,
-     keyframes:[{t:0,x:-.02,y:1.5,z:1.68,scale:.5},{t:duration*.42,x:-1.35,y:2.85,z:.55,scale:.5},{t:duration*.78,x:-1.85,y:.42,z:-.5,scale:.5},{t:duration,x:-1.85,y:.3,z:-.55,scale:.5}]});
+    objs.push(croc(.85,-1.5,'swim',.72));
+    objs.push(oyen('throw','determined',-.35,1.1,.8));
+    // ikan menempel cakar kanan sampai releaseAt, lalu busur ke sungai kiri
+    objs.push({type:'fish',name:'Ikan Mainan Dilempar',color:'#fb923c',anim:'throw',x:.15,y:1.7,z:1.35,scale:.46,
+     attach:{refs:[{to:'Oyen',anchor:'handR'}],offset:[0,-.32,.05],releaseAt:.42,landAt:.88,from:[.1,2.05,1.25],to:[-1.8,.18,-.55],arc:1.05},
+     keyframes:[{t:0,x:.15,y:1.7,z:1.35,scale:.46},{t:duration*.55,x:-.9,y:2.6,z:.4,scale:.46},{t:duration,x:-1.8,y:.18,z:-.55,scale:.46}]});
    }else if(actInstall){
-    objs.push(croc(-1.25,-.8,'swim',.6));
-    objs.push(yusup('install','determined',-.95,1.35,.82),warga('install','determined',.95,1.35,.82));
-    // papan di antara tangan dalam kedua aktor, setinggi dada, lalu turun terpasang
-    objs.push({type:'plank',name:'Papan Terakhir Dipasang',color:'#d97706',anim:'install',x:0,y:.78,z:1.78,scale:.84,
-     keyframes:[{t:0,x:0,y:.86,z:1.78,scale:.84},{t:duration*.65,x:0,y:.62,z:1.7,scale:.84},{t:duration,x:0,y:.56,z:1.66,scale:.84}]});
+    objs.push(yusup('install','determined',-.82,1.1,.78),warga('install','determined',.82,1.1,.78));
+    // papan menempel tangan dalam kedua aktor (kanan Yusup + kiri Warga)
+    objs.push({type:'plank',name:'Papan Terakhir Dipasang',color:'#d97706',anim:'install',x:0,y:1.05,z:1.45,scale:.76,
+     attach:{refs:[{to:'Yusup',anchor:'handR'},{to:'Warga',anchor:'handL'}],offset:[0,-.36,.08]},
+     keyframes:[{t:0,x:0,y:1.25,z:1.45,scale:.76},{t:duration,x:0,y:.85,z:1.4,scale:.76}]});
    }else if(last||actCross){
-    objs.push(croc(1.15,1.7,'swim',.58));
-    objs.push(yusup('wave','happy',-1.72,1.75,.52),oyen('dance','excited',1.72,1.75,.5));
+    objs.push(croc(1.25,1.75,'swim',.62));
     // dua anak di atas dek (y=1.26) menyeberang menghadap kamera sambil melambai,
     // berhenti sebelum foreground agar tidak terpotong
     for(const [nm,xx,cc,oo,hh] of [['Anak Desa 1',-.42,'#f59e0b','#dc2626','bow'],['Anak Desa 2',.42,'#38bdf8','#2563eb','cap']])
-     objs.push({type:'character',name:nm,color:cc,outfit:oo,hair:hh,anim:'cross',expression:'excited',x:xx,y:1.26,z:-1.75,rotY:0,scale:.72,
-      keyframes:[{t:0,x:xx,y:1.26,z:-1.75,rotY:0,scale:.72},
-                 {t:duration*.55,x:xx,y:1.26,z:-.1,rotY:0,scale:.72},
-                 {t:duration,x:xx,y:1.26,z:1.05,rotY:0,scale:.72}]});
+     objs.push({type:'character',name:nm,color:cc,outfit:oo,hair:hh,anim:'cross',expression:'excited',x:xx,y:1.26,z:-1.75,rotY:0,scale:.68,
+      keyframes:[{t:0,x:xx,y:1.26,z:-1.75,rotY:0,scale:.68},
+                 {t:duration*.55,x:xx,y:1.26,z:-.1,rotY:0,scale:.68},
+                 {t:duration,x:xx,y:1.26,z:.95,rotY:0,scale:.68}]});
    }else{
     objs.push(croc(-1.1,-.5,'swim'));
-    objs.push(yusup('stand','happy',0,1.35,.84));
+    objs.push(yusup('stand','happy',0,1.1,.8));
     objs.push(oyen('wave','happy',-1.72,1.75,.5),warga('wave','happy',1.72,1.75,.5));
    }
    if(stage===0&&has('perahu'))objs.push({type:'boat',name:'Perahu Kecil',color:'#b45309',anim:'idle',x:2.15,y:-.05,z:-.7,rotY:-.4,scale:.4});
@@ -2378,7 +2428,7 @@ function promptToProject(raw){
   title:bridgeTopic?(sceneNames[i]||title):i===0?title:(sceneNames[i]||title),dialogue:dialogues[i],
   sky,ground,light:space?2.8:2.4,space,surface:(water&&!bridgeTopic)?'water':undefined,
   composition:bridgeTopic?'bridge':undefined,hideDecor:bridgeTopic||undefined,
-  camera:bridgeTopic?{view:'bridge',move:'none',targetY:1.45}
+  camera:bridgeTopic?{view:'bridge',move:'none',targetY:1.35}
     :{view:space?'space':'front',move:['zoom-soft','zoom-soft','pan'][i%3],targetY:balloonTopic?2.1:1.4},
   tts:{enabled:true,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
   objects:objectsFor(chunk,i,durations[i])}));

@@ -165,3 +165,16 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
   otomatis (hapus tak relevan, tambah subjek/target hilang, kunci identitas,
   clamp posisi dalam frame), peringatan jujur untuk aksi tak didukung
   (idle, bukan aksi palsu). Hasil tersimpan di `smartControl` JSON proyek.
+
+## v6.4 — Rig Karakter + Prop Attachment (fokus aksi terlihat)
+
+- Rig dua ruas untuk semua karakter: bahu→lengan atas→siku→lengan bawah→
+  tangan, pinggul→paha→lutut→betis→sepatu. Pose dibaca dari siku/lutut.
+- Prop attachment: papan/tali/ikan mengikuti anchor tangan/moncong aktor
+  (`attach.refs`), bukan posisi tebakan; ikan lepas pada `releaseAt` lalu
+  meluncur busur ke tujuan.
+- Pose awal–proses–akhir mengikuti progres shot: jongkok meraih→angkat→
+  tahan di atas kepala; rahang membuka→mengatup menggigit; ayun→lepas
+  melempar; pegang→turunkan→ketuk memasang; menyeberang sambil melambai.
+- Kamera jembatan terkunci z=9.8, aktor utama sedang (skala .8) di tengah,
+  sungai+jembatan terlihat di latar, hanya karakter relevan per shot.

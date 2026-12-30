@@ -227,13 +227,10 @@
   ],
   "warnings": [],
   "corrections": [
-   "Shot 1: karakter tak relevan dihapus (3)",
-   "Shot 2: karakter tak relevan dihapus (2)",
+   "Shot 1: karakter tak relevan dihapus (1)",
    "Shot 2: identitas Buaya dikunci registry",
-   "Shot 3: karakter tak relevan dihapus (1)",
    "Shot 3: identitas Buaya dikunci registry",
-   "Shot 4: karakter tak relevan dihapus (1)",
-   "Shot 5: karakter tak relevan dihapus (3)"
+   "Shot 5: karakter tak relevan dihapus (1)"
   ],
   "validation": {
    "ok": true,
@@ -256,7 +253,7 @@
  "scenes": [
   {
    "name": "Yusup Mengangkat Papan",
-   "duration": 2,
+   "duration": 6,
    "title": "Yusup Mengangkat Papan",
    "dialogue": "Yusup mengangkat papan kayu di tepi sungai",
    "sky": "#87ceeb",
@@ -268,11 +265,11 @@
    "camera": {
     "view": "bridge",
     "move": "none",
-    "targetY": 1.45
+    "targetY": 1.35
    },
    "tts": {
     "enabled": true,
-    "voiceURI": "",
+    "voiceURI": "1",
     "rate": 1,
     "pitch": 1
    },
@@ -331,9 +328,9 @@
      "expression": "determined",
      "x": 0,
      "y": 0,
-     "z": 1.35,
+     "z": 1.1,
      "rotY": 0.1,
-     "scale": 0.86
+     "scale": 0.8
     },
     {
      "type": "plank",
@@ -341,30 +338,47 @@
      "color": "#d97706",
      "anim": "lift",
      "x": 0,
-     "y": 1.02,
-     "z": 1.62,
-     "scale": 0.78,
+     "y": 1.6,
+     "z": 1.35,
+     "scale": 0.72,
+     "attach": {
+      "refs": [
+       {
+        "to": "Yusup",
+        "anchor": "handL"
+       },
+       {
+        "to": "Yusup",
+        "anchor": "handR"
+       }
+      ],
+      "offset": [
+       0,
+       -0.34,
+       0.05
+      ]
+     },
      "keyframes": [
       {
        "t": 0,
        "x": 0,
-       "y": 1.02,
-       "z": 1.62,
-       "scale": 0.78
+       "y": 0.7,
+       "z": 1.35,
+       "scale": 0.72
       },
       {
-       "t": 0.9,
+       "t": 2.7,
        "x": 0,
-       "y": 1.52,
-       "z": 1.62,
-       "scale": 0.78
+       "y": 2.15,
+       "z": 1.3,
+       "scale": 0.72
       },
       {
-       "t": 2,
+       "t": 6,
        "x": 0,
-       "y": 1.46,
-       "z": 1.62,
-       "scale": 0.78
+       "y": 2.1,
+       "z": 1.3,
+       "scale": 0.72
       }
      ]
     }
@@ -372,7 +386,7 @@
   },
   {
    "name": "Buaya Menggigit Tali",
-   "duration": 2,
+   "duration": 6,
    "title": "Buaya Menggigit Tali",
    "dialogue": "Buaya muncul dan menggigit tali jembatan",
    "sky": "#87ceeb",
@@ -384,11 +398,11 @@
    "camera": {
     "view": "bridge",
     "move": "none",
-    "targetY": 1.45
+    "targetY": 1.35
    },
    "tts": {
     "enabled": true,
-    "voiceURI": "",
+    "voiceURI": "1",
     "rate": 1,
     "pitch": 1
    },
@@ -443,28 +457,28 @@
      "color": "#15803d",
      "anim": "bite",
      "expression": "angry",
-     "x": -0.95,
+     "x": -1.05,
      "y": 0.12,
      "z": -0.6,
      "rotY": 0,
-     "scale": 0.66,
+     "scale": 0.78,
      "phase": 0,
      "keyframes": [
       {
        "t": 0,
-       "x": -0.95,
+       "x": -1.05,
        "y": 0.12,
        "z": -0.6,
        "rotY": 0,
-       "scale": 0.66
+       "scale": 0.78
       },
       {
-       "t": 2,
-       "x": -0.8,
+       "t": 6,
+       "x": -0.55,
        "y": 0.12,
        "z": -0.6,
        "rotY": 0,
-       "scale": 0.66
+       "scale": 0.78
       }
      ],
      "outfit": "#15803d",
@@ -475,31 +489,37 @@
      "name": "Tali Jembatan Digigit Buaya",
      "color": "#fde68a",
      "anim": "pull",
-     "x": 0.72,
-     "y": 0.02,
-     "z": -0.45,
-     "scale": 0.62,
+     "x": 0.55,
+     "y": 0.1,
+     "z": -0.5,
+     "scale": 0.66,
+     "attach": {
+      "refs": [
+       {
+        "to": "Buaya",
+        "anchor": "snout"
+       }
+      ],
+      "offset": [
+       0.45,
+       -0.48,
+       0.05
+      ]
+     },
      "keyframes": [
       {
        "t": 0,
-       "x": 0.76,
-       "y": 0.06,
-       "z": -0.45,
-       "scale": 0.62
+       "x": 0.5,
+       "y": 0.1,
+       "z": -0.5,
+       "scale": 0.66
       },
       {
-       "t": 1,
-       "x": 0.62,
-       "y": -0.04,
-       "z": -0.45,
-       "scale": 0.62
-      },
-      {
-       "t": 2,
-       "x": 0.7,
-       "y": 0.03,
-       "z": -0.45,
-       "scale": 0.62
+       "t": 6,
+       "x": 0.95,
+       "y": 0.12,
+       "z": -0.5,
+       "scale": 0.66
       }
      ]
     }
@@ -507,7 +527,7 @@
   },
   {
    "name": "Oyen Melempar Ikan",
-   "duration": 2,
+   "duration": 6,
    "title": "Oyen Melempar Ikan",
    "dialogue": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan",
    "sky": "#87ceeb",
@@ -519,11 +539,11 @@
    "camera": {
     "view": "bridge",
     "move": "none",
-    "targetY": 1.45
+    "targetY": 1.35
    },
    "tts": {
     "enabled": true,
-    "voiceURI": "",
+    "voiceURI": "1",
     "rate": 1,
     "pitch": 1
    },
@@ -578,28 +598,28 @@
      "color": "#15803d",
      "anim": "swim",
      "expression": "happy",
-     "x": 0.75,
+     "x": 0.85,
      "y": 0.12,
      "z": -0.6,
      "rotY": 3.141592653589793,
-     "scale": 0.66,
+     "scale": 0.72,
      "phase": 0,
      "keyframes": [
       {
        "t": 0,
-       "x": 0.75,
+       "x": 0.85,
        "y": 0.12,
        "z": -0.6,
        "rotY": 3.141592653589793,
-       "scale": 0.66
+       "scale": 0.72
       },
       {
-       "t": 2,
-       "x": -1.45,
+       "t": 6,
+       "x": -1.5,
        "y": 0.12,
        "z": -0.6,
        "rotY": 3.141592653589793,
-       "scale": 0.66
+       "scale": 0.72
       }
      ],
      "outfit": "#15803d",
@@ -613,49 +633,68 @@
      "hair": "none",
      "anim": "throw",
      "expression": "determined",
-     "x": -0.55,
+     "x": -0.35,
      "y": 0,
-     "z": 1.35,
+     "z": 1.1,
      "rotY": 0.12,
-     "scale": 0.85
+     "scale": 0.8
     },
     {
      "type": "fish",
      "name": "Ikan Mainan Dilempar",
      "color": "#fb923c",
      "anim": "throw",
-     "x": -0.02,
-     "y": 1.5,
-     "z": 1.68,
-     "scale": 0.5,
+     "x": 0.15,
+     "y": 1.7,
+     "z": 1.35,
+     "scale": 0.46,
+     "attach": {
+      "refs": [
+       {
+        "to": "Oyen",
+        "anchor": "handR"
+       }
+      ],
+      "offset": [
+       0,
+       -0.32,
+       0.05
+      ],
+      "releaseAt": 0.42,
+      "landAt": 0.88,
+      "from": [
+       0.1,
+       2.05,
+       1.25
+      ],
+      "to": [
+       -1.8,
+       0.18,
+       -0.55
+      ],
+      "arc": 1.05
+     },
      "keyframes": [
       {
        "t": 0,
-       "x": -0.02,
-       "y": 1.5,
-       "z": 1.68,
-       "scale": 0.5
+       "x": 0.15,
+       "y": 1.7,
+       "z": 1.35,
+       "scale": 0.46
       },
       {
-       "t": 0.84,
-       "x": -1.35,
-       "y": 2.85,
-       "z": 0.55,
-       "scale": 0.5
+       "t": 3.3000000000000003,
+       "x": -0.9,
+       "y": 2.6,
+       "z": 0.4,
+       "scale": 0.46
       },
       {
-       "t": 1.5599999999999998,
-       "x": -1.85,
-       "y": 0.42,
-       "z": -0.5,
-       "scale": 0.5
-      },
-      {
-       "t": 2,
-       "x": -1.85,
-       "y": 0.3,
+       "t": 6,
+       "x": -1.8,
+       "y": 0.18,
        "z": -0.55,
-       "scale": 0.5
+       "scale": 0.46
       }
      ]
     }
@@ -663,7 +702,7 @@
   },
   {
    "name": "Memasang Papan Terakhir",
-   "duration": 2,
+   "duration": 6,
    "title": "Memasang Papan Terakhir",
    "dialogue": "Yusup dan warga memasang papan terakhir",
    "sky": "#87ceeb",
@@ -675,11 +714,11 @@
    "camera": {
     "view": "bridge",
     "move": "none",
-    "targetY": 1.45
+    "targetY": 1.35
    },
    "tts": {
     "enabled": true,
-    "voiceURI": "",
+    "voiceURI": "1",
     "rate": 1,
     "pitch": 1
    },
@@ -736,11 +775,11 @@
      "hair": "none",
      "anim": "install",
      "expression": "determined",
-     "x": -0.95,
+     "x": -0.82,
      "y": 0,
-     "z": 1.35,
+     "z": 1.1,
      "rotY": 0.1,
-     "scale": 0.82
+     "scale": 0.78
     },
     {
      "type": "character",
@@ -750,11 +789,11 @@
      "hair": "cap",
      "anim": "install",
      "expression": "determined",
-     "x": 0.95,
+     "x": 0.82,
      "y": 0,
-     "z": 1.35,
+     "z": 1.1,
      "rotY": -0.1,
-     "scale": 0.82
+     "scale": 0.78
     },
     {
      "type": "plank",
@@ -762,30 +801,40 @@
      "color": "#d97706",
      "anim": "install",
      "x": 0,
-     "y": 0.78,
-     "z": 1.78,
-     "scale": 0.84,
+     "y": 1.05,
+     "z": 1.45,
+     "scale": 0.76,
+     "attach": {
+      "refs": [
+       {
+        "to": "Yusup",
+        "anchor": "handR"
+       },
+       {
+        "to": "Warga",
+        "anchor": "handL"
+       }
+      ],
+      "offset": [
+       0,
+       -0.36,
+       0.08
+      ]
+     },
      "keyframes": [
       {
        "t": 0,
        "x": 0,
-       "y": 0.86,
-       "z": 1.78,
-       "scale": 0.84
+       "y": 1.25,
+       "z": 1.45,
+       "scale": 0.76
       },
       {
-       "t": 1.3,
+       "t": 6,
        "x": 0,
-       "y": 0.62,
-       "z": 1.7,
-       "scale": 0.84
-      },
-      {
-       "t": 2,
-       "x": 0,
-       "y": 0.56,
-       "z": 1.66,
-       "scale": 0.84
+       "y": 0.85,
+       "z": 1.4,
+       "scale": 0.76
       }
      ]
     }
@@ -793,7 +842,7 @@
   },
   {
    "name": "Anak Menyeberang",
-   "duration": 2,
+   "duration": 6,
    "title": "Anak Menyeberang",
    "dialogue": "Anak-anak menyeberangi jembatan sambil melambai",
    "sky": "#87ceeb",
@@ -805,11 +854,11 @@
    "camera": {
     "view": "bridge",
     "move": "none",
-    "targetY": 1.45
+    "targetY": 1.35
    },
    "tts": {
     "enabled": true,
-    "voiceURI": "",
+    "voiceURI": "1",
     "rate": 1,
     "pitch": 1
    },
@@ -870,7 +919,7 @@
      "y": 1.26,
      "z": -1.75,
      "rotY": 0,
-     "scale": 0.72,
+     "scale": 0.68,
      "keyframes": [
       {
        "t": 0,
@@ -878,23 +927,23 @@
        "y": 1.26,
        "z": -1.75,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       },
       {
-       "t": 1.1,
+       "t": 3.3000000000000003,
        "x": -0.42,
        "y": 1.26,
        "z": -0.1,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       },
       {
-       "t": 2,
+       "t": 6,
        "x": -0.42,
        "y": 1.26,
-       "z": 1.05,
+       "z": 0.95,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       }
      ]
     },
@@ -910,7 +959,7 @@
      "y": 1.26,
      "z": -1.75,
      "rotY": 0,
-     "scale": 0.72,
+     "scale": 0.68,
      "keyframes": [
       {
        "t": 0,
@@ -918,23 +967,23 @@
        "y": 1.26,
        "z": -1.75,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       },
       {
-       "t": 1.1,
+       "t": 3.3000000000000003,
        "x": 0.42,
        "y": 1.26,
        "z": -0.1,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       },
       {
-       "t": 2,
+       "t": 6,
        "x": 0.42,
        "y": 1.26,
-       "z": 1.05,
+       "z": 0.95,
        "rotY": 0,
-       "scale": 0.72
+       "scale": 0.68
       }
      ]
     }
