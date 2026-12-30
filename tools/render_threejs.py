@@ -148,4 +148,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        tb = traceback.format_exc()
+        print(tb, flush=True)
+        # annotation agar penyebab terbaca dari API publik Actions
+        print("::error::" + tb.replace("%", "%25").replace("\n", "%0A")[-1500:],
+              flush=True)
+        raise
