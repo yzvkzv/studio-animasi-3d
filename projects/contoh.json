@@ -1,1154 +1,1621 @@
 {
- "version": 3,
- "title": "Jembatan Buaya",
- "format": "9:16",
- "renderMode": "threejs",
- "assets": [],
- "missingAssets": [],
- "storyboard": {
-  "text": "uji"
- },
- "sceneLock": {},
- "scenes": [
-  {
-   "name": "Yusup Mengangkat Papan",
-   "duration": 2,
-   "title": "Yusup Mengangkat Papan",
-   "dialogue": "Yusup mengangkat papan kayu di tepi sungai",
-   "sky": "#87ceeb",
-   "ground": "#58a447",
-   "light": 2.4,
-   "space": false,
-   "composition": "bridge",
-   "hideDecor": true,
-   "camera": {
-    "view": "bridge",
-    "move": "none",
-    "targetY": 1.35
-   },
-   "tts": {
-    "enabled": true,
-    "voiceURI": "1",
-    "rate": 1,
-    "pitch": 1
-   },
-   "objects": [
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kiri",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": -3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
+  "version": 3,
+  "title": "Jembatan Buaya — Test Website v5.0",
+  "format": "9:16",
+  "renderMode": "procedural",
+  "assets": [],
+  "missingAssets": [],
+  "storyboard": {
+    "version": 1,
+    "director": "Yusup Animation Continuity Director & Storyboard Supervisor",
+    "rules": [
+      "Single-shot rule: satu adegan = satu shot utuh; tidak ada cut, lompat posisi, atau ganti sudut di dalam shot.",
+      "Continuity anchor: wajah/bentuk karakter, pakaian, prop, palet warna, waktu (siang/senja/malam), dan layout sama di semua shot kecuali perubahan yang dinyatakan sebagai beat.",
+      "Spatial lock: zona kiri, tengah, dan kanan terkunci; subjek antar-zona tidak boleh tumpang tindih atau menutupi subjek tengah.",
+      "Causal chain: hasil shot sebelumnya menjadi sebab shot berikutnya (tiang -> papan -> pagar/ramp -> menyeberang).",
+      "Explicit transition: fade-in/fade silang/fade-out dinyatakan per shot; perubahan tahap hanya terjadi lewat transisi itu.",
+      "Negative anti-tumpang-tindih wajib di setiap shot.",
+      "Rollback: bila kontinuitas pecah, kembali ke shot referensi terkunci (SB-01), jangan mengarang layout baru."
+    ],
+    "anchors": {
+      "karakter": "Yusup (jas abu-abu, kemeja putih, dasi abu muda, tablet hitam) zona kiri; Oyen kucing oranye baju merah zona kiri-dekat; Warga biru topi emas zona kanan; Anak Desa oranye pita pink zona kanan-dekat, hanya menyeberang lewat tengah pada shot terakhir.",
+      "prop": "Jembatan kayu coklat searah jalan (tiang berpasangan -> papan setengah -> papan penuh + pagar emas + ramp kedua tepi); sungai pita biru melintang; dua buaya hijau skala wajar terkunci di sungai di bawah dek.",
+      "palet": "Langit #87ceeb, rumput #58a447, sungai #38bdf8, dek coklat #a16207/#b45309, aksen emas #d4af37.",
+      "waktu": "Siang cerah konsisten di semua shot; tidak ada perubahan cuaca/waktu.",
+      "layout": "Kiri: Yusup+Oyen kecil di tepi. Tengah: jalan -> dek jembatan -> sungai, selalu bebas. Kanan: Warga+Anak kecil di tepi. Tanpa gunung/rumah/desa pengganggu."
     },
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kanan",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": 3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "river",
-     "name": "Sungai",
-     "color": "#38bdf8",
-     "anim": "idle",
-     "variant": "band",
-     "x": 0,
-     "y": 0,
-     "z": -0.6,
-     "scale": 1
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya",
-     "color": "#15803d",
-     "anim": "swim",
-     "expression": "happy",
-     "x": -2,
-     "y": 0.18,
-     "z": 1.15,
-     "rotY": 0,
-     "scale": 1.28,
-     "phase": 0,
-     "keyframes": [
+    "shots": [
       {
-       "t": 0,
-       "x": -2,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
+        "id": "SB-01",
+        "duration": 6,
+        "beat": "Sebab: anak desa tidak bisa menyeberangi sungai berbuaya. Yusup dan warga memasang tiang jembatan berpasangan; buaya berenang di sungai di bawah rencana dek.",
+        "layout": "Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi",
+        "actionLock": "Action lock: Yusup idle zona kiri, Oyen idle kiri-dekat, Warga melambai zona kanan, Anak melambai kanan-dekat; buaya berenang menyamping di pita sungai; hanya tiang + 2 papan awal yang terlihat.",
+        "camera": "Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.",
+        "transition": "Fade-in eksplisit dari hitam di awal shot.",
+        "visualPrompt": "Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: tiang berpasangan; subtitle kecil di bawah: \"Yusup mengangkat papan kayu di tepi sungai.\"",
+        "negative": "Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.",
+        "lockedScene": "Rencana Jembatan",
+        "rollbackRef": "SB-01 adalah shot referensi terkunci utama."
       },
       {
-       "t": 2,
-       "x": -0.9,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
+        "id": "SB-02",
+        "duration": 6,
+        "beat": "Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.",
+        "layout": "Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi",
+        "actionLock": "Action lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.",
+        "camera": "Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.",
+        "transition": "Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.",
+        "visualPrompt": "Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Buaya muncul dan menggigit tali jembatan.\"",
+        "negative": "Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.",
+        "lockedScene": "Buaya Mengganggu",
+        "rollbackRef": "Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru."
+      },
+      {
+        "id": "SB-03",
+        "duration": 6,
+        "beat": "Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.",
+        "layout": "Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi",
+        "actionLock": "Action lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.",
+        "camera": "Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.",
+        "transition": "Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.",
+        "visualPrompt": "Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.\"",
+        "negative": "Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.",
+        "lockedScene": "Jembatan Selesai",
+        "rollbackRef": "Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru."
+      },
+      {
+        "id": "SB-04",
+        "duration": 6,
+        "beat": "Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.",
+        "layout": "Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi",
+        "actionLock": "Action lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.",
+        "camera": "Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.",
+        "transition": "Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.",
+        "visualPrompt": "Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Yusup dan warga memasang papan terakhir.\"",
+        "negative": "Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.",
+        "lockedScene": "Adegan 4",
+        "rollbackRef": "Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru."
+      },
+      {
+        "id": "SB-05",
+        "duration": 6,
+        "beat": "Akibat akhir: papan penuh, pagar dan ramp selesai. Anak Desa menyeberang di atas dek mengikuti sumbu jalan sampai tepi seberang; semua merayakan dari zona masing-masing.",
+        "layout": "Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, Anak menyeberang di dek | Kanan: Warga kecil di tepi",
+        "actionLock": "Action lock: Anak berjalan satu arah di tengah dek dari foreground ke tepi seberang tanpa berhenti/berbalik; Yusup melambai, Oyen melompat, Warga menari di zona tepi; buaya menjauh tetap di sungai.",
+        "camera": "Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.",
+        "transition": "Fade silang eksplisit dari shot sebelumnya, lalu fade-out di akhir film.",
+        "visualPrompt": "Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: selesai dengan pagar dan ramp; subtitle kecil di bawah: \"Anak-anak menyeberangi jembatan sambil melambai.\"",
+        "negative": "Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.",
+        "lockedScene": "Adegan 5",
+        "rollbackRef": "Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru."
       }
-     ]
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya Kecil",
-     "color": "#22c55e",
-     "anim": "swim",
-     "x": 2.55,
-     "y": 0,
-     "z": -1.15,
-     "rotY": 3.141592653589793,
-     "scale": 0.5,
-     "phase": 2.1,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 2.55,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      },
-      {
-       "t": 2,
-       "x": 1.85,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      }
-     ]
-    },
-    {
-     "type": "bridge",
-     "name": "Tiang Jembatan",
-     "color": "#a16207",
-     "anim": "idle",
-     "stage": 0,
-     "variant": "crossing",
-     "x": 0,
-     "y": 0,
-     "z": -0.4,
-     "rotY": 1.5707963267948966,
-     "scale": 0.95
-    },
-    {
-     "type": "yusup",
-     "name": "Yusup",
-     "color": "#6b7280",
-     "outfit": "#6b7280",
-     "hair": "none",
-     "anim": "lift",
-     "expression": "happy",
-     "x": 0,
-     "y": 0,
-     "z": 3,
-     "rotY": 0.12,
-     "scale": 1.28
-    },
-    {
-     "type": "character",
-     "name": "Warga",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "wave",
-     "expression": "happy",
-     "x": 1.95,
-     "y": 0,
-     "z": 2.45,
-     "rotY": -0.12,
-     "scale": 0.82
-    },
-    {
-     "type": "cat",
-     "name": "Oyen",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "none",
-     "anim": "stand",
-     "expression": "happy",
-     "x": -0.75,
-     "y": 0,
-     "z": 2.75,
-     "rotY": 0.15,
-     "scale": 0.68
-    },
-    {
-     "type": "plank",
-     "name": "Papan Kayu Diangkat",
-     "color": "#d97706",
-     "anim": "lift",
-     "x": 0,
-     "y": 1.1,
-     "z": 3.35,
-     "scale": 1.3,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 1.05,
-       "z": 3.35,
-       "scale": 1.3
-      },
-      {
-       "t": 0.8000000000000002,
-       "x": 0,
-       "y": 3.05,
-       "z": 3.35,
-       "scale": 1.3
-      },
-      {
-       "t": 2,
-       "x": 0,
-       "y": 2.9,
-       "z": 3.35,
-       "scale": 1.3
-      }
-     ]
-    },
-    {
-     "type": "character",
-     "name": "Anak Desa",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "bow",
-     "anim": "wave",
-     "expression": "happy",
-     "x": 0.95,
-     "y": 0,
-     "z": 2.75,
-     "rotY": -0.25,
-     "scale": 0.72
-    }
-   ]
+    ],
+    "text": "STORYBOARD TERKUNCI — Jembatan Buaya\nStandar permanen semua animasi/kartun: STANDAR-KONTINUITAS-ANIMASI.md\nDirector: Yusup Animation Continuity Director & Storyboard Supervisor\n\nATURAN WAJIB\n1. Single-shot rule: satu adegan = satu shot utuh; tidak ada cut, lompat posisi, atau ganti sudut di dalam shot.\n2. Continuity anchor: wajah/bentuk karakter, pakaian, prop, palet warna, waktu (siang/senja/malam), dan layout sama di semua shot kecuali perubahan yang dinyatakan sebagai beat.\n3. Spatial lock: zona kiri, tengah, dan kanan terkunci; subjek antar-zona tidak boleh tumpang tindih atau menutupi subjek tengah.\n4. Causal chain: hasil shot sebelumnya menjadi sebab shot berikutnya (tiang -> papan -> pagar/ramp -> menyeberang).\n5. Explicit transition: fade-in/fade silang/fade-out dinyatakan per shot; perubahan tahap hanya terjadi lewat transisi itu.\n6. Negative anti-tumpang-tindih wajib di setiap shot.\n7. Rollback: bila kontinuitas pecah, kembali ke shot referensi terkunci (SB-01), jangan mengarang layout baru.\n\nCONTINUITY ANCHOR\n- Karakter/pakaian: Yusup (jas abu-abu, kemeja putih, dasi abu muda, tablet hitam) zona kiri; Oyen kucing oranye baju merah zona kiri-dekat; Warga biru topi emas zona kanan; Anak Desa oranye pita pink zona kanan-dekat, hanya menyeberang lewat tengah pada shot terakhir.\n- Prop: Jembatan kayu coklat searah jalan (tiang berpasangan -> papan setengah -> papan penuh + pagar emas + ramp kedua tepi); sungai pita biru melintang; dua buaya hijau skala wajar terkunci di sungai di bawah dek.\n- Palet: Langit #87ceeb, rumput #58a447, sungai #38bdf8, dek coklat #a16207/#b45309, aksen emas #d4af37.\n- Waktu: Siang cerah konsisten di semua shot; tidak ada perubahan cuaca/waktu.\n- Layout: Kiri: Yusup+Oyen kecil di tepi. Tengah: jalan -> dek jembatan -> sungai, selalu bebas. Kanan: Warga+Anak kecil di tepi. Tanpa gunung/rumah/desa pengganggu.\n\nSB-01 | Durasi: 6 detik | Locked scene: Rencana Jembatan\nBeat (causal chain): Sebab: anak desa tidak bisa menyeberangi sungai berbuaya. Yusup dan warga memasang tiang jembatan berpasangan; buaya berenang di sungai di bawah rencana dek.\nLayout (spatial lock): Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi\nAction lock: Yusup idle zona kiri, Oyen idle kiri-dekat, Warga melambai zona kanan, Anak melambai kanan-dekat; buaya berenang menyamping di pita sungai; hanya tiang + 2 papan awal yang terlihat.\nCamera: Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.\nTransition: Fade-in eksplisit dari hitam di awal shot.\nVisual prompt: Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: tiang berpasangan; subtitle kecil di bawah: \"Yusup mengangkat papan kayu di tepi sungai.\"\nNegative: Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.\nRollback: SB-01 adalah shot referensi terkunci utama.\n\nSB-02 | Durasi: 6 detik | Locked scene: Buaya Mengganggu\nBeat (causal chain): Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.\nLayout (spatial lock): Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi\nAction lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.\nCamera: Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.\nTransition: Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.\nVisual prompt: Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Buaya muncul dan menggigit tali jembatan.\"\nNegative: Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.\nRollback: Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru.\n\nSB-03 | Durasi: 6 detik | Locked scene: Jembatan Selesai\nBeat (causal chain): Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.\nLayout (spatial lock): Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi\nAction lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.\nCamera: Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.\nTransition: Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.\nVisual prompt: Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.\"\nNegative: Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.\nRollback: Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru.\n\nSB-04 | Durasi: 6 detik | Locked scene: Adegan 4\nBeat (causal chain): Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.\nLayout (spatial lock): Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, tanpa karakter di tengah | Kanan: Warga + Anak kecil di tepi\nAction lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.\nCamera: Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.\nTransition: Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.\nVisual prompt: Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: papan setengah; subtitle kecil di bawah: \"Yusup dan warga memasang papan terakhir.\"\nNegative: Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.\nRollback: Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru.\n\nSB-05 | Durasi: 6 detik | Locked scene: Adegan 5\nBeat (causal chain): Akibat akhir: papan penuh, pagar dan ramp selesai. Anak Desa menyeberang di atas dek mengikuti sumbu jalan sampai tepi seberang; semua merayakan dari zona masing-masing.\nLayout (spatial lock): Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, Anak menyeberang di dek | Kanan: Warga kecil di tepi\nAction lock: Anak berjalan satu arah di tengah dek dari foreground ke tepi seberang tanpa berhenti/berbalik; Yusup melambai, Oyen melompat, Warga menari di zona tepi; buaya menjauh tetap di sungai.\nCamera: Kamera jembatan lebar, hampir tetap, gerakan zoom-soft; tanpa orbit/pan besar.\nTransition: Fade silang eksplisit dari shot sebelumnya, lalu fade-out di akhir film.\nVisual prompt: Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: selesai dengan pagar dan ramp; subtitle kecil di bawah: \"Anak-anak menyeberangi jembatan sambil melambai.\"\nNegative: Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.\nRollback: Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru.\n"
   },
-  {
-   "name": "Buaya Menggigit Tali",
-   "duration": 2,
-   "title": "Buaya Menggigit Tali",
-   "dialogue": "Buaya muncul dan menggigit tali jembatan",
-   "sky": "#87ceeb",
-   "ground": "#58a447",
-   "light": 2.4,
-   "space": false,
-   "composition": "bridge",
-   "hideDecor": true,
-   "camera": {
-    "view": "bridge",
-    "move": "none",
-    "targetY": 1.35
-   },
-   "tts": {
-    "enabled": true,
-    "voiceURI": "1",
-    "rate": 1,
-    "pitch": 1
-   },
-   "objects": [
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kiri",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": -3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kanan",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": 3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "river",
-     "name": "Sungai",
-     "color": "#38bdf8",
-     "anim": "idle",
-     "variant": "band",
-     "x": 0,
-     "y": 0,
-     "z": -0.6,
-     "scale": 1
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya",
-     "color": "#15803d",
-     "anim": "bite",
-     "expression": "angry",
-     "x": -1.75,
-     "y": 0.18,
-     "z": 1.65,
-     "rotY": 0,
-     "scale": 1.55,
-     "phase": 0,
-     "keyframes": [
+  "sceneLock": {
+    "project_id": "film_jembatan_buaya",
+    "style_lock": "stylized 3D cartoon, pencahayaan konsisten, rasio 9:16, black-gold accent",
+    "characters": [
       {
-       "t": 0,
-       "x": -1.75,
-       "y": 0.18,
-       "z": 1.65,
-       "rotY": 0,
-       "scale": 1.55
+        "id": "char_yusup",
+        "name": "Yusup",
+        "visual_desc": "Yusup, jas abu-abu, kemeja putih, dasi abu muda, tablet hitam, rambut hitam belah samping",
+        "ref_image_url": null
       },
       {
-       "t": 2,
-       "x": -1.45,
-       "y": 0.18,
-       "z": 1.65,
-       "rotY": 0,
-       "scale": 1.55
+        "id": "char_warga",
+        "name": "Warga",
+        "visual_desc": "Warga, karakter kartun 3D, pakaian #2563eb, rambut/topi cap, ekspresi happy",
+        "ref_image_url": null
+      },
+      {
+        "id": "char_oyen",
+        "name": "Oyen",
+        "visual_desc": "Oyen, kucing oranye, baju merah, mata besar",
+        "ref_image_url": null
+      },
+      {
+        "id": "char_anak_desa",
+        "name": "Anak Desa",
+        "visual_desc": "Anak Desa, karakter kartun 3D, pakaian #dc2626, rambut/topi bow, ekspresi happy",
+        "ref_image_url": null
       }
-     ]
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya Kecil",
-     "color": "#22c55e",
-     "anim": "swim",
-     "x": 2.1,
-     "y": 0,
-     "z": -1.15,
-     "rotY": 3.141592653589793,
-     "scale": 0.5,
-     "phase": 2.1,
-     "keyframes": [
+    ],
+    "locations": [
       {
-       "t": 0,
-       "x": 2.1,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
+        "id": "loc_rencana_jembatan",
+        "name": "Rencana Jembatan",
+        "lighting": "langit #87ceeb, tanah #58a447, cahaya 2.4"
       },
       {
-       "t": 2,
-       "x": 1.45,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
+        "id": "loc_buaya_mengganggu",
+        "name": "Buaya Mengganggu",
+        "lighting": "langit #87ceeb, tanah #58a447, cahaya 2.4"
+      },
+      {
+        "id": "loc_jembatan_selesai",
+        "name": "Jembatan Selesai",
+        "lighting": "langit #87ceeb, tanah #58a447, cahaya 2.4"
+      },
+      {
+        "id": "loc_adegan_4",
+        "name": "Adegan 4",
+        "lighting": "langit #87ceeb, tanah #58a447, cahaya 2.4"
+      },
+      {
+        "id": "loc_adegan_5",
+        "name": "Adegan 5",
+        "lighting": "langit #87ceeb, tanah #58a447, cahaya 2.4"
       }
-     ]
-    },
-    {
-     "type": "bridge",
-     "name": "Jembatan Setengah Jadi",
-     "color": "#a16207",
-     "anim": "idle",
-     "stage": 1,
-     "variant": "crossing",
-     "x": 0,
-     "y": 0,
-     "z": -0.4,
-     "rotY": 1.5707963267948966,
-     "scale": 0.95
-    },
-    {
-     "type": "yusup",
-     "name": "Yusup",
-     "color": "#6b7280",
-     "outfit": "#6b7280",
-     "hair": "none",
-     "anim": "scared",
-     "expression": "wow",
-     "x": -2.2,
-     "y": 0,
-     "z": 2.45,
-     "rotY": 0.12,
-     "scale": 0.62
-    },
-    {
-     "type": "character",
-     "name": "Warga",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "scared",
-     "expression": "wow",
-     "x": 2.2,
-     "y": 0,
-     "z": 2.45,
-     "rotY": -0.12,
-     "scale": 0.62
-    },
-    {
-     "type": "cat",
-     "name": "Oyen",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "none",
-     "anim": "stand",
-     "expression": "happy",
-     "x": -1.55,
-     "y": 0,
-     "z": 2.75,
-     "rotY": 0.15,
-     "scale": 0.5
-    },
-    {
-     "type": "rope",
-     "name": "Tali Jembatan Digigit Buaya",
-     "color": "#fde68a",
-     "anim": "pull",
-     "x": 1.15,
-     "y": 0.35,
-     "z": 1.75,
-     "rotY": 0,
-     "scale": 1.55,
-     "keyframes": [
+    ],
+    "shots": [
       {
-       "t": 0,
-       "x": 1.25,
-       "y": 0.55,
-       "z": 1.75,
-       "scale": 1.55
+        "id": "shot_01",
+        "index": 1,
+        "prev_shot_id": null,
+        "character_ids": [
+          "char_yusup",
+          "char_warga",
+          "char_oyen",
+          "char_anak_desa"
+        ],
+        "location": "Rencana Jembatan",
+        "camera": "kamera bridge, gerakan zoom-soft",
+        "action_only": "Yusup mengangkat papan kayu di tepi sungai.",
+        "dialogue_vo": "Yusup mengangkat papan kayu di tepi sungai.",
+        "transition": "FADE IN eksplisit dari hitam",
+        "spatial_lock": "kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)",
+        "negative_lock": "no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters",
+        "status": "locked",
+        "keyframe_url": null,
+        "video_url": null,
+        "duration": 6,
+        "duration_sec": 6,
+        "aspect_ratio": "9:16",
+        "end_state": "Yusup mengangkat papan kayu di tepi sungai. | posisi akhir terkunci",
+        "seed": 1000,
+        "version": 1,
+        "prompt_hash": "ph_0324936c",
+        "history": [
+          {
+            "version": 1,
+            "seed": 1000,
+            "status": "keyframe_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1000,
+            "status": "keyframe_locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1000,
+            "status": "clip_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1000,
+            "status": "locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          }
+        ],
+        "facing": "kanan",
+        "eye_line": "kanan",
+        "audio_track": {
+          "vo": {
+            "text": "Yusup mengangkat papan kayu di tepi sungai.",
+            "asset_id": null,
+            "start_sec": 0,
+            "est_duration_sec": 3.1
+          },
+          "sfx": []
+        },
+        "media": {
+          "keyframe": null,
+          "clip": null
+        }
       },
       {
-       "t": 1,
-       "x": 0.95,
-       "y": 0.12,
-       "z": 1.75,
-       "scale": 1.55
+        "id": "shot_02",
+        "index": 2,
+        "prev_shot_id": "shot_01",
+        "character_ids": [
+          "char_yusup",
+          "char_warga",
+          "char_oyen",
+          "char_anak_desa"
+        ],
+        "location": "Buaya Mengganggu",
+        "camera": "kamera bridge, gerakan zoom-soft",
+        "action_only": "Buaya muncul dan menggigit tali jembatan.",
+        "dialogue_vo": "Buaya muncul dan menggigit tali jembatan.",
+        "transition": "FADE silang eksplisit dari shot sebelumnya",
+        "spatial_lock": "kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)",
+        "negative_lock": "no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters",
+        "status": "locked",
+        "keyframe_url": null,
+        "video_url": null,
+        "duration": 6,
+        "duration_sec": 6,
+        "aspect_ratio": "9:16",
+        "end_state": "Buaya muncul dan menggigit tali jembatan. | posisi akhir terkunci",
+        "seed": 1001,
+        "version": 1,
+        "prompt_hash": "ph_9e942d0c",
+        "history": [
+          {
+            "version": 1,
+            "seed": 1001,
+            "status": "keyframe_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1001,
+            "status": "keyframe_locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1001,
+            "status": "clip_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1001,
+            "status": "locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          }
+        ],
+        "facing": "kanan",
+        "eye_line": "kanan",
+        "audio_track": {
+          "vo": {
+            "text": "Buaya muncul dan menggigit tali jembatan.",
+            "asset_id": null,
+            "start_sec": 0,
+            "est_duration_sec": 2.7
+          },
+          "sfx": []
+        },
+        "media": {
+          "keyframe": null,
+          "clip": null
+        }
       },
       {
-       "t": 2,
-       "x": 1.1,
-       "y": 0.4,
-       "z": 1.75,
-       "scale": 1.55
+        "id": "shot_03",
+        "index": 3,
+        "prev_shot_id": "shot_02",
+        "character_ids": [
+          "char_yusup",
+          "char_warga",
+          "char_oyen",
+          "char_anak_desa"
+        ],
+        "location": "Jembatan Selesai",
+        "camera": "kamera bridge, gerakan zoom-soft",
+        "action_only": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.",
+        "dialogue_vo": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.",
+        "transition": "FADE silang eksplisit dari shot sebelumnya",
+        "spatial_lock": "kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)",
+        "negative_lock": "no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters",
+        "status": "locked",
+        "keyframe_url": null,
+        "video_url": null,
+        "duration": 6,
+        "duration_sec": 6,
+        "aspect_ratio": "9:16",
+        "end_state": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan. | posisi akhir terkunci",
+        "seed": 1002,
+        "version": 1,
+        "prompt_hash": "ph_8bd06165",
+        "history": [
+          {
+            "version": 1,
+            "seed": 1002,
+            "status": "keyframe_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1002,
+            "status": "keyframe_locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1002,
+            "status": "clip_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1002,
+            "status": "locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          }
+        ],
+        "facing": "kanan",
+        "eye_line": "kanan",
+        "audio_track": {
+          "vo": {
+            "text": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.",
+            "asset_id": null,
+            "start_sec": 0,
+            "est_duration_sec": 4.4
+          },
+          "sfx": []
+        },
+        "media": {
+          "keyframe": null,
+          "clip": null
+        }
+      },
+      {
+        "id": "shot_04",
+        "index": 4,
+        "prev_shot_id": "shot_03",
+        "character_ids": [
+          "char_yusup",
+          "char_warga",
+          "char_oyen",
+          "char_anak_desa"
+        ],
+        "location": "Adegan 4",
+        "camera": "kamera bridge, gerakan zoom-soft",
+        "action_only": "Yusup dan warga memasang papan terakhir.",
+        "dialogue_vo": "Yusup dan warga memasang papan terakhir.",
+        "transition": "FADE silang eksplisit dari shot sebelumnya",
+        "spatial_lock": "kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)",
+        "negative_lock": "no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters",
+        "status": "locked",
+        "keyframe_url": null,
+        "video_url": null,
+        "duration": 6,
+        "duration_sec": 6,
+        "aspect_ratio": "9:16",
+        "end_state": "Yusup dan warga memasang papan terakhir. | posisi akhir terkunci",
+        "seed": 1003,
+        "version": 1,
+        "prompt_hash": "ph_e35972f1",
+        "history": [
+          {
+            "version": 1,
+            "seed": 1003,
+            "status": "keyframe_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1003,
+            "status": "keyframe_locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1003,
+            "status": "clip_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1003,
+            "status": "locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          }
+        ],
+        "facing": "kanan",
+        "eye_line": "kanan",
+        "audio_track": {
+          "vo": {
+            "text": "Yusup dan warga memasang papan terakhir.",
+            "asset_id": null,
+            "start_sec": 0,
+            "est_duration_sec": 2.7
+          },
+          "sfx": []
+        },
+        "media": {
+          "keyframe": null,
+          "clip": null
+        }
+      },
+      {
+        "id": "shot_05",
+        "index": 5,
+        "prev_shot_id": "shot_04",
+        "character_ids": [
+          "char_yusup",
+          "char_warga",
+          "char_oyen",
+          "char_anak_desa"
+        ],
+        "location": "Adegan 5",
+        "camera": "kamera bridge, gerakan zoom-soft",
+        "action_only": "Anak-anak menyeberangi jembatan sambil melambai.",
+        "dialogue_vo": "Anak-anak menyeberangi jembatan sambil melambai.",
+        "transition": "CUT/FADE silang eksplisit dari shot sebelumnya, FADE OUT di akhir",
+        "spatial_lock": "kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)",
+        "negative_lock": "no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters",
+        "status": "locked",
+        "keyframe_url": null,
+        "video_url": null,
+        "duration": 6,
+        "duration_sec": 6,
+        "aspect_ratio": "9:16",
+        "end_state": "Anak-anak menyeberangi jembatan sambil melambai. | posisi akhir terkunci",
+        "seed": 1004,
+        "version": 1,
+        "prompt_hash": "ph_66d5d036",
+        "history": [
+          {
+            "version": 1,
+            "seed": 1004,
+            "status": "keyframe_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1004,
+            "status": "keyframe_locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1004,
+            "status": "clip_ready",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          },
+          {
+            "version": 1,
+            "seed": 1004,
+            "status": "locked",
+            "reason": "website v5.0 test",
+            "at": "2026-12-30"
+          }
+        ],
+        "facing": "kanan",
+        "eye_line": "kanan",
+        "audio_track": {
+          "vo": {
+            "text": "Anak-anak menyeberangi jembatan sambil melambai.",
+            "asset_id": null,
+            "start_sec": 0,
+            "est_duration_sec": 2.2
+          },
+          "sfx": []
+        },
+        "media": {
+          "keyframe": null,
+          "clip": null
+        }
       }
-     ]
-    },
-    {
-     "type": "character",
-     "name": "Anak Desa",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "bow",
-     "anim": "scared",
-     "expression": "wow",
-     "x": 1.55,
-     "y": 0,
-     "z": 2.75,
-     "rotY": -0.25,
-     "scale": 0.55
-    }
-   ]
+    ],
+    "selectedShotId": "shot_01"
   },
-  {
-   "name": "Oyen Melempar Ikan",
-   "duration": 2,
-   "title": "Oyen Melempar Ikan",
-   "dialogue": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan",
-   "sky": "#87ceeb",
-   "ground": "#58a447",
-   "light": 2.4,
-   "space": false,
-   "composition": "bridge",
-   "hideDecor": true,
-   "camera": {
-    "view": "bridge",
-    "move": "none",
-    "targetY": 1.35
-   },
-   "tts": {
-    "enabled": true,
-    "voiceURI": "1",
-    "rate": 1,
-    "pitch": 1
-   },
-   "objects": [
+  "scenes": [
     {
-     "type": "tree",
-     "name": "Pohon Seberang Kiri",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": -3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kanan",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": 3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "river",
-     "name": "Sungai",
-     "color": "#38bdf8",
-     "anim": "idle",
-     "variant": "band",
-     "x": 0,
-     "y": 0,
-     "z": -0.6,
-     "scale": 1
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya",
-     "color": "#15803d",
-     "anim": "swim",
-     "expression": "happy",
-     "x": 1.5,
-     "y": 0.18,
-     "z": 1.15,
-     "rotY": 3.141592653589793,
-     "scale": 1.28,
-     "phase": 0,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 1.5,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 3.141592653589793,
-       "scale": 1.28
+      "name": "Rencana Jembatan",
+      "duration": 6,
+      "title": "Jembatan Buaya",
+      "dialogue": "Yusup mengangkat papan kayu di tepi sungai.",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
       },
-      {
-       "t": 2,
-       "x": -1.7,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 3.141592653589793,
-       "scale": 1.28
-      }
-     ]
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya Kecil",
-     "color": "#22c55e",
-     "anim": "swim",
-     "x": 2.1,
-     "y": 0,
-     "z": -1.15,
-     "rotY": 3.141592653589793,
-     "scale": 0.5,
-     "phase": 2.1,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 2.1,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
       },
-      {
-       "t": 2,
-       "x": 1.45,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      }
-     ]
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "idle",
+          "x": -2.3,
+          "y": -0.12,
+          "z": -0.78,
+          "rotY": 0,
+          "scale": 0.38,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -2.3,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            },
+            {
+              "t": 6,
+              "x": -1,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "idle",
+          "x": 2.55,
+          "y": -0.1,
+          "z": -0.32,
+          "rotY": 3.141592653589793,
+          "scale": 0.3,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.55,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            },
+            {
+              "t": 6,
+              "x": 1.85,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Tiang Jembatan",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 0,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.8
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "wave",
+          "expression": "happy",
+          "x": -2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": 0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": -0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "idle",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": 0.3,
+          "scale": 0.5
+        },
+        {
+          "type": "box",
+          "name": "Papan Kayu Diangkat",
+          "color": "#b45309",
+          "anim": "idle",
+          "x": -2.3,
+          "y": 1.2,
+          "z": 1.8,
+          "scale": 0.42,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -2.3,
+              "y": 0.25,
+              "z": 1.8,
+              "scale": 0.42
+            },
+            {
+              "t": 3.3000000000000003,
+              "x": -2.3,
+              "y": 2.5,
+              "z": 1.8,
+              "scale": 0.42
+            },
+            {
+              "t": 6,
+              "x": -2.3,
+              "y": 2.35,
+              "z": 1.8,
+              "scale": 0.42
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": -0.25,
+          "scale": 0.46
+        }
+      ]
     },
     {
-     "type": "bridge",
-     "name": "Jembatan Setengah Jadi",
-     "color": "#a16207",
-     "anim": "idle",
-     "stage": 1,
-     "variant": "crossing",
-     "x": 0,
-     "y": 0,
-     "z": -0.4,
-     "rotY": 1.5707963267948966,
-     "scale": 0.95
-    },
-    {
-     "type": "yusup",
-     "name": "Yusup",
-     "color": "#6b7280",
-     "outfit": "#6b7280",
-     "hair": "none",
-     "anim": "stand",
-     "expression": "happy",
-     "x": -1.95,
-     "y": 0,
-     "z": 2.45,
-     "rotY": 0.12,
-     "scale": 0.82
-    },
-    {
-     "type": "character",
-     "name": "Warga",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "wave",
-     "expression": "happy",
-     "x": 1.95,
-     "y": 0,
-     "z": 2.45,
-     "rotY": -0.12,
-     "scale": 0.82
-    },
-    {
-     "type": "cat",
-     "name": "Oyen",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "none",
-     "anim": "throw",
-     "expression": "happy",
-     "x": -0.95,
-     "y": 0,
-     "z": 3.05,
-     "rotY": 0.15,
-     "scale": 1.3
-    },
-    {
-     "type": "fish",
-     "name": "Ikan Mainan Dilempar",
-     "color": "#fb923c",
-     "anim": "throw",
-     "x": -0.35,
-     "y": 1.7,
-     "z": 3.4,
-     "scale": 0.8,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": -0.35,
-       "y": 1.65,
-       "z": 3.4,
-       "scale": 0.8
+      "name": "Buaya Mengganggu",
+      "duration": 6,
+      "title": "Buaya Mengganggu",
+      "dialogue": "Buaya muncul dan menggigit tali jembatan.",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
       },
-      {
-       "t": 0.84,
-       "x": -1.9,
-       "y": 4.3,
-       "z": 1.6,
-       "scale": 0.8
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
       },
-      {
-       "t": 1.5599999999999998,
-       "x": -2.3,
-       "y": 0.7,
-       "z": 0.2,
-       "scale": 0.8
-      },
-      {
-       "t": 2,
-       "x": -2.3,
-       "y": 0.4,
-       "z": 0.05,
-       "scale": 0.8
-      }
-     ]
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "idle",
+          "x": -1.7,
+          "y": -0.12,
+          "z": -0.78,
+          "rotY": 0,
+          "scale": 0.38,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1.7,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            },
+            {
+              "t": 6,
+              "x": -0.25,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "idle",
+          "x": 2.1,
+          "y": -0.1,
+          "z": -0.32,
+          "rotY": 3.141592653589793,
+          "scale": 0.3,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.1,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            },
+            {
+              "t": 6,
+              "x": 1.45,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Setengah Jadi",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 1,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.8
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "idle",
+          "expression": "wow",
+          "x": -2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": 0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "wave",
+          "expression": "wow",
+          "x": 2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": -0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "idle",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": 0.3,
+          "scale": 0.5
+        },
+        {
+          "type": "box",
+          "name": "Tali Jembatan Digigit",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": -0.1,
+          "y": 2.2,
+          "z": -0.4,
+          "scale": 0.22,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -0.1,
+              "y": 2.2,
+              "z": -0.4,
+              "scale": 0.22
+            },
+            {
+              "t": 3,
+              "x": -0.25,
+              "y": 1.7,
+              "z": -0.55,
+              "scale": 0.22
+            },
+            {
+              "t": 6,
+              "x": 0.05,
+              "y": 2.05,
+              "z": -0.4,
+              "scale": 0.22
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": -0.25,
+          "scale": 0.46
+        }
+      ]
     },
     {
-     "type": "character",
-     "name": "Anak Desa",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "bow",
-     "anim": "wave",
-     "expression": "happy",
-     "x": 0.95,
-     "y": 0,
-     "z": 2.75,
-     "rotY": -0.25,
-     "scale": 0.72
+      "name": "Jembatan Selesai",
+      "duration": 6,
+      "title": "Jembatan Selesai",
+      "dialogue": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
+      },
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "idle",
+          "x": 0.4,
+          "y": -0.12,
+          "z": -0.78,
+          "rotY": 3.141592653589793,
+          "scale": 0.38,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 0.4,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 3.141592653589793,
+              "scale": 0.38
+            },
+            {
+              "t": 6,
+              "x": -2.2,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 3.141592653589793,
+              "scale": 0.38
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "idle",
+          "x": 2.1,
+          "y": -0.1,
+          "z": -0.32,
+          "rotY": 3.141592653589793,
+          "scale": 0.3,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.1,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            },
+            {
+              "t": 6,
+              "x": 1.45,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Setengah Jadi",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 1,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.8
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "idle",
+          "expression": "happy",
+          "x": -2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": 0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": -0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "jump",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": 0.3,
+          "scale": 0.5
+        },
+        {
+          "type": "fish",
+          "name": "Ikan Mainan Dilempar",
+          "color": "#fb923c",
+          "anim": "idle",
+          "x": -1.25,
+          "y": 1.4,
+          "z": 1.9,
+          "scale": 0.34,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1.25,
+              "y": 1.2,
+              "z": 1.9,
+              "scale": 0.34
+            },
+            {
+              "t": 2.7,
+              "x": -2.3,
+              "y": 3.4,
+              "z": 0.8,
+              "scale": 0.34
+            },
+            {
+              "t": 4.800000000000001,
+              "x": -2.7,
+              "y": 0.35,
+              "z": -0.55,
+              "scale": 0.34
+            },
+            {
+              "t": 6,
+              "x": -2.7,
+              "y": 0.15,
+              "z": -0.6,
+              "scale": 0.34
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": -0.25,
+          "scale": 0.46
+        }
+      ]
+    },
+    {
+      "name": "Adegan 4",
+      "duration": 6,
+      "title": "Jembatan Buaya",
+      "dialogue": "Yusup dan warga memasang papan terakhir.",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
+      },
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "idle",
+          "x": -1,
+          "y": -0.12,
+          "z": -0.78,
+          "rotY": 0,
+          "scale": 0.38,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            },
+            {
+              "t": 6,
+              "x": 1.15,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "idle",
+          "x": 2.1,
+          "y": -0.1,
+          "z": -0.32,
+          "rotY": 3.141592653589793,
+          "scale": 0.3,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.1,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            },
+            {
+              "t": 6,
+              "x": 1.45,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Setengah Jadi",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 1,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.8
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "wave",
+          "expression": "happy",
+          "x": -0.85,
+          "y": 0,
+          "z": 1.8,
+          "rotY": 0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 0.85,
+          "y": 0,
+          "z": 1.8,
+          "rotY": -0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "idle",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": 0.3,
+          "scale": 0.5
+        },
+        {
+          "type": "box",
+          "name": "Papan Terakhir Dipasang",
+          "color": "#a16207",
+          "anim": "idle",
+          "x": 0,
+          "y": 2.6,
+          "z": 1.35,
+          "scale": 0.46,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 0,
+              "y": 2.7,
+              "z": 1.7,
+              "scale": 0.46
+            },
+            {
+              "t": 3.9000000000000004,
+              "x": 0,
+              "y": 1.55,
+              "z": 0.55,
+              "scale": 0.46
+            },
+            {
+              "t": 6,
+              "x": 0,
+              "y": 1.45,
+              "z": 0.35,
+              "scale": 0.46
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": -0.25,
+          "scale": 0.46
+        }
+      ]
+    },
+    {
+      "name": "Adegan 5",
+      "duration": 6,
+      "title": "Jembatan Buaya",
+      "dialogue": "Anak-anak menyeberangi jembatan sambil melambai.",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
+      },
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "idle",
+          "x": 1.35,
+          "y": -0.12,
+          "z": -0.78,
+          "rotY": 0,
+          "scale": 0.38,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 1.35,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            },
+            {
+              "t": 6,
+              "x": 2.45,
+              "y": -0.12,
+              "z": -0.78,
+              "rotY": 0,
+              "scale": 0.38
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "idle",
+          "x": -1.5,
+          "y": -0.1,
+          "z": -0.32,
+          "rotY": 3.141592653589793,
+          "scale": 0.3,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1.5,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            },
+            {
+              "t": 6,
+              "x": -2.4,
+              "y": -0.1,
+              "z": -0.32,
+              "rotY": 3.141592653589793,
+              "scale": 0.3
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Selesai",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 2,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.8
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "wave",
+          "expression": "happy",
+          "x": -2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": 0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "dance",
+          "expression": "happy",
+          "x": 2.3,
+          "y": 0,
+          "z": 1.8,
+          "rotY": -0.3,
+          "scale": 0.62
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "jump",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.15,
+          "rotY": 0.3,
+          "scale": 0.5
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "walk",
+          "expression": "happy",
+          "x": 0,
+          "y": 0,
+          "z": 2.45,
+          "rotY": 3.141592653589793,
+          "scale": 0.5,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 0,
+              "y": 0,
+              "z": 2.45,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            },
+            {
+              "t": 0.96,
+              "x": 0,
+              "y": 1.41,
+              "z": 1.85,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            },
+            {
+              "t": 5.04,
+              "x": 0,
+              "y": 1.41,
+              "z": -2.55,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            },
+            {
+              "t": 6,
+              "x": 0,
+              "y": 0,
+              "z": -3.25,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            }
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "name": "Memasang Papan Terakhir",
-   "duration": 2,
-   "title": "Memasang Papan Terakhir",
-   "dialogue": "Yusup dan warga memasang papan terakhir",
-   "sky": "#87ceeb",
-   "ground": "#58a447",
-   "light": 2.4,
-   "space": false,
-   "composition": "bridge",
-   "hideDecor": true,
-   "camera": {
-    "view": "bridge",
-    "move": "none",
-    "targetY": 1.35
-   },
-   "tts": {
-    "enabled": true,
-    "voiceURI": "1",
-    "rate": 1,
-    "pitch": 1
-   },
-   "objects": [
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kiri",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": -3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kanan",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": 3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "river",
-     "name": "Sungai",
-     "color": "#38bdf8",
-     "anim": "idle",
-     "variant": "band",
-     "x": 0,
-     "y": 0,
-     "z": -0.6,
-     "scale": 1
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya",
-     "color": "#15803d",
-     "anim": "swim",
-     "expression": "happy",
-     "x": -1.2,
-     "y": 0.18,
-     "z": 1.15,
-     "rotY": 0,
-     "scale": 1.28,
-     "phase": 0,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": -1.2,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
-      },
-      {
-       "t": 2,
-       "x": 1,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
-      }
-     ]
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya Kecil",
-     "color": "#22c55e",
-     "anim": "swim",
-     "x": 2.1,
-     "y": 0,
-     "z": -1.15,
-     "rotY": 3.141592653589793,
-     "scale": 0.5,
-     "phase": 2.1,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 2.1,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      },
-      {
-       "t": 2,
-       "x": 1.45,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      }
-     ]
-    },
-    {
-     "type": "bridge",
-     "name": "Jembatan Setengah Jadi",
-     "color": "#a16207",
-     "anim": "idle",
-     "stage": 1,
-     "variant": "crossing",
-     "x": 0,
-     "y": 0,
-     "z": -0.4,
-     "rotY": 1.5707963267948966,
-     "scale": 0.95
-    },
-    {
-     "type": "yusup",
-     "name": "Yusup",
-     "color": "#6b7280",
-     "outfit": "#6b7280",
-     "hair": "none",
-     "anim": "install",
-     "expression": "happy",
-     "x": -1.05,
-     "y": 0,
-     "z": 3,
-     "rotY": 0.12,
-     "scale": 1.28
-    },
-    {
-     "type": "character",
-     "name": "Warga",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "install",
-     "expression": "happy",
-     "x": 1.05,
-     "y": 0,
-     "z": 3,
-     "rotY": -0.12,
-     "scale": 1.28
-    },
-    {
-     "type": "cat",
-     "name": "Oyen",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "none",
-     "anim": "stand",
-     "expression": "happy",
-     "x": -0.75,
-     "y": 0,
-     "z": 2.75,
-     "rotY": 0.15,
-     "scale": 0.68
-    },
-    {
-     "type": "plank",
-     "name": "Papan Terakhir Dipasang",
-     "color": "#d97706",
-     "anim": "install",
-     "x": 0,
-     "y": 1.9,
-     "z": 3.4,
-     "rotY": 0,
-     "scale": 1.45,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 0,
-       "y": 2.1,
-       "z": 3.4,
-       "rotY": 0,
-       "scale": 1.45
-      },
-      {
-       "t": 1.3,
-       "x": 0,
-       "y": 1.45,
-       "z": 3.25,
-       "rotY": 0,
-       "scale": 1.45
-      },
-      {
-       "t": 2,
-       "x": 0,
-       "y": 1.3,
-       "z": 3.15,
-       "rotY": 0,
-       "scale": 1.45
-      }
-     ]
-    },
-    {
-     "type": "character",
-     "name": "Anak Desa",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "bow",
-     "anim": "wave",
-     "expression": "happy",
-     "x": 0.95,
-     "y": 0,
-     "z": 2.75,
-     "rotY": -0.25,
-     "scale": 0.72
-    }
-   ]
-  },
-  {
-   "name": "Anak Menyeberang",
-   "duration": 2,
-   "title": "Anak Menyeberang",
-   "dialogue": "Anak-anak menyeberangi jembatan sambil melambai",
-   "sky": "#87ceeb",
-   "ground": "#58a447",
-   "light": 2.4,
-   "space": false,
-   "composition": "bridge",
-   "hideDecor": true,
-   "camera": {
-    "view": "bridge",
-    "move": "none",
-    "targetY": 1.35
-   },
-   "tts": {
-    "enabled": true,
-    "voiceURI": "1",
-    "rate": 1,
-    "pitch": 1
-   },
-   "objects": [
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kiri",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": -3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "tree",
-     "name": "Pohon Seberang Kanan",
-     "color": "#2f9e44",
-     "anim": "idle",
-     "x": 3.4,
-     "y": 0,
-     "z": -3.4,
-     "scale": 0.55
-    },
-    {
-     "type": "river",
-     "name": "Sungai",
-     "color": "#38bdf8",
-     "anim": "idle",
-     "variant": "band",
-     "x": 0,
-     "y": 0,
-     "z": -0.6,
-     "scale": 1
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya",
-     "color": "#15803d",
-     "anim": "swim",
-     "expression": "happy",
-     "x": 1.15,
-     "y": 0.18,
-     "z": 1.15,
-     "rotY": 0,
-     "scale": 1.28,
-     "phase": 0,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 1.15,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
-      },
-      {
-       "t": 2,
-       "x": 2.15,
-       "y": 0.18,
-       "z": 1.15,
-       "rotY": 0,
-       "scale": 1.28
-      }
-     ]
-    },
-    {
-     "type": "crocodile",
-     "name": "Buaya Kecil",
-     "color": "#22c55e",
-     "anim": "swim",
-     "x": -1.5,
-     "y": 0,
-     "z": -1.15,
-     "rotY": 3.141592653589793,
-     "scale": 0.5,
-     "phase": 2.1,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": -1.5,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      },
-      {
-       "t": 2,
-       "x": -2.4,
-       "y": 0,
-       "z": -1.15,
-       "rotY": 3.141592653589793,
-       "scale": 0.5
-      }
-     ]
-    },
-    {
-     "type": "bridge",
-     "name": "Jembatan Selesai",
-     "color": "#a16207",
-     "anim": "idle",
-     "stage": 2,
-     "variant": "crossing",
-     "x": 0,
-     "y": 0,
-     "z": -0.4,
-     "rotY": 1.5707963267948966,
-     "scale": 0.95
-    },
-    {
-     "type": "yusup",
-     "name": "Yusup",
-     "color": "#6b7280",
-     "outfit": "#6b7280",
-     "hair": "none",
-     "anim": "clap",
-     "expression": "happy",
-     "x": -1.95,
-     "y": 0,
-     "z": 2.45,
-     "rotY": 0.12,
-     "scale": 0.82
-    },
-    {
-     "type": "character",
-     "name": "Warga",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "clap",
-     "expression": "happy",
-     "x": 1.95,
-     "y": 0,
-     "z": 2.45,
-     "rotY": -0.12,
-     "scale": 0.82
-    },
-    {
-     "type": "cat",
-     "name": "Oyen",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "none",
-     "anim": "dance",
-     "expression": "happy",
-     "x": -0.75,
-     "y": 0,
-     "z": 2.75,
-     "rotY": 0.15,
-     "scale": 0.68
-    },
-    {
-     "type": "character",
-     "name": "Anak Desa 1",
-     "color": "#f59e0b",
-     "outfit": "#dc2626",
-     "hair": "bow",
-     "anim": "cross",
-     "expression": "happy",
-     "x": -0.561,
-     "y": 1.68,
-     "z": -1.9,
-     "rotY": 0,
-     "scale": 1.02,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": -0.561,
-       "y": 1.68,
-       "z": -1.9,
-       "rotY": 0,
-       "scale": 1.02
-      },
-      {
-       "t": 1.1,
-       "x": -0.561,
-       "y": 1.68,
-       "z": 0.7,
-       "rotY": 0,
-       "scale": 1.02
-      },
-      {
-       "t": 2,
-       "x": -0.561,
-       "y": 1.68,
-       "z": 2.35,
-       "rotY": 0,
-       "scale": 1.02
-      }
-     ]
-    },
-    {
-     "type": "character",
-     "name": "Anak Desa 2",
-     "color": "#38bdf8",
-     "outfit": "#2563eb",
-     "hair": "cap",
-     "anim": "cross",
-     "expression": "happy",
-     "x": 0.561,
-     "y": 1.68,
-     "z": -1.9,
-     "rotY": 0,
-     "scale": 1.02,
-     "keyframes": [
-      {
-       "t": 0,
-       "x": 0.561,
-       "y": 1.68,
-       "z": -1.9,
-       "rotY": 0,
-       "scale": 1.02
-      },
-      {
-       "t": 1.1,
-       "x": 0.561,
-       "y": 1.68,
-       "z": 0.7,
-       "rotY": 0,
-       "scale": 1.02
-      },
-      {
-       "t": 2,
-       "x": 0.561,
-       "y": 1.68,
-       "z": 2.35,
-       "rotY": 0,
-       "scale": 1.02
-      }
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }
