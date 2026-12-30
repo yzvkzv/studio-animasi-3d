@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v2 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v3 — YZVKZV</title>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -41,12 +41,13 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 #scrub{width:100%}#duration{width:78px}
 .note{font-size:12px;line-height:1.5;color:var(--muted)}footer{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.5}
 .swatchRow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.swatch{height:32px;border-radius:10px;border:2px solid #fff3}
+.asset{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;background:#0c0b08}.asset b{font-size:13px;word-break:break-all}.asset small{display:block;color:var(--muted);margin:3px 0 7px;line-height:1.4}.asset .grid{gap:6px}.asset .btn{padding:7px 5px;font-size:12px}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(360px,52vh) auto auto 92px;overflow:auto;height:calc(100% - 58px)}#stageWrap{order:-1;min-height:360px}.panel{overflow:visible}#timeline{position:sticky;bottom:0;z-index:5;grid-template-columns:auto 1fr auto}.badge{display:none}header h1{font-size:15px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v2 • Film multi-adegan, keyframe, dialog, render PNG/WebM</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v3 • Aset gambar/audio/model, multi-adegan, render PNG/WebM/Server MP4</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <main>
 <aside class="panel">
 <h2>Adegan Film</h2>
@@ -91,6 +92,20 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <button class="btn wide" id="loadBtn">📂 Muat JSON</button>
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
 <button class="btn wide" id="resetBtn">↺ Adegan Contoh</button>
+<h3>Panel Aset</h3>
+<p class="note">Upload gambar, audio, atau model GLB/GLTF dari perangkat. Aset kecil (≤3 MB) tertanam di JSON proyek; aset besar hanya sesi ini sampai diupload ke storage online.</p>
+<button class="btn primary wide" id="assetUploadBtn">⬆ Upload Aset</button>
+<input type="file" id="assetInput" accept="image/*,audio/*,.glb,.gltf,model/gltf-binary,model/gltf+json" multiple hidden>
+<div id="assetList" style="margin-top:10px"></div>
+<p class="note" id="assetNote">Belum ada aset. Gambar bisa jadi latar/properti, audio diputar per adegan, GLB/GLTF jadi objek 3D.</p>
+<h3>Storage Online (Opsional)</h3>
+<p class="note">GitHub Pages hanya hosting statis, tidak bisa menerima upload. Untuk upload online pakai bucket Supabase Storage milikmu dengan policy upload yang aman. Isi URL proyek, <b>anon/public key</b> (bukan service_role), dan nama bucket. Konfigurasi hanya disimpan di browser ini.</p>
+<label>URL Supabase</label><input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co">
+<label>Anon/public key</label><input id="sbAnon" type="text" placeholder="anon key (publik, dibatasi policy)">
+<label>Nama bucket</label><input id="sbBucket" type="text" placeholder="studio-assets">
+<button class="btn wide" id="sbSaveBtn">💾 Simpan Konfigurasi Storage</button>
+<button class="btn wide" id="sbUploadBtn">☁ Upload Aset ke Supabase</button>
+<p class="note">Vercel Blob butuh token server, jadi tidak diupload langsung dari browser demi keamanan; gunakan Supabase Storage atau URL aset publik.</p>
 <footer>Kredit: Yusup Supyana (YZVKZV) &amp; Muse<br>Studio eksperimen personal.</footer>
 </aside>
 
@@ -138,6 +153,8 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
 <button class="btn primary wide" id="webmBtn">🎬 Rekam WebM</button>
 <p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser.</p>
+<button class="btn wide" id="serverRenderBtn">🖥 Siapkan Render Server MP4</button>
+<p class="note">Render server berjalan di GitHub Actions: unduh JSON proyek, simpan ke folder <b>projects/</b> di repo, lalu jalankan workflow <b>Render MP4</b> di tab Actions. Hasil MP4 diunduh dari Artifacts. Lihat RENDER-SERVER.md di repo.</p>
 </aside>
 
 <section class="panel" id="timeline">
@@ -151,6 +168,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'), wrap=$('stageWrap');
@@ -293,9 +311,19 @@ function makeLamp(color='#ffd94d'){const g=new THREE.Group();g.add(mesh(new THRE
 function makeFlower(color='#ec4899'){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.035,.05,.9,8),'#2f9e44',0,.45,0));for(let i=0;i<6;i++){const a=i/6*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(.18,14,10),color,Math.cos(a)*.25,.98,Math.sin(a)*.25))}g.add(mesh(new THREE.SphereGeometry(.17,16,12),'#ffd94d',0,1,0));return g}
 function makeFence(color='#a16207'){const g=new THREE.Group();for(let i=-2;i<=2;i++)g.add(mesh(new THREE.BoxGeometry(.16,1,.12),color,i*.55,.5,0));for(const y of [.32,.72])g.add(mesh(new THREE.BoxGeometry(2.5,.14,.1),color,0,y,.02));return g}
 function makeMountain(color='#64748b'){const g=new THREE.Group();const m=mesh(new THREE.ConeGeometry(2.2,3.4,5),color,0,1.7,0);g.add(m);const snow=mesh(new THREE.ConeGeometry(.75,1.15,5),'#ffffff',0,2.85,0);g.add(snow);return g}
-const makers={character:(c,d)=>makeCharacter(c,false,d),yusup:(c,d)=>makeYusup(c,d),cat:(c,d)=>makeCharacter(c,true,d),tree:makeTree,house:makeHouse,ball:makeBall,box:makeBox,star:makeStar,cloud:makeCloud,lamp:makeLamp,flower:makeFlower,fence:makeFence,mountain:makeMountain};
-const labels={character:'Karakter',yusup:'Yusup',cat:'Kucing',tree:'Pohon',house:'Rumah',ball:'Bola',box:'Kotak',star:'Bintang',cloud:'Awan',lamp:'Lampu',flower:'Bunga',fence:'Pagar',mountain:'Gunung'};
-const defaultColors={character:'#38bdf8',yusup:'#6b7280',cat:'#f59e0b',tree:'#2f9e44',house:'#f4d58d',ball:'#e63946',box:'#d4af37',star:'#ffd94d',cloud:'#ffffff',lamp:'#ffd94d',flower:'#ec4899',fence:'#a16207',mountain:'#64748b'};
+function makeImage(color='#d4af37',data={}){const g=new THREE.Group();g.add(mesh(new THREE.BoxGeometry(2.6,1.8,.08),'#171106',0,1.25,-.05));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshBasicMaterial({color}));m.position.set(0,1.25,.01);g.add(m);
+ const src=assetSrc(data.assetId);if(src)new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;m.material=new THREE.MeshBasicMaterial({map:t})});
+ g.add(mesh(new THREE.CylinderGeometry(.05,.07,1.1,8),'#7a4a21',0,.35,-.08));return g}
+function makeModel(color='#38bdf8',data={}){const g=new THREE.Group();const ph=mesh(new THREE.BoxGeometry(1.2,1.2,1.2),color,0,.6,0);g.add(ph);
+ const src=assetSrc(data.assetId);if(src)new GLTFLoader().load(src,gltf=>{g.remove(ph);const model=gltf.scene;
+  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  const k=2/Math.max(size.x,size.y,size.z,.001);model.scale.setScalar(k);
+  model.position.set(-center.x*k,-box.min.y*k,-center.z*k);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  g.add(model)},undefined,()=>{ph.material=mat('#ff7b72')});return g}
+const makers={image:makeImage,model:makeModel,character:(c,d)=>makeCharacter(c,false,d),yusup:(c,d)=>makeYusup(c,d),cat:(c,d)=>makeCharacter(c,true,d),tree:makeTree,house:makeHouse,ball:makeBall,box:makeBox,star:makeStar,cloud:makeCloud,lamp:makeLamp,flower:makeFlower,fence:makeFence,mountain:makeMountain};
+const labels={image:'Gambar',model:'Model 3D',character:'Karakter',yusup:'Yusup',cat:'Kucing',tree:'Pohon',house:'Rumah',ball:'Bola',box:'Kotak',star:'Bintang',cloud:'Awan',lamp:'Lampu',flower:'Bunga',fence:'Pagar',mountain:'Gunung'};
+const defaultColors={image:'#d4af37',model:'#38bdf8',character:'#38bdf8',yusup:'#6b7280',cat:'#f59e0b',tree:'#2f9e44',house:'#f4d58d',ball:'#e63946',box:'#d4af37',star:'#ffd94d',cloud:'#ffffff',lamp:'#ffd94d',flower:'#ec4899',fence:'#a16207',mountain:'#64748b'};
 
 let objects=[],selected=null,counter=0;
 const ring=new THREE.Mesh(new THREE.RingGeometry(.82,.92,48),new THREE.MeshBasicMaterial({color:'#ffd94d',side:THREE.DoubleSide,transparent:true,opacity:.95}));
@@ -305,7 +333,7 @@ function addObject(type,data={}){
  counter++;const color=data.color||defaultColors[type];
  const group=makers[type](color,data);
  const obj={id:data.id||('obj'+Date.now()+'-'+counter),type,name:data.name||(labels[type]+' '+counter),color,
-  anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],
+  assetId:data.assetId||null,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],
   baseY:type==='cloud'?3.4:0,group};
  group.position.set(data.x??(Math.random()*4-2),data.y??obj.baseY,data.z??(Math.random()*3-1));
  group.rotation.y=data.rotY||0;const s=data.scale||1;group.scale.setScalar(s);
@@ -314,14 +342,15 @@ function addObject(type,data={}){
  scene.add(group);objects.push(obj);select(obj);refreshList();return obj;
 }
 
-let project={version:2,title:'Petualangan Oyen',format:'9:16',scenes:[]};
+let project={version:3,title:'Petualangan Oyen',format:'9:16',assets:[],scenes:[]};
+let currentBgId=null,currentAudioId=null;const assetBlobs=new Map();const sceneAudio=new Audio();sceneAudio.loop=true;
 let sceneIndex=0,localTime=0;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function objectData(o){return {type:o.type,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
+function objectData(o){return {type:o.type,assetId:o.assetId||null,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
 function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
- sc.camera={view:$('cameraView').value,move:$('cameraMove').value};sc.objects=objects.map(objectData)}
+ sc.camera={view:$('cameraView').value,move:$('cameraMove').value};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
 function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;return clone(project)}
 function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
 function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
@@ -337,13 +366,13 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
  $('skyColor').value=sc.sky||'#87ceeb';$('groundColor').value=sc.ground||'#58a447';$('lightRange').value=sc.light??2.4;
  $('cameraView').value=sc.camera?.view||'front';$('cameraMove').value=sc.camera?.move||'none';
  (sc.objects||[]).forEach(o=>addObject(o.type,clone(o)));if(objects[0])select(objects[0]);
- applySceneSettings();refreshScenes();setCameraView($('cameraView').value);
+ currentBgId=sc.backgroundAssetId||null;currentAudioId=sc.audioAssetId||null;applyBackground();setupSceneAudio();applySceneSettings();refreshScenes();refreshAssets();setCameraView($('cameraView').value);
  if(globalT!==null)setTime(globalT,true)}
 function loadProject(p){
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
- project={version:2,title:p.title||'Animasi Saya',format:p.format||'9:16',scenes:clone(p.scenes)};
+ project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',assets:clone(p.assets||[]),scenes:clone(p.scenes)};
  $('formatSelect').value=project.format;applyFormat();loadScene(0,0)}
-function demo(){loadProject({version:2,title:'Petualangan Oyen',format:'9:16',scenes:[
+function demo(){loadProject({version:3,assets:[],title:'Petualangan Oyen',format:'9:16',scenes:[
  {name:'Bintang Jatuh',duration:5,title:'Petualangan Oyen',dialogue:'Oyen: Lihat! Bintang jatuh di sana!',sky:'#87ceeb',ground:'#58a447',light:2.4,camera:{view:'front',move:'zoom'},objects:[
   {type:'cat',name:'Oyen',color:'#f59e0b',anim:'walk',expression:'wow',outfit:'#dc2626',hair:'none',x:-2.6,y:0,z:.7,rotY:.4,scale:1.05,keyframes:[{t:0,x:-2.6,y:0,z:.7,rotY:.4,scale:1.05},{t:5,x:1.8,y:0,z:.2,rotY:.2,scale:1.05}]},
   {type:'house',name:'Rumah Emas',color:'#f4d58d',anim:'idle',x:-3.4,y:0,z:-2.4,rotY:.25,scale:1.15},
@@ -411,7 +440,7 @@ $('duplicateBtn').onclick=()=>{if(!selected)return;const o=selected;addObject(o.
 $('resetBtn').onclick=demo;
 
 function applySceneSettings(){
- scene.background.set($('skyColor').value);scene.fog.color.set($('skyColor').value);
+ if(!currentBgId){scene.background=new THREE.Color($('skyColor').value)}scene.fog.color.set($('skyColor').value);
  groundMat.color.set($('groundColor').value);sun.intensity=+$('lightRange').value;$('lightVal').textContent=(+$('lightRange').value).toFixed(1);
  $('titleOverlay').textContent=$('titleInput').value||'';
  $('dialogueOverlay').textContent=$('dialogueInput').value||'';$('dialogueOverlay').style.display=$('dialogueInput').value?'block':'none';
@@ -462,7 +491,7 @@ function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;co
  if(sc.camera?.move==='pan')base.x+=(-2+u*4);
  if(sc.camera?.move==='orbit'){const a=-.45+u*.9,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
  if(sc.camera?.move&&sc.camera.move!=='none'){camera.position.copy(base);controls.target.set(0,1.4,0);camera.lookAt(controls.target)}}
-$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0)};
+$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0);if(playing){sceneAudio.play().catch(()=>{})}else sceneAudio.pause()};
 $('scrub').oninput=e=>setTime(+e.target.value);
 
 function animateObjects(t){
@@ -527,7 +556,7 @@ $('webmBtn').onclick=async()=>{
   $('exportNote').textContent='WebM selesai dibuat dan diunduh.';$('webmBtn').disabled=false;$('webmBtn').textContent='🎬 Rekam WebM'};
  $('webmBtn').disabled=true;$('webmBtn').textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
  setTime(0);playing=true;$('playBtn').textContent='⏸ Jeda';rec.start(250);
- setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
+ setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
 };
 $('saveBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
@@ -537,6 +566,59 @@ $('saveBtn').onclick=()=>{
 $('loadBtn').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{loadProject(JSON.parse(await f.text()))}catch{alert('File proyek tidak valid.')}e.target.value=''};
+
+// ===== Panel Aset & Storage =====
+function assetKind(f){const n=(f.name||'').toLowerCase();if(f.type?.startsWith('image/'))return 'image';if(f.type?.startsWith('audio/'))return 'audio';if(n.endsWith('.glb')||n.endsWith('.gltf'))return 'model';return 'file'}
+function findAsset(id){return (project.assets||[]).find(a=>a.id===id)}
+function assetSrc(id){const a=findAsset(id);if(!a)return null;return a.url||a.dataUrl||assetBlobs.get(id)||null}
+function applyBackground(){const src=assetSrc(currentBgId);
+ if(src&&findAsset(currentBgId)?.kind==='image'){new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;scene.background=t})}
+ else{currentBgId=null;scene.background=new THREE.Color($('skyColor').value)}}
+function setupSceneAudio(){const src=assetSrc(currentAudioId);
+ if(src&&findAsset(currentAudioId)?.kind==='audio'){if(sceneAudio.src!==src){sceneAudio.src=src;sceneAudio.currentTime=0}if(playing)sceneAudio.play().catch(()=>{})}
+ else{currentAudioId=null;sceneAudio.pause();sceneAudio.removeAttribute('src')}}
+function refreshAssets(){const list=$('assetList');if(!list)return;list.innerHTML='';
+ for(const a of project.assets||[]){const d=document.createElement('div');d.className='asset';
+  const status=a.url?'Online':(a.dataUrl?'Tertanam di JSON':'Sesi ini saja');
+  d.innerHTML=`<b>${a.kind==='image'?'🖼':a.kind==='audio'?'🎵':'🧊'} ${a.name}</b><small>${a.kind} • ${(a.size/1024).toFixed(0)} KB • ${status}</small>`;
+  const grid=document.createElement('div');grid.className='grid';
+  const mk=(label,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;grid.appendChild(b)};
+  if(a.kind==='image'){mk('🌅 Jadi Latar',()=>{currentBgId=a.id;captureScene();applyBackground();$('assetNote').textContent=a.name+' jadi latar adegan ini.'});
+   mk('🖼 Jadi Properti',()=>addObject('image',{assetId:a.id,name:a.name.replace(/\.[^.]+$/,''),x:0,z:.5}))}
+  if(a.kind==='audio')mk('🎵 Audio Adegan',()=>{currentAudioId=a.id;captureScene();setupSceneAudio();$('assetNote').textContent=a.name+' diputar saat adegan ini berjalan (tekan Putar).'});
+  if(a.kind==='model')mk('🧊 Masukkan Model',()=>addObject('model',{assetId:a.id,name:a.name.replace(/\.[^.]+$/,''),x:0,z:.5}));
+  mk('🗑 Hapus',()=>{project.assets=project.assets.filter(x=>x.id!==a.id);assetBlobs.delete(a.id);
+   if(currentBgId===a.id){currentBgId=null;applyBackground()}if(currentAudioId===a.id){currentAudioId=null;setupSceneAudio()}refreshAssets()});
+  d.appendChild(grid);list.appendChild(d)}
+ if(!(project.assets||[]).length)$('assetNote').textContent='Belum ada aset. Gambar bisa jadi latar/properti, audio diputar per adegan, GLB/GLTF jadi objek 3D.'}
+$('assetUploadBtn').onclick=()=>$('assetInput').click();
+$('assetInput').onchange=async e=>{for(const f of e.target.files){const kind=assetKind(f);
+  if(kind==='file'){$('assetNote').textContent=f.name+' tidak didukung. Pakai gambar, audio, GLB, atau GLTF.';continue}
+  const a={id:'asset'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:f.name,kind,mime:f.type,size:f.size,storage:'local'};
+  assetBlobs.set(a.id,URL.createObjectURL(f));
+  if(f.size<=3*1024*1024){a.dataUrl=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}
+  else $('assetNote').textContent=f.name+' lebih dari 3 MB: hanya sesi ini. Upload ke Supabase Storage agar permanen.';
+  project.assets.push(a)}
+ refreshAssets();e.target.value=''};
+const sbCfg=()=>JSON.parse(localStorage.getItem('studio-animasi-3d-storage')||'{}');
+(()=>{const c=sbCfg();$('sbUrl').value=c.url||'';$('sbAnon').value=c.anon||'';$('sbBucket').value=c.bucket||''})();
+$('sbSaveBtn').onclick=()=>{localStorage.setItem('studio-animasi-3d-storage',JSON.stringify({url:$('sbUrl').value.trim().replace(/\/$/,''),anon:$('sbAnon').value.trim(),bucket:$('sbBucket').value.trim()}));
+ $('assetNote').textContent='Konfigurasi storage tersimpan di browser ini saja.'};
+$('sbUploadBtn').onclick=async()=>{const c=sbCfg();
+ if(!c.url||!c.anon||!c.bucket){$('assetNote').textContent='Isi URL Supabase, anon key, dan bucket dulu, lalu simpan konfigurasi.';return}
+ let ok=0;for(const a of project.assets||[]){if(a.url)continue;
+  try{const src=assetSrc(a.id);if(!src)continue;const blob=await(await fetch(src)).blob();
+   const path='studio/'+a.id+'-'+a.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const res=await fetch(`${c.url}/storage/v1/object/${c.bucket}/${path}`,{method:'POST',
+    headers:{apikey:c.anon,Authorization:'Bearer '+c.anon,'Content-Type':a.mime||blob.type||'application/octet-stream','x-upsert':'true'},body:blob});
+   if(!res.ok)throw new Error(res.status);
+   a.url=`${c.url}/storage/v1/object/public/${c.bucket}/${path}`;a.storage='supabase';delete a.dataUrl;ok++}
+  catch(err){$('assetNote').textContent='Upload '+a.name+' gagal ('+err.message+'). Cek bucket ada dan policy mengizinkan upload dengan anon key.'}}
+ refreshAssets();if(ok)$('assetNote').textContent=ok+' aset terupload ke Supabase Storage dan URL-nya tersimpan di proyek.'};
+$('serverRenderBtn').onclick=()=>{const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
+ download(URL.createObjectURL(blob),'proyek-render-server.json');
+ $('exportNote').textContent='JSON terunduh. Simpan ke folder projects/ di repo studio-animasi-3d, lalu jalankan workflow Render MP4 di tab Actions GitHub.';
+ window.open('https://github.com/yzvkzv/studio-animasi-3d/actions','_blank')};
 
 demo();applySceneSettings();setTime(0);
 </script>

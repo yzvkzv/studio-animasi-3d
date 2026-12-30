@@ -36,3 +36,11 @@ Lalu buka `http://localhost:8000`.
 ## Kredit
 
 Yusup Supyana (YZVKZV) & Muse
+
+## v3 — Panel Aset & Render Server
+
+- **Panel Aset**: upload gambar/audio/model GLB-GLTF dari perangkat; gambar jadi latar/properti, audio per adegan, model jadi objek 3D. Aset ≤3 MB tertanam di JSON proyek.
+- **Storage online opsional**: upload aset ke bucket Supabase Storage milik sendiri (anon key + policy; jangan service_role). GitHub Pages statis tidak bisa menerima upload.
+- **Render server MP4**: workflow GitHub Actions `Render MP4` merender project JSON di `projects/` menjadi MP4 artifact memakai `tools/render.py` (Pillow + ffmpeg), termasuk judul/dialog terbakar dan audio per adegan.
+
+Detail lengkap: [RENDER-SERVER.md](RENDER-SERVER.md)
