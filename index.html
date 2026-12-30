@@ -3101,11 +3101,11 @@ function promptToProject(raw){
 function buildNarrativeBeatPlan(raw){
  const source=String(raw||'').trim();
  if(!source)return {normalized:source,beats:[],warnings:['Prompt kosong.']};
- // Prompt dengan nomor adegan eksplisit adalah kontrak pengguna; jangan ditulis ulang.
+ // Adegan bernomor eksplisit tidak boleh ditulis ulang.
  if(/(?:^|[\\n.!?]\\s*)(?:adegan|shot|scene)\\s*\\d{1,2}\\s*[:.\\-) ]/i.test(source))
   return {normalized:source,beats:[],warnings:[],preserved_explicit_scenes:true};
  const sentences=source.replace(/\\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[source];
- const beats=[];let previousSubjects=[];const warnings=[];
+ const beats=[];let previousSubjects=[];
  for(const rawSentence of sentences){
   const sentence=rawSentence.trim();if(!sentence)continue;
   const clauses=sentence.split(/\\s+(?:lalu|kemudian|setelah itu|sesudah itu|berikutnya|tak lama kemudian|sementara itu)\\s+/i).map(x=>x.trim()).filter(Boolean);
@@ -3114,41 +3114,17 @@ function buildNarrativeBeatPlan(raw){
    if(!clause)continue;
    const detected=smartSubjectsIn(clause);
    if(detected.length)previousSubjects=detected;
-   else if(j>0&&previousSubjects.length&&detectActions(clause).length){
+   else if(j>0&&previousSubjects.length&&detectActions(clause).length)
     clause=previousSubjects.map(x=>x.name).join(' dan ')+' '+clause.replace(/^(?:dia|ia|mereka)\\s+/i,'');
-   }
-   const actions=detectActions(clause);
-   // Beberapa aksi eksplisit dalam satu klausa juga menjadi beat berurutan,
-   // selama penghubungnya jelas; jangan memecah frasa objek/tujuan biasa.
-   if(actions.length>1){
-    const matches=[...clause.matchAll(/\\b(?:'+ACTION_LIBRARY.flatMap(a=>a.verbs).sort((a,b)=>b.length-a.length).map(v=>v.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\// ===== END PROMPT QUALITY GUARD v7.3 =====')).join('|')+')\\b/gi)];
-    if(matches.length>1){
-     for(let k=0;k<matches.length;k++){
-      const start=k===0?0:matches[k].index;
-      const end=k+1<matches.length?matches[k+1].index:clause.length;
-      let part=clause.slice(start,end).trim();
-      if(k>0&&previousSubjects.length&&!smartSubjectsIn(part).length)
-       part=previousSubjects.map(x=>x.name).join(' dan ')+' '+part;
-      if(part.length>5)beats.push(part);
-     }
-     continue;
-    }
-   }
    beats.push(clause);
   }
  }
- // Kalimat non-aksi pendek tetap dipertahankan; gabungkan hanya jika beat terlalu banyak.
- const compact=[];
- for(const beat of beats){
-  const last=compact[compact.length-1];
-  if(last&&compact.length>=12){compact[11]+=' '+beat;continue}
-  compact.push(beat);
- }
+ const compact=beats.slice(0,12);
+ if(beats.length>12)compact[11]=beats.slice(11).join(' ');
  if(!compact.length)compact.push(source);
- if(compact.length===1&&!detectActions(compact[0]).length&&sentences.length>3)
-  warnings.push('Cerita tidak memiliki aksi yang dikenali; adegan dipertahankan berdasarkan urutan teks.');
  return {normalized:compact.map((x,i)=>'Adegan '+(i+1)+': '+x).join('\\n'),
-  beats:compact,warnings,preserved_explicit_scenes:false};
+  beats:compact,warnings:beats.length>12?['Lebih dari 12 beat terdeteksi; beat sisanya digabung ke adegan terakhir.']:[],
+  preserved_explicit_scenes:false};
 }
 const promptToProject_v73=promptToProject;
 function promptToProject(raw){
