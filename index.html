@@ -1429,7 +1429,7 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
 function loadProject(p){
  if(!p.scenes&&p.schema==='studio-animasi-3d/screenplay@1'){p={version:3,title:p.title,format:p.format,scenes:p.shots.map(sh=>({name:sh.name,duration:sh.duration_sec,title:sh.title,dialogue:sh.dialogue,sky:sh.sky,ground:sh.ground,light:2.4,camera:sh.camera,objects:sh.objects}))}}
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
- project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),smartControl:clone(p.smartControl||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
+ project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),smartControl:clone(p.smartControl||null),qualityReport:clone(p.qualityReport||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
  showStoryboard(project.storyboard);
  const lo=$('logoOverlay');if(lo){if(project.logo){lo.src=project.logo;lo.style.display='block'}else lo.style.display='none'}if($('renderMode'))$('renderMode').value=project.renderMode;
  $('formatSelect').value=project.format;applyFormat();loadScene(0,0);wireSceneLock();ensureSceneLock();renderSceneLockUI()}
@@ -3055,6 +3055,7 @@ function promptToProject(raw){
   ctl.validation=validateSmartControl(proj.scenes,ctl);
   ctl.warnings=[...(ctl.warnings||[]),...warnings];
  }
+ proj.storyboard=buildStoryboard(proj.title,proj.scenes,false);
  proj.qualityReport={
   schema:'studio-animasi-3d/quality-report@1',
   ok:!warnings.length&&(!ctl?.validation||ctl.validation.ok),
