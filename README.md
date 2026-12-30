@@ -65,3 +65,7 @@ Alur kerja kini bernomor jelas: **1 Buat Adegan → 2 Karakter & Properti →
 atas melompat ke bagian terkait. Di HP viewport tampil pertama, tombol/input
 minimal sekitar 48 px, panel mengalir ke bawah tanpa menutupi layar, dan
 timeline Putar/scrub tetap menempel di bawah agar mudah dijangkau.
+
+
+## Katalog benda Prompt Otomatis
+Prompt mengikuti benda yang disebut: balon udara, kendaraan, tempat, hewan, makanan, alat, langit, dan planet. Benda yang belum tersedia tampil sebagai placeholder berlabel dan dicatat di `missingAssets`, tidak diganti benda lain diam-diam.

@@ -133,3 +133,7 @@ sendiri di Panel Aset.
 Panel Prompt Otomatis adalah generator aturan lokal di browser (bukan AI
 cloud, tanpa API berbayar): kata kunci ide diubah jadi adegan, karakter/
 properti, dialog, animasi, kamera, dan TTS. Hasilnya bebas diedit.
+
+
+## Katalog benda Prompt Otomatis
+Prompt mengikuti benda yang disebut: balon udara, kendaraan, tempat, hewan, makanan, alat, langit, dan planet. Benda yang belum tersedia tampil sebagai placeholder berlabel dan dicatat di `missingAssets`, tidak diganti benda lain diam-diam.

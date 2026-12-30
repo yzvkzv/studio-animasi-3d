@@ -59,7 +59,15 @@ def scene_audio_tracks(proj, tmp):
 
 
 KNOWN_TYPES={"character","yusup","cat","tree","house","ball","box","star","cloud",
- "lamp","flower","fence","mountain","image","model","saturn","earth","jupiter"}
+ "lamp","flower","fence","mountain","balloon","image","model","saturn","earth","jupiter",
+ "plane","ship","boat","train","car","motorcycle","bicycle","rocket","bus","truck","helicopter","submarine",
+ "city","village","market","school","kitchen","office","forest","sea","river","lake","beach","bridge","castle",
+ "mosque","church","hospital","station","airport","farm","garden","volcano","waterfall","island","dog","bird",
+ "fish","elephant","lion","tiger","monkey","rabbit","chicken","duck","cow","horse","turtle","frog","butterfly",
+ "bee","snake","bear","panda","owl","shark","whale","dinosaur","robot","apple","banana","cake","pizza","burger",
+ "rice","coffee","tea","egg","bread","phone","computer","camera","book","pencil","chair","table","umbrella",
+ "key","clock","guitar","piano","tv","fridge","fan","stove","microscope","telescope","sun","moon","rainbow",
+ "fire","wind","missing"}
 
 def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)

@@ -185,6 +185,243 @@ def draw_face(d, cx, hy, s, obj, t, speaking):
         if expr == 'excited':
             d.pieslice([cx - 14*s, my - 8*s, cx + 14*s, my + 16*s], 0, 180, fill=(150, 60, 60))
 
+
+CATALOG_TYPES={'plane','ship','boat','train','car','motorcycle','bicycle','rocket','bus','truck','helicopter','submarine',
+ 'city','village','market','school','kitchen','office','forest','sea','river','lake','beach','bridge','castle','mosque',
+ 'church','hospital','station','airport','farm','garden','volcano','waterfall','island','dog','bird','fish','elephant',
+ 'lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','butterfly','bee','snake','bear','panda',
+ 'owl','shark','whale','dinosaur','robot','apple','banana','cake','pizza','burger','rice','coffee','tea','egg','bread',
+ 'phone','computer','camera','book','pencil','chair','table','umbrella','key','clock','guitar','piano','tv','fridge',
+ 'fan','stove','microscope','telescope','sun','moon','rainbow','fire','wind'}
+def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
+    # bentuk prosedural sederhana yang mengikuti benda prompt + label nama
+    bob=math.sin(t*2+ph)*5*s
+    if typ in ('car','bus','truck','train'):
+        length=(250 if typ=='train' else 210)*s; h=(105 if typ!='car' else 72)*s
+        rrect(d,[cx-length/2,base-h-38*s,cx+length/2,base-38*s],radius=int(18*s),fill=col)
+        rrect(d,[cx-length*.28,base-h-92*s,cx+length*.28,base-h-30*s],radius=int(14*s),fill=(186,230,253))
+        for x in (-length*.34,length*.34):
+            d.ellipse([cx+x-30*s,base-62*s,cx+x+30*s,base-2*s],fill=(17,24,39))
+            d.ellipse([cx+x-12*s,base-44*s,cx+x+12*s,base-20*s],fill=(203,213,225))
+    elif typ in ('motorcycle','bicycle'):
+        for x in (-78,78):
+            d.ellipse([cx+(x-42)*s,base-86*s,cx+(x+42)*s,base-2*s],outline=(17,24,39),width=max(3,int(8*s)))
+        d.line([cx-78*s,base-44*s,cx,base-105*s,cx+78*s,base-44*s],fill=col,width=max(3,int(9*s)),joint='curve')
+        d.line([cx-28*s,base-118*s,cx+28*s,base-118*s],fill=(17,24,39),width=max(3,int(10*s)))
+    elif typ in ('plane','helicopter','rocket'):
+        cy=base-185*s+bob
+        if typ=='rocket':
+            d.rounded_rectangle([cx-48*s,cy-105*s,cx+48*s,cy+105*s],radius=int(42*s),fill=col)
+            d.polygon([(cx-48*s,cy-88*s),(cx+48*s,cy-88*s),(cx,cy-178*s)],fill=(220,38,38))
+            d.ellipse([cx-24*s,cy-58*s,cx+24*s,cy-10*s],fill=(56,189,248),outline=(51,65,85),width=max(2,int(4*s)))
+            for sx in (-1,1):d.polygon([(cx+sx*42*s,cy+55*s),(cx+sx*92*s,cy+125*s),(cx+sx*38*s,cy+118*s)],fill=(220,38,38))
+            d.polygon([(cx-28*s,cy+112*s),(cx+28*s,cy+112*s),(cx,cy+185*s+math.sin(t*10)*12*s)],fill=(249,115,22))
+        else:
+            d.ellipse([cx-145*s,cy-48*s,cx+145*s,cy+48*s],fill=col)
+            d.polygon([(cx-20*s,cy),(cx+55*s,cy-95*s),(cx+95*s,cy)],fill=(37,99,235))
+            d.polygon([(cx-125*s,cy-8*s),(cx-175*s,cy-82*s),(cx-95*s,cy-18*s)],fill=(220,38,38))
+            for i in range(5):d.ellipse([cx+(-55+i*34)*s,cy-22*s,cx+(-35+i*34)*s,cy-2*s],fill=(186,230,253))
+            if typ=='helicopter':
+                d.line([cx-150*s,cy-72*s,cx+150*s,cy-72*s],fill=(17,24,39),width=max(3,int(7*s)))
+    elif typ in ('ship','boat','submarine'):
+        cy=base-55*s+bob
+        d.polygon([(cx-150*s,cy),(cx+150*s,cy),(cx+105*s,cy+62*s),(cx-105*s,cy+62*s)],fill=col)
+        if typ=='boat':
+            d.line([cx,cy,cx,cy-175*s],fill=(124,74,33),width=max(3,int(7*s)))
+            d.polygon([(cx+8*s,cy-168*s),(cx+8*s,cy-18*s),(cx+105*s,cy-18*s)],fill=(248,250,252))
+        else:
+            rrect(d,[cx-72*s,cy-82*s,cx+72*s,cy],radius=int(12*s),fill=(248,250,252))
+            d.rectangle([cx+38*s,cy-132*s,cx+72*s,cy-72*s],fill=(17,24,39))
+        for k in range(3):
+            ru=((t*.5+k/3)%1);rw=(55+ru*130)*s
+            d.arc([cx-rw,cy+48*s-rw*.14,cx+rw,cy+48*s+rw*.14],0,180,fill=(255,255,255,int(150*(1-ru))),width=max(2,int(4*s)))
+    elif typ in ('city','office','hospital','airport','station','school','kitchen','castle','mosque','church','village','market','farm'):
+        heights=[150,235,185,275] if typ=='city' else [165,205,165]
+        for i,h in enumerate(heights):
+            x=cx+(i-(len(heights)-1)/2)*92*s
+            d.rectangle([x-42*s,base-h*s,x+42*s,base],fill=col if i%2==0 else mix(col,(255,255,255),.25))
+            d.polygon([(x-52*s,base-h*s),(x+52*s,base-h*s),(x,base-(h+52)*s)],fill=(185,28,28) if typ in ('village','market','farm','school') else (71,85,105))
+            for yy in range(35,int(h)-25,48):
+                d.rectangle([x-24*s,base-(yy+24)*s,x+24*s,base-yy*s],fill=(186,230,253))
+        if typ=='hospital':
+            d.rectangle([cx-10*s,base-150*s,cx+10*s,base-82*s],fill=(220,38,38))
+            d.rectangle([cx-34*s,base-126*s,cx+34*s,base-106*s],fill=(220,38,38))
+        if typ in ('mosque','church'):
+            d.rectangle([cx+128*s,base-255*s,cx+158*s,base],fill=col)
+            d.polygon([(cx+118*s,base-255*s),(cx+168*s,base-255*s),(cx+143*s,base-315*s)],fill=(5,150,105))
+    elif typ in ('forest','garden'):
+        for i in range(7):
+            x=cx+(-150+(i%4)*100)*s; y=base-(0 if i<4 else 18)*s
+            d.rectangle([x-9*s,y-82*s,x+9*s,y],fill=(124,74,33))
+            d.ellipse([x-55*s,y-185*s,x+55*s,y-72*s],fill=(22,163,74) if i%2 else (34,197,94))
+    elif typ in ('sea','river','lake','beach','island','waterfall','volcano','bridge'):
+        if typ=='bridge':
+            d.rectangle([cx-185*s,base-112*s,cx+185*s,base-88*s],fill=col)
+            for x in (-145,145):d.rectangle([cx+(x-18)*s,base-205*s,cx+(x+18)*s,base],fill=(87,83,78))
+            for i in range(-3,4):d.line([cx+i*48*s,base-112*s,cx+i*48*s,base-165*s],fill=(212,175,55),width=max(2,int(4*s)))
+        elif typ=='volcano':
+            d.polygon([(cx-165*s,base),(cx+165*s,base),(cx,base-285*s)],fill=col)
+            d.ellipse([cx-42*s,base-300*s,cx+42*s,base-262*s],fill=(249,115,22))
+            d.ellipse([cx+18*s,base-355*s,cx+82*s,base-300*s],fill=(120,113,108,180))
+        else:
+            d.ellipse([cx-205*s,base-72*s,cx+205*s,base+28*s],fill=col)
+            for k in range(4):
+                ru=((t*.45+k/4)%1);rw=(45+ru*155)*s
+                d.ellipse([cx-rw,base-28*s-rw*.13,cx+rw,base-28*s+rw*.13],outline=(255,255,255,int(150*(1-ru))),width=max(2,int(4*s)))
+            if typ in ('beach','island'):
+                d.ellipse([cx-150*s,base-58*s,cx+150*s,base+8*s],fill=(253,230,138))
+                d.line([cx+55*s,base-35*s,cx+78*s,base-170*s],fill=(146,64,14),width=max(3,int(9*s)))
+                for i in range(6):
+                    a=i/6*math.pi*2;d.line([cx+78*s,base-170*s,cx+(78+math.cos(a)*82)*s,base-(170+abs(math.sin(a))*42)*s],fill=(22,163,74),width=max(3,int(8*s)))
+            if typ=='waterfall':
+                d.rectangle([cx-38*s,base-285*s,cx+38*s,base-35*s],fill=(125,211,252,210))
+    elif typ in ('fish','shark','whale'):
+        cy=base-105*s+bob
+        d.ellipse([cx-125*s,cy-58*s,cx+125*s,cy+58*s],fill=col)
+        d.polygon([(cx-112*s,cy),(cx-185*s,cy-68*s),(cx-185*s,cy+68*s)],fill=mix(col,(0,0,0),.18))
+        d.ellipse([cx+72*s,cy-24*s,cx+92*s,cy-4*s],fill=(17,24,39))
+        d.arc([cx+55*s,cy-8*s,cx+112*s,cy+38*s],15,120,fill=(17,24,39),width=max(2,int(4*s)))
+    elif typ=='snake':
+        pts=[(cx+(-145+i*34)*s,base-(42+math.sin(i*1.25+t*3)*28)*s) for i in range(9)]
+        d.line(pts,fill=col,width=max(5,int(28*s)),joint='curve')
+        d.ellipse([pts[-1][0]-28*s,pts[-1][1]-28*s,pts[-1][0]+34*s,pts[-1][1]+28*s],fill=col)
+    elif typ in ('bird','owl','butterfly','bee'):
+        cy=base-150*s+bob; flap=math.sin(t*8+ph)*28*s
+        for sx in (-1,1):
+            d.ellipse([cx+sx*18*s-(95*s if sx<0 else 0),cy-58*s-flap,cx+sx*18*s+(95*s if sx>0 else 0),cy+42*s-flap*.3],fill=col if typ!='bee' else (224,242,254,220))
+        d.ellipse([cx-42*s,cy-58*s,cx+42*s,cy+68*s],fill=col)
+        d.polygon([(cx-14*s,cy-18*s),(cx+14*s,cy-18*s),(cx,cy+18*s)],fill=(245,158,11))
+        for sx in (-1,1):d.ellipse([cx+sx*20*s-7*s,cy-38*s,cx+sx*20*s+7*s,cy-24*s],fill=(17,24,39))
+    elif typ in ('dog','elephant','lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','bear','panda','dinosaur','robot'):
+        walk=math.sin(t*6+ph)*10*s if obj.get('anim')=='walk' else 0
+        d.ellipse([cx-105*s,base-165*s,cx+82*s,base-58*s],fill=col)
+        d.ellipse([cx+58*s,base-205*s,cx+142*s,base-112*s],fill=col)
+        for x in (-72,48):
+            d.line([cx+x*s,base-72*s,cx+(x+walk/s)*s,base],fill=mix(col,(0,0,0),.2),width=max(4,int(18*s)))
+        d.line([cx-100*s,base-135*s,cx-155*s,base-190*s+math.sin(t*4+ph)*12*s],fill=col,width=max(3,int(12*s)))
+        for sx in (-1,1):
+            d.polygon([(cx+(82+sx*24)*s,base-190*s),(cx+(96+sx*24)*s,base-242*s),(cx+(112+sx*24)*s,base-190*s)],fill=col)
+            d.ellipse([cx+(92+sx*24)*s,base-176*s,cx+(104+sx*24)*s,base-164*s],fill=(17,24,39))
+        if typ=='elephant':
+            d.line([cx+132*s,base-145*s,cx+165*s,base-58*s],fill=col,width=max(5,int(26*s)))
+            d.ellipse([cx+42*s,base-205*s,cx+102*s,base-105*s],fill=(203,213,225))
+        if typ=='lion':d.ellipse([cx+42*s,base-228*s,cx+158*s,base-92*s],outline=(146,64,14),width=max(6,int(28*s)))
+        if typ=='rabbit':
+            for sx in (-1,1):d.ellipse([cx+(78+sx*24)*s,base-300*s,cx+(104+sx*24)*s,base-188*s],fill=(248,250,252))
+        if typ=='turtle':d.ellipse([cx-112*s,base-178*s,cx+92*s,base-52*s],fill=(22,101,52),outline=(20,83,45),width=max(3,int(6*s)))
+        if typ=='dinosaur':
+            for i in range(5):d.polygon([(cx+(-82+i*38)*s,base-158*s),(cx+(-62+i*38)*s,base-205*s),(cx+(-42+i*38)*s,base-158*s)],fill=(54,83,20))
+        if typ=='robot':
+            d.rectangle([cx+52*s,base-218*s,cx+148*s,base-118*s],fill=(203,213,225),outline=(71,85,105),width=max(2,int(5*s)))
+            d.line([cx+100*s,base-218*s,cx+100*s,base-268*s],fill=(51,65,85),width=max(3,int(6*s)))
+            d.ellipse([cx+88*s,base-292*s,cx+112*s,base-268*s],fill=(239,68,68))
+    elif typ in ('apple','egg','banana','cake','pizza','burger','rice','coffee','tea','bread'):
+        cy=base-92*s
+        if typ in ('apple','egg'):
+            d.ellipse([cx-68*s,cy-82*s,cx+68*s,cy+82*s],fill=col)
+            d.ellipse([cx-42*s,cy-58*s,cx-12*s,cy-18*s],fill=(255,255,255,90))
+            if typ=='apple':
+                d.line([cx,cy-78*s,cx+10*s,cy-118*s],fill=(124,74,33),width=max(3,int(7*s)))
+                d.ellipse([cx+8*s,cy-128*s,cx+62*s,cy-92*s],fill=(34,197,94))
+        elif typ=='banana':
+            d.arc([cx-105*s,cy-105*s,cx+105*s,cy+105*s],15,205,fill=col,width=max(8,int(34*s)))
+        elif typ=='pizza':
+            d.ellipse([cx-112*s,cy-58*s,cx+112*s,cy+58*s],fill=(245,158,11),outline=(180,83,9),width=max(3,int(8*s)))
+            for i in range(8):d.ellipse([cx+math.cos(i*2.4)*62*s-17*s,cy+math.sin(i*2.4)*30*s-12*s,cx+math.cos(i*2.4)*62*s+17*s,cy+math.sin(i*2.4)*30*s+12*s],fill=(220,38,38))
+        elif typ in ('coffee','tea'):
+            rrect(d,[cx-62*s,cy-52*s,cx+62*s,cy+72*s],radius=int(14*s),fill=(248,250,252))
+            d.ellipse([cx-56*s,cy-62*s,cx+56*s,cy-28*s],fill=col)
+            d.arc([cx+42*s,cy-28*s,cx+112*s,cy+48*s],-75,75,fill=(248,250,252),width=max(4,int(12*s)))
+            for sx in (-28,22):
+                pts=[(cx+sx*s+math.sin(t*3+i)*8*s,cy-(82+i*24)*s) for i in range(4)]
+                d.line(pts,fill=(255,255,255,150),width=max(2,int(5*s)))
+        else:
+            for i,c in enumerate([col,(248,250,252),col]):
+                d.ellipse([cx-(96-i*12)*s,cy-(58-i*38)*s,cx+(96-i*12)*s,cy+(22-i*38)*s],fill=c)
+            if typ=='cake':
+                for i in range(5):d.ellipse([cx+math.cos(i*1.25)*52*s-14*s,cy-112*s,cx+math.cos(i*1.25)*52*s+14*s,cy-84*s],fill=(220,38,38))
+    elif typ in ('sun','moon','rainbow','fire','wind'):
+        cy=base-190*s+bob
+        if typ=='sun':
+            for i in range(12):
+                a=i/12*math.pi*2
+                d.line([cx+math.cos(a)*92*s,cy+math.sin(a)*92*s,cx+math.cos(a)*138*s,cy+math.sin(a)*138*s],fill=(245,158,11),width=max(4,int(12*s)))
+            d.ellipse([cx-82*s,cy-82*s,cx+82*s,cy+82*s],fill=col)
+        elif typ=='moon':
+            d.ellipse([cx-82*s,cy-82*s,cx+82*s,cy+82*s],fill=col)
+            d.ellipse([cx-28*s,cy-96*s,cx+118*s,cy+68*s],fill=(135,206,235))
+        elif typ=='rainbow':
+            for i,c in enumerate([(239,68,68),(249,115,22),(250,204,21),(34,197,94),(59,130,246),(139,92,246)]):
+                r=(178-i*20)*s;d.arc([cx-r,base-r,cx+r,base+r],180,360,fill=c,width=max(5,int(17*s)))
+        elif typ=='fire':
+            for i in range(5):
+                x=cx+(i-2)*34*s;h=(150-abs(i-2)*24+math.sin(t*9+i)*18)*s
+                d.polygon([(x-34*s,base),(x+34*s,base),(x,base-h)],fill=(249,115,22) if i%2==0 else (250,204,21))
+        else:
+            for i in range(4):
+                y=base-(90+i*48)*s;off=math.sin(t*3+i)*24*s
+                d.arc([cx-130*s+off,y-42*s,cx+130*s+off,y+42*s],180,350,fill=(186,230,253,210),width=max(3,int(9*s)))
+    else: # alat
+        cy=base-105*s
+        if typ in ('phone','book','tv','computer'):
+            w=(72 if typ=='phone' else 105 if typ=='book' else 190)*s
+            h=(150 if typ=='phone' else 135 if typ=='book' else 118)*s
+            rrect(d,[cx-w/2,cy-h/2,cx+w/2,cy+h/2],radius=int(12*s),fill=col)
+            d.rectangle([cx-w*.38,cy-h*.36,cx+w*.38,cy+h*.3],fill=(186,230,253))
+            if typ=='computer':d.rectangle([cx-82*s,base-38*s,cx+82*s,base-18*s],fill=(71,85,105))
+        elif typ=='camera':
+            rrect(d,[cx-92*s,cy-58*s,cx+92*s,cy+58*s],radius=int(16*s),fill=col)
+            d.ellipse([cx-42*s,cy-42*s,cx+42*s,cy+42*s],fill=(56,189,248),outline=(248,250,252),width=max(3,int(7*s)))
+        elif typ=='pencil':
+            d.line([cx-82*s,base-28*s,cx+62*s,base-178*s],fill=col,width=max(8,int(34*s)))
+            d.polygon([(cx+48*s,base-164*s),(cx+96*s,base-205*s),(cx+78*s,base-142*s)],fill=(253,230,138))
+        elif typ in ('chair','table'):
+            y=base-(88 if typ=='chair' else 122)*s
+            d.rectangle([cx-92*s,y,cx+92*s,y+20*s],fill=col)
+            for x in (-72,72):d.line([cx+x*s,y+18*s,cx+x*s,base],fill=(124,74,33),width=max(4,int(13*s)))
+            if typ=='chair':d.rectangle([cx-82*s,y-112*s,cx+82*s,y],fill=col)
+        elif typ=='umbrella':
+            d.pieslice([cx-135*s,cy-105*s,cx+135*s,cy+105*s],180,360,fill=col)
+            d.line([cx,cy,cx,base],fill=(55,65,81),width=max(3,int(8*s)))
+            d.arc([cx,base-48*s,cx+58*s,base+8*s],0,180,fill=(55,65,81),width=max(3,int(8*s)))
+        elif typ=='key':
+            d.ellipse([cx-118*s,cy-58*s,cx-18*s,cy+58*s],outline=col,width=max(6,int(18*s)))
+            d.line([cx-22*s,cy,cx+128*s,cy],fill=col,width=max(6,int(18*s)))
+            d.line([cx+92*s,cy,cx+92*s,cy+58*s],fill=col,width=max(5,int(15*s)))
+        elif typ=='clock':
+            d.ellipse([cx-88*s,cy-88*s,cx+88*s,cy+88*s],fill=col,outline=(51,65,85),width=max(4,int(10*s)))
+            d.line([cx,cy,cx,cy-58*s],fill=(17,24,39),width=max(4,int(10*s)))
+            d.line([cx,cy,cx+48*s,cy+18*s],fill=(17,24,39),width=max(4,int(10*s)))
+        elif typ=='guitar':
+            d.ellipse([cx-105*s,base-165*s,cx+25*s,base-18*s],fill=col)
+            d.line([cx-18*s,base-128*s,cx+128*s,base-238*s],fill=(124,74,33),width=max(6,int(24*s)))
+            d.ellipse([cx-68*s,base-122*s,cx-12*s,base-66*s],fill=(17,24,39))
+        elif typ=='piano':
+            d.rectangle([cx-125*s,base-145*s,cx+125*s,base-28*s],fill=col)
+            d.rectangle([cx-112*s,base-112*s,cx+112*s,base-72*s],fill=(248,250,252))
+            for i in range(10):d.rectangle([cx+(-92+i*20)*s,base-112*s,cx+(-80+i*20)*s,base-82*s],fill=(17,24,39))
+        elif typ in ('fridge','stove'):
+            rrect(d,[cx-68*s,base-238*s,cx+68*s,base],radius=int(14*s),fill=col,outline=(100,116,139),width=max(2,int(5*s)))
+            d.line([cx+42*s,base-190*s,cx+42*s,base-105*s],fill=(100,116,139),width=max(3,int(8*s)))
+            if typ=='stove':
+                for x in (-34,34):d.ellipse([cx+(x-24)*s,base-262*s,cx+(x+24)*s,base-238*s],fill=(17,24,39))
+        elif typ=='fan':
+            d.line([cx,base,cx,base-118*s],fill=(100,116,139),width=max(4,int(13*s)))
+            for i in range(3):
+                a=t*7+i*2.1
+                d.ellipse([cx+math.cos(a)*58*s-42*s,base-190*s+math.sin(a)*58*s-28*s,cx+math.cos(a)*58*s+42*s,base-190*s+math.sin(a)*58*s+28*s],fill=col)
+            d.ellipse([cx-96*s,base-286*s,cx+96*s,base-94*s],outline=(148,163,184),width=max(2,int(5*s)))
+        elif typ in ('microscope','telescope'):
+            d.line([cx-62*s,base-42*s,cx+58*s,base-218*s],fill=col,width=max(8,int(34*s)))
+            d.rectangle([cx-82*s,base-48*s,cx+82*s,base-24*s],fill=(51,65,85))
+            for sx in (-1,1):d.line([cx,base-72*s,cx+sx*72*s,base],fill=(71,85,105),width=max(3,int(9*s)))
+        else:
+            rrect(d,[cx-72*s,base-144*s,cx+72*s,base],radius=int(14*s),fill=col)
+    label=str(obj.get('name') or typ)[:22]
+    f=font(max(15,int(23*s)));tw=d.textlength(label,font=f)
+    rrect(d,[cx-tw/2-11*s,base+8*s,cx+tw/2+11*s,base+46*s],radius=int(10*s),fill=(0,0,0,165))
+    d.text((cx,base+27*s),label,font=f,fill=(255,247,223),anchor='mm')
+
 # ---------- objek ----------
 def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, phase='body'):
     p = pose(obj, t); ph = obj.get('phase', 0); anim = obj.get('anim', 'idle')
@@ -425,6 +662,40 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         if typ == 'saturn':  # cincin depan menimpa planet = kedalaman
             d.arc([cx-r*1.62, cy-r*1.62*.30, cx+r*1.62, cy+r*1.62*.30], 15, 165,
                   fill=(240, 222, 190), width=max(2, int(10*s)))
+
+    elif typ == 'balloon':
+        bob = math.sin(t*.9+ph)*12*s; cy = base-285*s+bob
+        cols=[(230,57,70),(245,158,11),(248,250,252),(37,99,235),(248,250,252),(22,163,74)]
+        bw,bh=max(2,int(210*s)),max(2,int(250*s))
+        balloon_img=Image.new('RGBA',(bw,bh),(0,0,0,0));bd=ImageDraw.Draw(balloon_img)
+        for i,c in enumerate(cols):
+            bd.rectangle([i*bw/6,0,(i+1)*bw/6,bh],fill=c+(255,))
+        mask=Image.new('L',(bw,bh),0);ImageDraw.Draw(mask).ellipse([0,0,bw-1,bh-1],fill=255)
+        balloon_img.putalpha(mask);img.alpha_composite(balloon_img,(int(cx-bw/2),int(cy-bh/2)))
+        d.ellipse([cx-105*s,cy-125*s,cx+105*s,cy+125*s],outline=(90,40,20),width=max(2,int(4*s)))
+        d.ellipse([cx-58*s,cy-102*s,cx-18*s,cy-42*s],fill=(255,255,255,85))
+        for sx in (-1,1):
+            d.line([cx+sx*48*s,cy+104*s,cx+sx*34*s,base-92*s+bob],fill=(63,42,24),width=max(2,int(4*s)))
+        burst=.72+.28*math.sin(t*2.4+ph)
+        if burst>.58:
+            fh=58*s*burst
+            d.polygon([(cx-20*s,base-92*s+bob),(cx+20*s,base-92*s+bob),(cx,base-92*s-fh+bob)],fill=(249,115,22))
+            d.polygon([(cx-10*s,base-92*s+bob),(cx+10*s,base-92*s+bob),(cx,base-92*s-fh*.65+bob)],fill=(250,204,21))
+        rrect(d,[cx-42*s,base-92*s+bob,cx+42*s,base-28*s+bob],radius=int(8*s),fill=(154,90,46),outline=(107,63,29),width=max(2,int(4*s)))
+        for yy in (-78,-58,-38):
+            d.line([cx-42*s,base+yy*s+bob,cx+42*s,base+yy*s+bob],fill=(107,63,29),width=max(1,int(3*s)))
+    elif typ == 'missing':
+        # placeholder jujur: benda belum ada, jangan diganti benda lain
+        pulse=1+.04*math.sin(t*3+ph); w,h=92*s*pulse,92*s*pulse; cy=base-105*s
+        d.rectangle([cx-w,cy-h,cx+w,cy+h],fill=(245,158,11,52),outline=(251,191,36),width=max(3,int(6*s)))
+        d.line([cx-w,cy-h,cx+w,cy+h],fill=(251,191,36,150),width=max(2,int(4*s)))
+        d.line([cx+w,cy-h,cx-w,cy+h],fill=(251,191,36,150),width=max(2,int(4*s)))
+        label=str(obj.get('name') or 'Aset belum ada')[:24]
+        f=font(max(16,int(25*s))); tw=d.textlength(label,font=f)
+        rrect(d,[cx-tw/2-14*s,cy-h-58*s,cx+tw/2+14*s,cy-h-8*s],radius=int(12*s),fill=(0,0,0,215),outline=(212,175,55),width=max(2,int(3*s)))
+        d.text((cx,cy-h-33*s),label,font=f,fill=(255,247,223),anchor='mm')
+    elif typ in CATALOG_TYPES:
+        draw_catalog(d,cx,base,s,typ,col,t,ph,obj)
     else:  # box, model, lainnya
         rot = math.sin(t * 2 + ph) * .06 if anim == 'spin' else 0
         rrect(d, [cx-58*s, base-116*s, cx+58*s, base], radius=int(12*s), fill=col,
