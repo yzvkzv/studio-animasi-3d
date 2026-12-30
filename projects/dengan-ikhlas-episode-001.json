@@ -1,0 +1,663 @@
+{
+  "version": 3,
+  "title": "Dengan Ikhlas Kita Bisa ke Atas — Episode 001: Minyak yang Tak Pernah Dingin",
+  "format": "9:16",
+  "renderMode": "procedural",
+  "assets": [],
+  "missingAssets": [],
+  "scenes": [
+    {
+      "name": "Pagi Sawah Rumah Panggung",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Ibu: Cep, apinya jangan dibesarin. Cucur itu kalau dipaksa cepat, tengahnya mentah.",
+      "sky": "#a5d8ff",
+      "ground": "#58a447",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "house",
+          "name": "Rumah Panggung",
+          "color": "#f4d58d",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Kelapa",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -2.15,
+          "y": 0,
+          "z": -2.6,
+          "scale": 0.8
+        },
+        {
+          "type": "sun",
+          "name": "Matahari Pagi",
+          "color": "#facc15",
+          "anim": "idle",
+          "x": 1.9,
+          "y": 0,
+          "z": -2.8,
+          "scale": 0.7
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "stand",
+          "expression": "happy",
+          "x": 0,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        }
+      ]
+    },
+    {
+      "name": "Dapur Cucur dan HP",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Cecep mengetik di HP, Ibu menuang adonan gula aren ke wajan cekung.",
+      "sky": "#fde68a",
+      "ground": "#a16207",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "kitchen",
+          "name": "Dapur Bilik Bambu",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "stove",
+          "name": "Kompor",
+          "color": "#475569",
+          "anim": "idle",
+          "x": -1.7,
+          "y": 0,
+          "z": -1.4,
+          "scale": 0.7
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "hold",
+          "expression": "happy",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "cake",
+          "name": "Kue Cucur",
+          "color": "#b45309",
+          "anim": "hold",
+          "x": -0.57,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.55,
+          "attach": {
+            "refs": [
+              {
+                "to": "Ibu",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "hold",
+          "expression": "determined",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "phone",
+          "name": "HP Cecep",
+          "color": "#111827",
+          "anim": "hold",
+          "x": 1.33,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.5,
+          "attach": {
+            "refs": [
+              {
+                "to": "Cecep",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pre-Order Jam Lima",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Cecep: Bu, kalau aku pasang pre-order jam lima, takutnya nggak ada yang ngambil.",
+      "sky": "#fde68a",
+      "ground": "#a16207",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "kitchen",
+          "name": "Dapur Bilik Bambu",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "hold",
+          "expression": "wow",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "phone",
+          "name": "HP Cecep",
+          "color": "#111827",
+          "anim": "hold",
+          "x": -0.57,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.5,
+          "attach": {
+            "refs": [
+              {
+                "to": "Cecep",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "stand",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        }
+      ]
+    },
+    {
+      "name": "Jawaban Ibu",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Ibu: Yang penting kamu nggak malu nemenin Ibu di sini.",
+      "sky": "#fde68a",
+      "ground": "#a16207",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "kitchen",
+          "name": "Dapur Bilik Bambu",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "point",
+          "expression": "happy",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "hold",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "phone",
+          "name": "HP Cecep",
+          "color": "#111827",
+          "anim": "hold",
+          "x": 1.33,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.5,
+          "attach": {
+            "refs": [
+              {
+                "to": "Cecep",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ibu Menyeka Dahi",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Ibu tersenyum tipis menyeka dahi, Cecep gelisah sekaligus sayang.",
+      "sky": "#fde68a",
+      "ground": "#a16207",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "kitchen",
+          "name": "Dapur Bilik Bambu",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "stand",
+          "expression": "sad",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        }
+      ]
+    },
+    {
+      "name": "Janji QRIS",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Cecep: Besok aku bikinin halaman pemesanan sama QRIS-nya, Bu.",
+      "sky": "#fde68a",
+      "ground": "#a16207",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "kitchen",
+          "name": "Dapur Bilik Bambu",
+          "color": "#fde68a",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "point",
+          "expression": "determined",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "phone",
+          "name": "HP Cecep",
+          "color": "#111827",
+          "anim": "hold",
+          "x": -0.57,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.5,
+          "attach": {
+            "refs": [
+              {
+                "to": "Cecep",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "hold",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "cake",
+          "name": "Kue Cucur",
+          "color": "#b45309",
+          "anim": "hold",
+          "x": 1.33,
+          "y": 1.12,
+          "z": 1.13,
+          "scale": 0.55,
+          "attach": {
+            "refs": [
+              {
+                "to": "Ibu",
+                "anchor": "handR"
+              }
+            ],
+            "offset": [
+              0,
+              -0.28,
+              0.08
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jendela Sawah",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Cecep: Di umur tiga puluh, aku sering takut bukan karena miskin, tapi karena belum bisa bikin Ibu berhenti menggoreng.",
+      "sky": "#a5d8ff",
+      "ground": "#58a447",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "house",
+          "name": "Rumah Panggung",
+          "color": "#f4d58d",
+          "anim": "idle",
+          "x": -1.9,
+          "y": 0,
+          "z": -3,
+          "scale": 0.9
+        },
+        {
+          "type": "tree",
+          "name": "Pohon",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 1.9,
+          "y": 0,
+          "z": -2.6,
+          "scale": 0.8
+        },
+        {
+          "type": "sun",
+          "name": "Langit Pagi",
+          "color": "#facc15",
+          "anim": "idle",
+          "x": 1.6,
+          "y": 0,
+          "z": -2.9,
+          "scale": 0.65
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "stand",
+          "expression": "sad",
+          "x": 0,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        }
+      ]
+    },
+    {
+      "name": "Bersambung Episode 002",
+      "duration": 15,
+      "title": "Dengan Ikhlas Kita Bisa ke Atas — Ep.001",
+      "dialogue": "Dengan ikhlas kita bisa ke atas. Bersambung Episode 002 — Kabar dari Seberang.",
+      "sky": "#fda4af",
+      "ground": "#65a30d",
+      "light": 2.5,
+      "camera": {
+        "view": "front",
+        "move": "none",
+        "targetY": 1.35
+      },
+      "tts": {
+        "enabled": false,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "house",
+          "name": "Rumah Panggung",
+          "color": "#f4d58d",
+          "anim": "idle",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "scale": 1
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Kelapa",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 2.15,
+          "y": 0,
+          "z": -2.6,
+          "scale": 0.8
+        },
+        {
+          "type": "character",
+          "name": "Ibu",
+          "color": "#9d4e5a",
+          "outfit": "#7c3f4d",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": -0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": 0.12,
+          "scale": 0.76
+        },
+        {
+          "type": "character",
+          "name": "Cecep",
+          "color": "#d9a066",
+          "outfit": "#5b7a3a",
+          "hair": "hair",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 0.85,
+          "rotY": -0.12,
+          "scale": 0.76
+        }
+      ]
+    }
+  ],
+  "credits": "Yusup Supyana (YZVKZV) & Muse",
+  "marketing": "lynk.id/yzvkzv • Gabung Lokava hangoutwithme.fwh.is",
+  "audioNote": "Web tanpa suara. Suara/dubbing dibuat Jarvis terpisah."
+}

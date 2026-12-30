@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.8") && html.includes("no-store") && html.includes("searchParams.set('v','6.8')"),'anti-cache v6.8 hilang');
+assert.ok(html.includes("v6.9") && html.includes("no-store") && html.includes("searchParams.set('v','6.9')"),'anti-cache v6.9 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -129,3 +129,23 @@ const empty=promptToProject('Adegan 1: Langit pagi cerah. Adegan 2: Angin bertiu
 assert.ok(empty.scenes.every(sc=>!sc.objects.some(o=>['character','cat','yusup','crocodile'].includes(o.type))),'shot tanpa karakter = kosong');
 assert.ok(html.includes('STAGING SOLVER v6.8')&&html.includes('KAMERA TERKUNCI v6.8'),'staging solver v6.8 hilang');
 console.log('V6.8 STAGING OK: slot anti-overlap, karakter prompt saja, kosong tanpa fallback, prop attach, kamera terkunci');
+
+// v6.9 HP attach posisi dasar + aksi bersama + kontak dorong + episode 001
+const hp69=st.scenes[0].objects.find(o=>o.type==='phone');
+const cecep69=st.scenes[0].objects.find(o=>o.name==='Cecep');
+assert.ok(Math.abs(hp69.x-(cecep69.x+.38))<.01&&hp69.y>1,'HP posisi dasar di tangan Cecep, bukan tepi: '+hp69.x);
+assert.equal(st.scenes[0].dialogue,'','instruksi aksi bukan subtitle');
+assert.equal(st.scenes[0].tts.enabled,false,'web tanpa suara');
+const pushSc=st.scenes[2];
+assert.equal(pushSc.objects.find(o=>o.name==='Perempuan').anim,'push');
+assert.equal(pushSc.objects.find(o=>o.name==='Laki-laki').anim,'push','aksi bersama: cowok ikut mendorong');
+const car69=pushSc.objects.find(o=>o.type==='car');
+assert.ok(!car69.attach,'mobil tidak ditempel ke tangan');
+for(const n of ['Perempuan','Laki-laki']){const a=pushSc.objects.find(o=>o.name===n);
+ assert.ok(a.x<car69.x-.6,'kontak dorong di belakang mobil: '+n+' x='+a.x+' mobil x='+car69.x)}
+assert.equal(st.smartControl.validation.ok,true,JSON.stringify(st.smartControl.validation.checks));
+for(const needle of ['episode001Btn','function episode001Project','Dengan Ikhlas Kita Bisa ke Atas — Ep.001','Web tanpa suara'])
+ assert.ok(html.includes(needle),'episode 001 hilang: '+needle);
+console.log('V6.9 OK: HP di tangan, aksi bersama push, kontak mobil, subtitle bersih, TTS mati, episode 001 full web');
+assert.ok(html.includes('Share ke Drive')&&!html.includes('driveClientId')&&!html.includes('accounts.google.com'),'Drive harus Share tanpa OAuth Client ID');
+console.log('DRIVE OK: tombol Share ke Drive, tanpa OAuth/Client ID');

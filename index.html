@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v6.8 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v6.9 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.8'){u.searchParams.set('v','6.8');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='6.9'){u.searchParams.set('v','6.9');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -118,7 +118,7 @@ textarea.small{width:100%;min-height:56px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.8 • Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v6.9 • Episode 001 Dengan Ikhlas Full di Web (Tanpa Suara, Dubbing Jarvis) + HP Attach Tangan + Aksi Bersama Semua Subjek +  Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Share ke Drive Tanpa Login + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -130,7 +130,7 @@ textarea.small{width:100%;min-height:56px}
 <aside class="panel panelLeft">
 <section class="stepCard" id="stepPrompt"><h2><span class="stepNo">✨</span> Prompt Otomatis</h2><p class="stepHelp">Ketik ide/cerita, website membuat adegan, karakter, dialog, animasi, kamera, dan TTS otomatis. Generator aturan lokal di browser — bukan AI cloud, tanpa API berbayar.</p>
 <label>Ide / cerita kamu</label><textarea id="promptInput" rows="9" placeholder="Contoh: Oyen kucing oranye bertemu Yusup di taman, mereka menari lalu melihat bintang jatuh"></textarea>
-<div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
+<button class="btn primary wide" id="episode001Btn">🎬 Episode 001 — Dengan Ikhlas Kita Bisa ke Atas (Full di Web, Tanpa Suara)</button><div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
 <label>Contoh prompt</label><div class="grid">
 <button class="btn promptExample">Oyen bertemu Yusup di taman dan menari gembira</button>
 <button class="btn promptExample">Saturnus dan Bumi di antariksa, fakta cincin es yang indah</button>
@@ -306,7 +306,7 @@ textarea.small{width:100%;min-height:56px}
 <p class="note" id="keyInfo">Belum ada keyframe.</p>
 </section>
 <section class="stepCard" id="stepDialogue"><h2><span class="stepNo">4</span> Suara &amp; Dialog</h2><p class="stepHelp">Tulis dialog/subtitle adegan ini. Audio dipilih dari Panel Aset di langkah Proyek &amp; Aset.</p><label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!"><label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60"><h3>🔊 TTS Langsung (suara browser)</h3>
-<label><input id="ttsEnabled" type="checkbox" checked> Bacakan dialog dengan TTS saat Putar</label>
+<label><input id="ttsEnabled" type="checkbox"> Bacakan dialog dengan TTS saat Putar</label>
 <label>Suara</label><select id="ttsVoice"><option value="">Suara bawaan browser</option></select>
 <label>Kecepatan <span class="val" id="ttsRateVal">1.0×</span></label><input id="ttsRate" type="range" min="0.5" max="1.8" step="0.1" value="1">
 <label>Pitch <span class="val" id="ttsPitchVal">1.0</span></label><input id="ttsPitch" type="range" min="0.5" max="1.8" step="0.1" value="1">
@@ -327,7 +327,7 @@ textarea.small{width:100%;min-height:56px}
 <button class="btn" data-cam="front">Depan</button><button class="btn" data-cam="side">Samping</button>
 <button class="btn" data-cam="top">Atas</button><button class="btn" data-cam="close">Close-up</button>
 </div>
-<label><input id="orbitToggle" type="checkbox" checked> Orbit kamera aktif</label>
+<label><input id="orbitToggle" type="checkbox"> Orbit kamera aktif</label>
 </section>
 <section class="stepCard" id="stepRender"><h2><span class="stepNo">5</span> Render Film</h2><p class="stepHelp">Pilih cara render. Untuk film panjang, Mode 1 atau 3 memakai GitHub Actions.</p>
 <label>Mode render</label>
@@ -345,15 +345,11 @@ textarea.small{width:100%;min-height:56px}
 <button class="btn primary wide" id="webmBtn">🎬 Rekam WebM (Mode 2)</button>
 <button class="btn wide" id="mp4Btn">🎞 Rekam MP4 langsung bila browser mendukung</button>
 <p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar, judul + dialog/subtitle terbakar ke file, ring seleksi tidak ikut. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
-<h3>☁️ Upload Hasil ke Google Drive</h3>
-<p class="note">Hasil rekaman terakhir bisa langsung diupload ke Drive akun Google yang kamu pilih saat login (mis. akun Eternity). Login terjadi di browser kamu sendiri; tidak ada password/token yang disimpan di website/repo. Izin yang diminta hanya <b>drive.file</b> (file yang dibuat aplikasi ini).</p>
-<label>OAuth Client ID Google (sekali isi, tersimpan di browser ini saja)</label>
-<input id="driveClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
-<button class="btn primary wide" id="driveUploadBtn">☁️ Upload Hasil Terakhir ke Drive</button>
-<button class="btn wide" id="driveShareBtn">📤 Bagikan ke Aplikasi Drive (Android)</button>
-<button class="btn wide" id="driveOpenBtn">⬇️ Unduh Lagi + Buka Drive</button>
-<p class="note" id="driveNote">Belum ada hasil rekaman di sesi ini. Rekam WebM/MP4 dulu, lalu upload. Bila Client ID kosong, pakai tombol Bagikan (pilih Drive) — cara tercepat di HP tanpa setup.</p>
-<details><summary>Cara membuat Client ID (sekali saja, gratis)</summary><p class="note">1) Buka console.cloud.google.com dengan akun Drive kamu → buat project. 2) Aktifkan <b>Google Drive API</b>. 3) OAuth consent screen: External, isi nama aplikasi, tambahkan email kamu sebagai test user. 4) Credentials → Create OAuth client ID → <b>Web application</b> → Authorized JavaScript origins: <b>https://yzvkzv.github.io</b>. 5) Salin Client ID (bukan Client Secret!) ke kotak di atas. Client ID bersifat publik, aman disimpan di browser; jangan pernah memasukkan Client Secret/password ke website ini.</p></details>
+<h3>☁️ Simpan Hasil ke Google Drive</h3>
+<p class="note">Tanpa login rumit, tanpa Client ID. Tekan tombol besar di bawah, lalu pilih <b>Drive</b> di menu bagikan HP kamu. Akun Drive yang sudah login di HP yang dipakai.</p>
+<button class="btn primary wide" id="driveShareBtn" style="min-height:56px;font-size:17px">📤 Share ke Drive</button>
+<button class="btn wide" id="driveOpenBtn">⬇️ Unduh + Buka Drive (cadangan)</button>
+<p class="note" id="driveNote">Belum ada hasil rekaman di sesi ini. Rekam WebM/MP4 dulu, lalu Share ke Drive.</p>
 <button class="btn wide" id="serverRenderBtn">🖥 Siapkan Render Server MP4 (Mode 1/3)</button>
 <p class="note">Render server berjalan di GitHub Actions (gratis, tanpa server berbayar): unduh JSON proyek, simpan ke folder <b>projects/</b> di repo, lalu jalankan workflow <b>Render MP4</b> di tab Actions. Mode 1 menangkap WebGL Three.js asli frame demi frame; Mode 3 renderer prosedural cepat. Hasil MP4 diunduh dari Artifacts. Lihat RENDER-SERVER.md di repo.</p>
 </section></aside>
@@ -1470,11 +1466,10 @@ function validateSmartControl(scenes,control){
   for(const s of shot.subjects)
    if(!chars.some(o=>smartNameMatches(o.name,s)))checks.presence.push('Shot '+(i+1)+': subjek '+s.name+' hilang');
   if(shot.action&&shot.subjects.length){
-   const main=chars.find(o=>smartNameMatches(o.name,shot.subjects[0]));
-   // subjek kedua boleh aksi sekunder (mis. buaya berenang mengikuti ikan)
-   const ok=main&&(main.anim===shot.action||shot.secondary_actions.some(a=>a.action===main.anim)||
-     (shot.action==='cross'&&main.anim==='cross'));
-   if(main&&!ok)checks.compliance.push('Shot '+(i+1)+': '+main.name+' anim='+main.anim+' bukan '+shot.action)}
+   shot.subjects.forEach((sub,si)=>{
+    const o=chars.find(x=>smartNameMatches(x.name,sub));if(!o)return;
+    const want=(si>0&&shot.secondary_actions[si-1])?shot.secondary_actions[si-1].action:shot.action;
+    if(o.anim!==want)checks.compliance.push('Shot '+(i+1)+': '+o.name+' anim='+o.anim+' bukan '+want+' (aksi bersama wajib)')})}
   if(shot.target&&!['river','bridge','sea','lake'].includes(shot.target.type)&&
      !(sc.objects||[]).some(o=>o.type===shot.target.type))
    checks.target.push('Shot '+(i+1)+': target '+shot.target.word+' tidak tampil');
@@ -1516,9 +1511,12 @@ function applySmartControl(scenes,control){
      // Anak Desa 1/2 varian warna sah sebagai individu berbeda
      if(!/ \d+$/.test(o.name)){o.color=reg.color;o.outfit=reg.outfit;o.hair=reg.hair;
       corrections.push('Shot '+(i+1)+': identitas '+o.name+' dikunci registry')}}});
-   if(si===0&&shot.action)objs.forEach(o=>{if(o.anim!==shot.action){
-    o.anim=shot.action;corrections.push('Shot '+(i+1)+': anim '+o.name+' -> '+shot.action)}});
-   if(si>0&&shot.secondary_actions[si-1])objs.forEach(o=>{o.anim=shot.secondary_actions[si-1].action})});
+   // AKSI BERSAMA v6.9: kata kerja shot berlaku ke SEMUA subjek yang disebut
+   // (cewek+cowok mendorong = dua-duanya mendorong), kecuali subjek itu punya
+   // aksi sekunder sendiri (buaya berenang saat Oyen melempar).
+   const myAction=(si>0&&shot.secondary_actions[si-1])?shot.secondary_actions[si-1].action:shot.action;
+   if(myAction)objs.forEach(o=>{if(o.anim!==myAction){
+    o.anim=myAction;corrections.push('Shot '+(i+1)+': anim '+o.name+' -> '+myAction+' (aksi bersama)')}})});
   // 2b) STAGING SOLVER v6.8: slot deterministik anti-tumpang-tindih.
   // Karakter hanya dari prompt (sudah difilter), tiap karakter slot sendiri,
   // skala mengecil seiring jumlah, keyframe digeser mengikuti slot.
@@ -1543,7 +1541,8 @@ function applySmartControl(scenes,control){
    // prop non-attach jangan di tengah menutupi aktor: geser ke slot kosong tepi
    sc.objects.filter(o=>!['character','cat','yusup','crocodile'].includes(o.type)&&!o.attach&&
      !['river','bridge','sea','lake','tree','house','mountain','city','village','forest','kitchen','school','market','office','garden','castle','mosque','church','hospital','station','airport','farm','beach','island','volcano','waterfall'].includes(o.type))
-    .forEach((o,k)=>{if(Math.abs(o.x)<.55&&o.z>-.2){o.x=k%2?1.55:-1.55;o.z=.35;
+    .forEach((o,k)=>{if(shot.target&&o.type===shot.target.type)return; // target attach/kontak, jangan digeser ke tepi
+     if(Math.abs(o.x)<.55&&o.z>-.2){o.x=k%2?1.55:-1.55;o.z=.35;
       (o.keyframes||[]).forEach(kf=>{if(Math.abs(kf.x??0)<.55)kf.x=o.x})}});
    sc.camera={...(sc.camera||{}),view:sc.camera?.view||'front',move:'none',
     targetY:sc.camera?.targetY??1.35}}
@@ -1557,8 +1556,18 @@ function applySmartControl(scenes,control){
     anim:shot.action||'idle',x:mx,y:1.15,z:mz+.3,scale:.62});
    corrections.push('Shot '+(i+1)+': target '+shot.target.word+' ditambahkan menempel subjek')}
   // 3b) PROP ATTACHMENT generik: target menempel tangan/moncong, bukan tebakan
-  {const ATTACH_ACTIONS=['lift','install','hold','throw','pull','push','eat','drink','bite'];
-   if(shot.target&&ATTACH_ACTIONS.includes(shot.action)){
+  {const ATTACH_ACTIONS=['lift','install','hold','throw','eat','drink','bite'];
+   const SMALL_PROPS=['phone','book','ball','plank','rope','fish','cake','coffee','tea','apple','banana','pencil','key','umbrella'];
+   if(shot.target&&['push','pull'].includes(shot.action)&&!SMALL_PROPS.includes(shot.target.type)){
+    // KONTAK DORONG/TARIK v6.9: semua aktor di belakang target, tangan ke target,
+    // target besar (mobil) TIDAK ditempel ke tangan.
+    const prop=sc.objects.find(o=>o.type===shot.target.type);
+    const actors=shot.subjects.map(s2=>sc.objects.find(o=>smartNameMatches(o.name,s2))).filter(Boolean);
+    if(prop&&actors.length){prop.attach=null;prop.keyframes=[];
+     prop.x=1.05;prop.y=0;prop.z=.3;prop.scale=Math.min(prop.scale||1,1.0);prop.rotY=-.15;
+     actors.forEach((a,k)=>{a.x=-1.3+k*1.0;a.z=.75;a.y=0;a.rotY=.35;a.scale=.76;a.keyframes=[]});
+     corrections.push('Shot '+(i+1)+': '+actors.map(a=>a.name).join('+')+' kontak '+shot.action+' di belakang '+shot.target.word)}}
+   if(shot.target&&ATTACH_ACTIONS.includes(shot.action)&&SMALL_PROPS.includes(shot.target.type)){
     const prop=sc.objects.find(o=>o.type===shot.target.type);
     const actors=shot.subjects.map(s=>sc.objects.find(o=>smartNameMatches(o.name,s))).filter(Boolean);
     if(prop&&actors.length&&!prop.attach){
@@ -1572,7 +1581,10 @@ function applySmartControl(scenes,control){
       prop.attach.releaseAt=.42;prop.attach.landAt=.88;
       prop.attach.from=[a.x+.35,1.9,1.1];prop.attach.to=[a.x<0?1.6:-1.6,.2,-.4];prop.attach.arc=1.0}
      prop.keyframes=[];
-     corrections.push('Shot '+(i+1)+': prop '+shot.target.word+' attach ke '+actors[0].name)}}}
+     // sinkron posisi dasar ke dekat tangan aktor agar inspector/preview jujur
+     prop.x=actors[0].x+.38;prop.y=1.12;prop.z=actors[0].z+.28;
+     if(prop.type==='phone')prop.scale=.5;
+     corrections.push('Shot '+(i+1)+': prop '+shot.target.word+' attach tangan '+actors[0].name+' di x='+prop.x.toFixed(2))}}}
   // 4) spatial clamp anti-terpotong
   for(const o of sc.objects){
    if(['character','cat','yusup','crocodile'].includes(o.type)){
@@ -1854,46 +1866,18 @@ async function recordBrowser(kind){
 }
 $('webmBtn').onclick=()=>{if(guardExportFinal())recordBrowser('webm')};
 $('mp4Btn').onclick=()=>{if(guardExportFinal())recordBrowser('mp4')};
-// ===== Upload Google Drive (login di browser pengguna, tanpa secret) =====
+// ===== Share ke Drive TANPA OAuth/Client ID (Web Share API) =====
 function syncDriveNote(){const n=$('driveNote');if(!n)return;
- n.textContent=lastRender?('Hasil terakhir siap: '+lastRender.name+' ('+(lastRender.blob.size/1048576).toFixed(1)+' MB). Tekan Upload ke Drive, atau Bagikan lalu pilih Drive.')
- :'Belum ada hasil rekaman di sesi ini. Rekam WebM/MP4 dulu, lalu upload.'}
-$('driveClientId').value=localStorage.getItem('studio-drive-client-id')||'';
-$('driveClientId').onchange=e=>localStorage.setItem('studio-drive-client-id',e.target.value.trim());
-function loadGis(){return new Promise((res,rej)=>{if(window.google?.accounts?.oauth2)return res();
- const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('Gagal memuat login Google. Cek koneksi.'));document.head.appendChild(s)})}
-async function driveUpload(){
- if(!lastRender){$('driveNote').textContent='Rekam dulu hasilnya, baru upload ke Drive.';return}
- const clientId=$('driveClientId').value.trim();
- if(!clientId){$('driveNote').textContent='Client ID masih kosong. Isi sekali (lihat cara di bawah tombol), atau pakai tombol Bagikan ke Aplikasi Drive — tanpa setup.';return}
- const btn=$('driveUploadBtn');btn.disabled=true;btn.textContent='☁️ Menyiapkan login Google…';
- try{
-  await loadGis();
-  const token=await new Promise((res,rej)=>{
-   const tc=google.accounts.oauth2.initTokenClient({client_id:clientId,
-    scope:'https://www.googleapis.com/auth/drive.file',
-    callback:r=>r.error?rej(new Error(r.error)):res(r.access_token),
-    error_callback:e=>rej(new Error(e?.message||'Login Google dibatalkan.'))});
-   tc.requestAccessToken({prompt:'select_account'})});
-  btn.textContent='☁️ Mengupload ke Drive…';
-  const meta={name:lastRender.name,mimeType:lastRender.blob.type||'video/mp4'};
-  const form=new FormData();
-  form.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
-  form.append('file',lastRender.blob,lastRender.name);
-  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
-   {method:'POST',headers:{Authorization:'Bearer '+token},body:form});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data?.error?.message||('Upload gagal (HTTP '+r.status+')'));
-  $('driveNote').innerHTML='✅ Terupload ke Drive: <b>'+data.name+'</b>'+(data.webViewLink?' — <a href="'+data.webViewLink+'" target="_blank" rel="noopener">buka di Drive</a>':'');
- }catch(e){$('driveNote').textContent='Upload Drive belum berhasil: '+e.message+' File tetap aman terunduh di perangkat; coba tombol Bagikan.'}
- btn.disabled=false;btn.textContent='☁️ Upload Hasil Terakhir ke Drive'}
-$('driveUploadBtn').onclick=driveUpload;
+ n.textContent=lastRender?('Hasil terakhir siap: '+lastRender.name+' ('+(lastRender.blob.size/1048576).toFixed(1)+' MB). Tekan Share ke Drive, lalu pilih Drive.')
+ :'Belum ada hasil rekaman di sesi ini. Rekam WebM/MP4 dulu, lalu Share ke Drive.'}
 $('driveShareBtn').onclick=async()=>{
- if(!lastRender){$('driveNote').textContent='Rekam dulu hasilnya, baru bagikan ke Drive.';return}
- const file=new File([lastRender.blob],lastRender.name,{type:lastRender.blob.type});
- if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:lastRender.name});
-   $('driveNote').textContent='Pilih aplikasi Drive pada menu bagikan untuk menyimpan ke Drive kamu.'}catch(e){}}
- else{$('driveNote').textContent='Browser ini tidak mendukung bagikan file. Pakai tombol Unduh Lagi + Buka Drive, lalu upload manual.'}};
+ if(!lastRender){$('driveNote').textContent='Rekam dulu hasilnya, baru Share ke Drive.';return}
+ const file=new File([lastRender.blob],lastRender.name,{type:lastRender.blob.type||'video/mp4'});
+ if(navigator.canShare?.({files:[file]})){
+  try{await navigator.share({files:[file],title:lastRender.name});
+   $('driveNote').textContent='Pilih Drive pada menu bagikan untuk menyimpan ke Drive kamu.'}
+  catch(e){if(e?.name!=='AbortError')$('driveNote').textContent='Bagikan belum berhasil. Pakai tombol Unduh + Buka Drive.'}}
+ else{$('driveNote').textContent='Browser ini tidak mendukung bagikan file. Pakai tombol Unduh + Buka Drive, lalu upload manual.'}};
 $('driveOpenBtn').onclick=()=>{
  if(lastRender)download(URL.createObjectURL(lastRender.blob),lastRender.name);
  window.open('https://drive.google.com/drive/my-drive','_blank','noopener');
@@ -2565,7 +2549,9 @@ function promptToProject(raw){
   if(nar)return nar.replace(/\s+/g,' ');
   if(balloonTopic&&(!/adegan\s*\d+/i.test(text)||chunk.length<40))return balloonLines[Math.min(i,2)];
   const clean=chunk.replace(/^buat video[^.!?]*[.!?]\s*/i,'').trim();
-  return clean.length>12?clean:(balloonTopic?balloonLines[Math.min(i,2)]:clean||'Halo! Ayo mulai petualangan kita!')});
+  // instruksi aksi bukan dialog: subtitle kosong, suara diisi dubbing Jarvis
+  if(detectAction(clean)&&smartSubjectsIn(clean).length&&clean.length<90)return '';
+  return clean.length>12?clean:(balloonTopic?balloonLines[Math.min(i,2)]:'Halo! Ayo mulai petualangan kita!')});
  // --- durasi dari prompt / panjang dialog ---
  const durMatch=q.match(/(\d+(?:[.,]\d+)?)\s*(menit|detik)/);
  const targetTotal=durMatch?parseFloat(durMatch[1].replace(',','.'))*(durMatch[2]==='menit'?60:1):null;
@@ -2696,11 +2682,51 @@ function promptToProject(raw){
   composition:bridgeTopic?'bridge':undefined,hideDecor:bridgeTopic||undefined,
   camera:bridgeTopic?{view:'bridge',move:'none',targetY:1.35}
     :{view:space?'space':'front',move:'none',targetY:balloonTopic?2.1:1.4},
-  tts:{enabled:true,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
+  tts:{enabled:false, // web tanpa suara; dubbing Jarvis nanti
+   voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
   objects:objectsFor(chunk,i,durations[i])}));
  const smartControl=applySmartControl(scenes,parseSmartControl(text,chunks,durations));
  return {version:3,title,format:'9:16',renderMode:'procedural',assets:[],
   missingAssets:missing,smartControl,storyboard:buildStoryboard(title,scenes,bridgeTopic),sceneLock:buildSceneLockData(title,scenes,chunks),scenes};
+}
+
+// ===== EPISODE 001 DENGAN IKHLAS — full di web, TANPA SUARA (dubbing Jarvis) =====
+// Karakter resmi terkunci: Ibu 68 kerudung marun/batik mauve/celemek krem,
+// Cecep 30 kemeja hijau kotak/kaus navy/celana khaki/tas selempang/HP.
+// 8 shot x 15 detik = 120 detik, dialog subtitle saja, tts.enabled=false.
+function episode001Project(){
+ const ibu=(anim,expr,x)=>({type:'character',name:'Ibu',color:'#9d4e5a',outfit:'#7c3f4d',hair:'bow',anim,expression:expr,x,y:0,z:.85,rotY:x<0?.12:-.12,scale:.76});
+ const cecep=(anim,expr,x)=>({type:'character',name:'Cecep',color:'#d9a066',outfit:'#5b7a3a',hair:'hair',anim,expression:expr,x,y:0,z:.85,rotY:x<0?.12:-.12,scale:.76});
+ const hp=x=>({type:'phone',name:'HP Cecep',color:'#111827',anim:'hold',x:x+.38,y:1.12,z:1.13,scale:.5,
+  attach:{refs:[{to:'Cecep',anchor:'handR'}],offset:[0,-.28,.08]}});
+ const cucur=x=>({type:'cake',name:'Kue Cucur',color:'#b45309',anim:'hold',x:x+.38,y:1.12,z:1.13,scale:.55,
+  attach:{refs:[{to:'Ibu',anchor:'handR'}],offset:[0,-.28,.08]}});
+ const bg=(type,name,x,z,scale)=>({type,name,color:defaultColors[type]||'#f59e0b',anim:'idle',x,y:0,z,scale});
+ const sc=(name,dialogue,sky,ground,objects)=>({name,duration:15,
+  title:'Dengan Ikhlas Kita Bisa ke Atas — Ep.001',dialogue,sky,ground,light:2.5,
+  camera:{view:'front',move:'none',targetY:1.35},
+  tts:{enabled:false,voiceURI:'',rate:1,pitch:1},objects});
+ const scenes=[
+  sc('Pagi Sawah Rumah Panggung','Ibu: Cep, apinya jangan dibesarin. Cucur itu kalau dipaksa cepat, tengahnya mentah.','#a5d8ff','#58a447',
+   [bg('house','Rumah Panggung',0,-3.1,1.0),bg('tree','Pohon Kelapa',-2.15,-2.6,.8),bg('sun','Matahari Pagi',1.9,-2.8,.7),ibu('stand','happy',0)]),
+  sc('Dapur Cucur dan HP','Cecep mengetik di HP, Ibu menuang adonan gula aren ke wajan cekung.','#fde68a','#a16207',
+   [bg('kitchen','Dapur Bilik Bambu',0,-3.1,1.0),bg('stove','Kompor',-1.7,-1.4,.7),ibu('hold','happy',-.95),cucur(-.95),cecep('hold','determined',.95),hp(.95)]),
+  sc('Pre-Order Jam Lima','Cecep: Bu, kalau aku pasang pre-order jam lima, takutnya nggak ada yang ngambil.','#fde68a','#a16207',
+   [bg('kitchen','Dapur Bilik Bambu',0,-3.1,1.0),cecep('hold','wow',-.95),hp(-.95),ibu('stand','happy',.95)]),
+  sc('Jawaban Ibu','Ibu: Yang penting kamu nggak malu nemenin Ibu di sini.','#fde68a','#a16207',
+   [bg('kitchen','Dapur Bilik Bambu',0,-3.1,1.0),ibu('point','happy',-.95),cecep('hold','happy',.95),hp(.95)]),
+  sc('Ibu Menyeka Dahi','Ibu tersenyum tipis menyeka dahi, Cecep gelisah sekaligus sayang.','#fde68a','#a16207',
+   [bg('kitchen','Dapur Bilik Bambu',0,-3.1,1.0),ibu('wave','happy',-.95),cecep('stand','sad',.95)]),
+  sc('Janji QRIS','Cecep: Besok aku bikinin halaman pemesanan sama QRIS-nya, Bu.','#fde68a','#a16207',
+   [bg('kitchen','Dapur Bilik Bambu',0,-3.1,1.0),cecep('point','determined',-.95),hp(-.95),ibu('hold','happy',.95),cucur(.95)]),
+  sc('Jendela Sawah','Cecep: Di umur tiga puluh, aku sering takut bukan karena miskin, tapi karena belum bisa bikin Ibu berhenti menggoreng.','#a5d8ff','#58a447',
+   [bg('house','Rumah Panggung',-1.9,-3.0,.9),bg('tree','Pohon',1.9,-2.6,.8),bg('sun','Langit Pagi',1.6,-2.9,.65),cecep('stand','sad',0)]),
+  sc('Bersambung Episode 002','Dengan ikhlas kita bisa ke atas. Bersambung Episode 002 — Kabar dari Seberang.','#fda4af','#65a30d',
+   [bg('house','Rumah Panggung',0,-3.1,1.0),bg('tree','Pohon Kelapa',2.15,-2.6,.8),ibu('wave','happy',-.95),cecep('wave','happy',.95)])];
+ return {version:3,title:'Dengan Ikhlas Kita Bisa ke Atas — Episode 001: Minyak yang Tak Pernah Dingin',
+  format:'9:16',renderMode:'procedural',assets:[],missingAssets:[],scenes,
+  credits:'Yusup Supyana (YZVKZV) & Muse',marketing:'lynk.id/yzvkzv • Gabung Lokava hangoutwithme.fwh.is',
+  audioNote:'Web tanpa suara. Suara/dubbing dibuat Jarvis terpisah.'};
 }
 function runPrompt(play){const text=$('promptInput').value.trim();
  if(!text){$('promptNote').textContent='Ketik ide/ceritamu dulu, atau tap salah satu contoh prompt.';return}
@@ -2713,6 +2739,7 @@ $('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
  download(URL.createObjectURL(new Blob([sb.text],{type:'text/plain'})),'storyboard-terkunci.txt')};
 $('promptMakeBtn').onclick=()=>runPrompt(false);
 $('promptPlayBtn').onclick=()=>runPrompt(true);
+$('episode001Btn').onclick=()=>{const proj=episode001Project();loadProject(proj);setTime(0,true);playing=true;$('playBtn').textContent='⏸ Jeda';$('promptNote').textContent='Episode 001 full di web: 8 shot, 120 detik, karakter resmi Ibu+Cecep, TANPA SUARA (TTS mati). Suara/dubbing dibuat Jarvis terpisah. Rekam visualnya di langkah 5 Render.'};
 document.querySelectorAll('.promptExample').forEach(b=>b.onclick=()=>{$('promptInput').value=b.textContent.trim();runPrompt(true)});
 
 try{const saved=JSON.parse(localStorage.getItem('studio_project')||'null');
@@ -2723,7 +2750,7 @@ applySceneSettings();setTime(0);syncRenderMode();
 const renderParams=new URLSearchParams(location.search);
 if(renderParams.has('render')){document.body.classList.add('renderMode');controls.enabled=false;resize()}
 window.__studio={ready:true,actionLibrary:ACTION_LIBRARY,detectActions,parseSmartControl,validateSmartControl,applySmartControl,promptToProject,loadProject:p=>{loadProject(p);resize();return totalDuration()},
- totalDuration,serialize,buildScreenplay,lintScreenplay,quantizeFrame,fps:STUDIO_FPS,
+ totalDuration,serialize,episode001Project,buildScreenplay,lintScreenplay,quantizeFrame,fps:STUDIO_FPS,
  renderFrame:t=>{playing=false;setTime(Math.max(0,Math.min(quantizeFrame(t),totalDuration()-.001)));
   controls.update();renderer.render(scene,camera);return time},
  setSize:(w,h)=>{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}};
