@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - codex/studio-animasi-3d-quality-upgrade
+      - codex/studio-animasi-3d-v8-story-beats
   pull_request:
     branches:
       - main
@@ -17,3 +18,4 @@ jobs:
           node-version: 20
       - run: npm run check:inline
       - run: npm run test:prompt-quality
+      - run: npm run test:story-beats
