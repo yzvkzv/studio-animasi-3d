@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v4.1 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v4.7 — YZVKZV</title>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -24,14 +24,15 @@ main{height:calc(100% - 58px);display:grid;grid-template-columns:250px 1fr 280px
 label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
 input[type=text],input[type=number],select,textarea{width:100%;background:#0c0b08;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px}
 #promptInput{min-height:190px;resize:vertical;line-height:1.5;font-size:16px}
+#storyboardBox{white-space:pre-wrap;max-height:340px;overflow:auto;background:#0c0b08;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12px;line-height:1.55;color:var(--text)}
 input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:100%;height:38px;background:#0c0b08;border:1px solid var(--line);border-radius:10px;padding:3px}
 .row{display:grid;grid-template-columns:1fr 54px;gap:8px;align-items:center}.val{font-size:12px;color:var(--gold2);text-align:right}
 #stageWrap{position:relative;min-height:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#87ceeb;box-shadow:0 18px 45px #000a}
 #stage{position:absolute;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
-#titleOverlay{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:76%;text-align:center;font-size:clamp(22px,4vw,46px);font-weight:950;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #7a5a00,0 8px 24px #0009;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#titleOverlay{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(17px,3vw,32px);font-weight:950;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #7a5a00,0 8px 24px #0009;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hint{position:absolute;left:12px;bottom:12px;background:#000a;border:1px solid #ffffff33;color:#fff;padding:7px 10px;border-radius:999px;font-size:12px;pointer-events:none}
 #selectedTag{position:absolute;right:12px;top:12px;background:#000b;border:1px solid var(--gold);color:var(--gold2);padding:7px 10px;border-radius:999px;font-size:12px}
-#dialogueOverlay{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);max-width:90%;background:#000c;border:1px solid var(--gold);color:#fff;padding:9px 14px;border-radius:14px;font-size:clamp(14px,2.4vw,24px);font-weight:800;text-align:center;pointer-events:none}
+#dialogueOverlay{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:92%;background:#000c;border:1px solid var(--gold);color:#fff;padding:7px 12px;border-radius:12px;font-size:clamp(13px,2vw,19px);line-height:1.35;font-weight:800;text-align:center;pointer-events:none}
 #logoOverlay{position:absolute;left:14px;top:16px;width:104px;height:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 14px #000a);display:none}
 #fadeOverlay{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .12s}
 .sceneBtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.sceneBtns .btn{padding:8px 4px}
@@ -73,11 +74,12 @@ label{font-size:13px;margin:13px 0 6px}
 #stageWrap{min-width:0;min-height:0}
 #hint{max-width:calc(100% - 24px);line-height:1.35}
 #selectedTag{max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dialogueOverlay{bottom:54px;max-width:92%}
+#dialogueOverlay{bottom:16px;max-width:92%}
 #timeline{padding:10px 14px;gap:12px;z-index:30}
 #playBtn{min-width:112px;min-height:52px;font-size:15px}
 #scrub{height:44px}
 body.renderMode #stepNav{display:none!important}
+body.playing #selectedTag,body.playing #hint{display:none!important}
 @media(max-width:1100px) and (min-width:901px){main{grid-template-columns:252px minmax(0,1fr) 272px;gap:9px;padding:9px}.stepCard{padding:11px}}
 @media(max-width:900px){
  header{padding:8px 10px}header p{font-size:11.5px;line-height:1.35}
@@ -95,15 +97,23 @@ body.renderMode #stepNav{display:none!important}
  #timeLabel{grid-column:2;text-align:left!important;min-width:0}
  .totalLabel,#totalLabel{display:none}
  #hint{left:8px;bottom:8px;font-size:11px}
- #dialogueOverlay{bottom:46px}
+ #dialogueOverlay{bottom:14px}
  input[type=text],input[type=number],select{font-size:16px}
 }
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.btn{font-size:12.5px;padding-inline:7px}#stepNav button span{font-size:11px}header h1{font-size:15px}.logo{width:34px;height:34px}}
+
+.shotCard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#14110b}
+.shotCard.active{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37 inset}
+.statusBadge{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2f10;color:#ffd94d;font-size:11px;font-weight:700}
+#promptBuilderBox{white-space:pre-wrap;max-height:260px;overflow:auto;background:#0c0b08;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12px;line-height:1.55}
+#keyframePreview{width:100%;max-width:220px;border-radius:12px;border:1px solid var(--line);display:none;margin:8px auto}
+.registryItem{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:12.5px}
+textarea.small{width:100%;min-height:56px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.6 • Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v4.8 • Scene Lock + Film Kartun + Upload Google Drive + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -121,8 +131,50 @@ body.renderMode #stepNav{display:none!important}
 <button class="btn promptExample">Saturnus dan Bumi di antariksa, fakta cincin es yang indah</button>
 <button class="btn promptExample">Kucing melompat di tepi danau saat senja, bola merah mengapung</button>
 <button class="btn promptExample">Sahabat melambai di depan rumah, pohon apel dan bunga bermekaran</button>
+<button class="btn promptExample">Oyen dan Yusup membangun jembatan kayu menyeberangi sungai yang ada buaya, anak desa menyeberang dengan aman</button>
 <button class="btn promptExample">Buat video fakta 1 menit tentang balon udara terbang di langit pagi melewati pegunungan dan desa</button>
-</div><p class="note" id="promptNote">Kata kunci yang dikenali: balon udara/api/angin/langit/pegunungan/desa, oyen/kucing, yusup, sahabat, taman, rumah, danau/air, senja/malam, antariksa/saturnus/bumi, bintang, menari, melompat, berjalan, melambai, sedih, kaget, gembira. Prompt panjang dengan Adegan 1/2/3 dan narasi akan dipakai sebagai dialog. Hasilnya bisa kamu edit lagi di langkah 1–5.</p></section>
+</div><p class="note" id="promptNote">Kata kunci yang dikenali: balon udara/api/angin/langit/pegunungan/desa, oyen/kucing, yusup, sahabat, taman, rumah, danau/air, senja/malam, antariksa/saturnus/bumi, bintang, menari, melompat, berjalan, melambai, sedih, kaget, gembira. Prompt panjang dengan Adegan 1/2/3 dan narasi akan dipakai sebagai dialog. Hasilnya bisa kamu edit lagi di langkah 1–5.</p>
+<h3>🎬 Storyboard Terkunci — Continuity Director</h3>
+<p class="note">Setiap hasil Prompt Otomatis dibuatkan storyboard terkunci: satu adegan = satu shot tanpa cut di dalam, anchor kontinuitas karakter/pakaian/prop/palet/waktu/layout, spatial lock kiri/tengah/kanan anti tumpang tindih, rantai sebab-akibat, transisi eksplisit, negative prompt, dan shot referensi untuk rollback. Storyboard ikut tersimpan di JSON proyek.</p>
+<div id="storyboardBox">Belum ada storyboard. Buat film dari Prompt Otomatis dulu.</div>
+<button class="btn wide" id="storyboardDownloadBtn">⬇ Unduh Storyboard (.txt)</button>
+</section>
+
+<section class="stepCard" id="stepSceneLock"><h2><span class="stepNo">🔒</span> Scene Lock Architecture</h2>
+<p class="stepHelp">Anti adegan berantakan: Project Bible mengunci gaya/karakter/lokasi, Shot Sequencer berantai satu aksi utama per shot, dan workflow wajib draft → keyframe_locked → video_rendered → approved.</p>
+<h3>Panel A • Project Bible</h3>
+<label>Style Lock</label><input id="styleLockInput" type="text">
+<div id="characterRegistry"></div>
+<label>Tambah karakter (nama)</label><input id="bibleCharName" type="text" placeholder="cth: Raka">
+<label>Deskripsi visual baku</label><input id="bibleCharDesc" type="text" placeholder="cth: anak laki-laki, hoodie terracotta, ransel navy, mata besar">
+<button class="btn wide" id="bibleCharAdd">＋ Tambah ke Character Registry</button>
+<h3>Location Registry</h3><div id="locationRegistry"></div>
+<h3>Panel B • Shot Sequencer</h3>
+<p class="note">Setiap shot terhubung ke shot sebelumnya (prev_shot_id), satu beat aksi utama, dialog terpisah dari aksi visual, negative lock wajib.</p>
+<div id="shotList"></div>
+<button class="btn primary wide" id="shotAddBtn">＋ Tambah Shot</button>
+<h3>Panel C • Inspector &amp; Preview</h3>
+<p class="note" id="inspectorTitle">Pilih shot di atas.</p>
+<label>Aksi visual saja (action_only)</label><textarea class="small" id="shotAction"></textarea>
+<label>Dialog / VO (terpisah dari aksi)</label><input id="shotDialogue" type="text">
+<label>Lokasi</label><input id="shotLocation" type="text">
+<label>Kamera</label><input id="shotCamera" type="text">
+<label>Transisi eksplisit</label><input id="shotTransition" type="text">
+<label>Negative Lock</label><textarea class="small" id="shotNegative"></textarea>
+<img id="keyframePreview" alt="Keyframe shot terpilih">
+<div class="grid">
+<button class="btn" id="keyframeGenBtn">🖼 Generate Keyframe</button>
+<button class="btn" id="keyframeLockBtn">🔒 Kunci Keyframe</button>
+<button class="btn primary" id="shotVideoBtn">🎬 Generate Video</button>
+<button class="btn" id="shotApproveBtn">✅ Approve</button>
+<button class="btn" id="shotRollbackBtn">↩ Rollback ke Referensi</button>
+<button class="btn" id="shotRegenBtn">♻ Regenerate Keyframe</button>
+</div>
+<p class="note" id="sceneLockNote"></p>
+<h3>Auto Prompt Builder</h3>
+<div id="promptBuilderBox">Pilih shot untuk melihat prompt terstruktur.</div>
+<button class="btn wide" id="promptBuilderCopyBtn">📋 Salin Prompt Shot Ini</button>
+</section>
 <section class="stepCard" id="stepScene"><h2><span class="stepNo">1</span> Buat Adegan</h2><p class="stepHelp">Pilih adegan, beri nama, lalu atur durasinya.</p>
 <div id="sceneList"></div>
 <div class="sceneBtns">
@@ -231,9 +283,9 @@ body.renderMode #stepNav{display:none!important}
 <select id="formatSelect"><option value="9:16">9:16 Vertikal</option><option value="16:9">16:9 Lebar</option><option value="1:1">1:1 Persegi</option></select>
 <h3>Kamera Adegan</h3>
 <label>Sudut kamera</label>
-<select id="cameraView"><option value="front">Depan</option><option value="side">Samping</option><option value="top">Atas</option><option value="close">Close-up</option></select>
+<select id="cameraView"><option value="front">Depan</option><option value="bridge">Jembatan (lebar, hampir tetap)</option><option value="side">Samping</option><option value="top">Atas</option><option value="close">Close-up</option></select>
 <label>Gerakan kamera</label>
-<select id="cameraMove"><option value="none">Diam</option><option value="zoom">Zoom masuk</option><option value="pan">Geser</option><option value="orbit">Orbit pelan</option></select>
+<select id="cameraMove"><option value="none">Diam</option><option value="zoom-soft">Zoom sangat halus</option><option value="zoom">Zoom masuk</option><option value="pan">Geser</option><option value="orbit">Orbit pelan</option></select>
 <div class="grid">
 <button class="btn" data-cam="front">Depan</button><button class="btn" data-cam="side">Samping</button>
 <button class="btn" data-cam="top">Atas</button><button class="btn" data-cam="close">Close-up</button>
@@ -251,7 +303,7 @@ body.renderMode #stepNav{display:none!important}
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
 <button class="btn primary wide" id="webmBtn">🎬 Rekam WebM (Mode 2)</button>
 <button class="btn wide" id="mp4Btn">🎞 Rekam MP4 langsung bila browser mendukung</button>
-<p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
+<p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar, judul + dialog/subtitle terbakar ke file, ring seleksi tidak ikut. Dukungan bergantung browser. Konversi WebM→MP4: jalankan <b>tools/convert-webm-ke-mp4.sh</b> atau perintah ffmpeg di RENDER-SERVER.md.</p>
 <h3>☁️ Upload Hasil ke Google Drive</h3>
 <p class="note">Hasil rekaman terakhir bisa langsung diupload ke Drive akun Google yang kamu pilih saat login (mis. akun Eternity). Login terjadi di browser kamu sendiri; tidak ada password/token yang disimpan di website/repo. Izin yang diminta hanya <b>drive.file</b> (file yang dibuat aplikasi ini).</p>
 <label>OAuth Client ID Google (sekali isi, tersimpan di browser ini saja)</label>
@@ -549,10 +601,22 @@ function makeCatalog(type,color,data={}){
   }
  }else if(cat==='place'){
   if(['sea','river','lake'].includes(type)){
+   if(type==='river'&&data.variant==='band'){
+    // Pita sungai melintang layar: lebar penuh, kedalaman sempit, jalan/jembatan
+    // menyeberanginya searah sumbu z (foreground -> latar).
+    add(mesh(new THREE.BoxGeometry(12,.16,2.3),color,0,.02,0));
+    add(mesh(new THREE.BoxGeometry(12,.05,.18),'#bae6fd',0,.11,-1.06));
+    add(mesh(new THREE.BoxGeometry(12,.05,.18),'#bae6fd',0,.11,1.06));
+    for(let i=0;i<7;i++){const fx=-4.8+i*1.6;
+     const flow=add(mesh(new THREE.BoxGeometry(.85,.03,.09),'#e0f2fe',fx,.12,(i%3-1)*.55));
+     flow.castShadow=false}
+    for(const rx of[-2.6,1.9]){const r=add(mesh(new THREE.TorusGeometry(.5,.022,8,40),'#e0f2fe',rx,.13,.1));
+     r.rotation.x=Math.PI/2;r.scale.set(1.7,.55,1);r.castShadow=false}
+   }else{
    const w=type==='river'?add(mesh(new THREE.BoxGeometry(9,.16,3.4),color,0,.08,0))
     :add(mesh(new THREE.CylinderGeometry(2.3,2.3,.14,48),color,0,.08,0));if(type!=='river')w.scale.z=.62;
    for(let i=0;i<4;i++){const r=add(mesh(new THREE.TorusGeometry(.55+i*.42,.025,8,48),'#e0f2fe',0,.18,0));
-    r.rotation.x=Math.PI/2;r.scale.y=.62}
+    r.rotation.x=Math.PI/2;r.scale.y=.62}}
   }else if(type==='forest'||type==='garden'){
    for(let i=0;i<7;i++){const x=-1.8+(i%4)*1.15,z=i<4?-.65:.65;
     add(mesh(new THREE.CylinderGeometry(.09,.14,.8,8),'#7c4a21',x,.4,z));
@@ -578,11 +642,20 @@ function makeCatalog(type,color,data={}){
     add(mesh(new THREE.CylinderGeometry(.28,.32,.28,20),'#374151',-.35,.92,.78))}
   }else if(type==='bridge'){
    const stage=data.stage??2; // 0 tiang, 1 setengah papan, 2 selesai
-   for(const x of[-2.2,-.75,.75,2.2])add(mesh(new THREE.CylinderGeometry(.17,.2,2.1,12),'#6b4423',x,.95,0));
+   // Sumbu lokal x = arah menyeberang. Prompt jembatan memutarnya rotY=90deg
+   // sehingga dek searah jalan (foreground -> latar), bukan melintang layar.
+   // Tiang berpasangan di kedua sisi dek, tidak lagi kolom raksasa di tengah.
+   for(const x of[-2.2,-.75,.75,2.2])for(const z of[-.48,.48])
+    add(mesh(new THREE.CylinderGeometry(.13,.16,1.75,12),'#6b4423',x,.78,z));
+   for(const x of[-2.2,-.75,.75,2.2])add(mesh(new THREE.BoxGeometry(.22,.16,1.25),'#7c4a21',x,1.52,0));
    const planks=stage===0?2:stage===1?7:13;
-   for(let i=0;i<planks;i++)add(mesh(new THREE.BoxGeometry(.42,.16,1.35),i%2?'#a16207':'#b45309',-2.7+i*.45,1.62,0));
-   if(stage===2){for(const z of[-.62,.62]){const rail=add(mesh(new THREE.CylinderGeometry(.05,.05,5.8,8),'#7c4a21',0,2.25,z));rail.rotation.z=Math.PI/2;
-    for(let i=-5;i<=5;i++)add(mesh(new THREE.CylinderGeometry(.035,.035,.68,8),'#d4af37',i*.54,1.95,z))}}
+   for(let i=0;i<planks;i++)add(mesh(new THREE.BoxGeometry(.42,.16,1.35),i%2?'#a16207':'#b45309',-2.7+i*.45,1.68,0));
+   if(stage===2){for(const z of[-.62,.62]){const rail=add(mesh(new THREE.CylinderGeometry(.05,.05,5.8,8),'#7c4a21',0,2.32,z));rail.rotation.z=Math.PI/2;
+    for(let i=-5;i<=5;i++)add(mesh(new THREE.CylinderGeometry(.035,.035,.62,8),'#d4af37',i*.54,2.0,z))}
+    // ramp landai di kedua ujung: dek tersambung ke jalan di kedua tepi
+    for(const sx of[-1,1]){const ramp=add(mesh(new THREE.BoxGeometry(1.9,.14,1.3),'#b45309',sx*3.55,.82,0));
+     ramp.rotation.z=-sx*.72;
+     for(let i=0;i<4;i++)add(mesh(new THREE.BoxGeometry(.3,.06,1.3),'#92400e',sx*(3.05+i*.42),1.42-i*.38,0))}}
    if(stage<2){const rope=add(mesh(new THREE.CylinderGeometry(.025,.025,5.6,6),'#fde68a',0,2.05,.5));rope.rotation.z=Math.PI/2}
   }else if(type==='volcano'||type==='waterfall'||type==='island'||type==='beach'){
    if(type!=='beach')add(mesh(new THREE.ConeGeometry(1.75,2.7,7),type==='island'?'#65a30d':color,0,1.35,0));
@@ -838,7 +911,7 @@ function addObject(type,data={}){
  counter++;const color=data.color||defaultColors[type];
  const group=makers[type](color,data);
  const obj={id:data.id||('obj'+Date.now()+'-'+counter),type,name:data.name||(labels[type]+' '+counter),color,
-  assetId:data.assetId||null,variant:data.variant||null,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],
+  assetId:data.assetId||null,variant:data.variant||null,stage:data.stage,anim:data.anim||(type==='character'||type==='cat'||type==='yusup'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||(type==='yusup'?'#6b7280':'#7c3aed'),hair:data.hair||(type==='cat'||type==='yusup'?'none':'hair'),keyframes:data.keyframes||[],
   baseY:type==='cloud'?3.4:type==='balloon'?.4:['plane','helicopter','sun','moon','rainbow','wind'].includes(type)?1.2:0,group};
  group.position.set(data.x??(Math.random()*4-2),data.y??obj.baseY,data.z??(Math.random()*3-1));
  group.rotation.y=data.rotY||0;const s=data.scale||1;group.scale.setScalar(s);
@@ -851,19 +924,20 @@ let project={version:3,title:'Petualangan Oyen',format:'9:16',assets:[],scenes:[
 let currentBgId=null,currentAudioId=null;const assetBlobs=new Map();const sceneAudio=new Audio();sceneAudio.loop=true;
 let sceneIndex=0,localTime=0;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function objectData(o){return {type:o.type,assetId:o.assetId||null,variant:o.variant||null,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
+function objectData(o){return {type:o.type,assetId:o.assetId||null,variant:o.variant||null,stage:o.stage,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
 function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
  sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
  sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
  sc.tts={enabled:$('ttsEnabled').checked,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value};sc.camera={view:$('cameraView').value,move:$('cameraMove').value,targetY:sc.camera?.targetY};sc.backgroundAssetId=currentBgId;sc.audioAssetId=currentAudioId;sc.objects=objects.map(objectData)}
-function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';return clone(project)}
+function showStoryboard(sb){const box=$('storyboardBox');if(box)box.textContent=sb?.text||'Belum ada storyboard. Buat film dari Prompt Otomatis dulu.'}
+function serialize(){captureScene();ensureSceneLock();project.title=$('titleInput').value;project.format=$('formatSelect').value;project.renderMode=$('renderMode')?.value||'threejs';return clone(project)}
 function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
 function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
 function refreshScenes(){const list=$('sceneList');list.innerHTML='';
  project.scenes.forEach((sc,i)=>{const b=document.createElement('button');b.className='btn obj'+(i===sceneIndex?' active':'');
  b.innerHTML=`<span>${i+1}. ${sc.name||'Adegan'}</span><small>${(+sc.duration||6).toFixed(1)} dtk</small>`;
  b.onclick=()=>{captureScene();loadScene(i,sceneStart(i))};list.appendChild(b)});
- $('totalLabel').textContent=totalDuration().toFixed(1)+' dtk';$('scrub').max=totalDuration()}
+ $('totalLabel').textContent=totalDuration().toFixed(1)+' dtk';$('scrub').max=totalDuration();if(typeof renderSceneLockUI==='function'&&document.getElementById('shotList'))renderSceneLockUI()}
 function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scenes.length-1));const sc=project.scenes[sceneIndex];if(!sc)return;
  for(const o of objects)scene.remove(o.group);objects=[];selected=null;
  $('sceneName').value=sc.name||('Adegan '+(sceneIndex+1));$('sceneDuration').value=sc.duration||6;
@@ -875,9 +949,10 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
  if(globalT!==null)setTime(globalT,true)}
 function loadProject(p){
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
- project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,assets:clone(p.assets||[]),scenes:clone(p.scenes)};
+ project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
+ showStoryboard(project.storyboard);
  const lo=$('logoOverlay');if(lo){if(project.logo){lo.src=project.logo;lo.style.display='block'}else lo.style.display='none'}if($('renderMode'))$('renderMode').value=project.renderMode;
- $('formatSelect').value=project.format;applyFormat();loadScene(0,0)}
+ $('formatSelect').value=project.format;applyFormat();loadScene(0,0);wireSceneLock();ensureSceneLock();renderSceneLockUI()}
 function demo(){loadProject({version:3,assets:[],title:'Petualangan Oyen',format:'9:16',scenes:[
  {name:'Bintang Jatuh',duration:5,title:'Petualangan Oyen',dialogue:'Oyen: Lihat! Bintang jatuh di sana!',sky:'#87ceeb',ground:'#58a447',light:2.4,camera:{view:'front',move:'zoom'},objects:[
   {type:'cat',name:'Oyen',color:'#f59e0b',anim:'walk',expression:'wow',outfit:'#dc2626',hair:'none',x:-2.6,y:0,z:.7,rotY:.4,scale:1.05,keyframes:[{t:0,x:-2.6,y:0,z:.7,rotY:.4,scale:1.05},{t:5,x:1.8,y:0,z:.2,rotY:.2,scale:1.05}]},
@@ -949,8 +1024,11 @@ $('duplicateBtn').onclick=()=>{if(!selected)return;const o=selected;addObject(o.
 $('resetBtn').onclick=demo;
 
 function applySceneSettings(){
- const space=!!project.scenes[sceneIndex]?.space;
- ground.visible=path.visible=sunDisc.visible=!space;scene.traverse(o=>{if(o.userData.decor)o.visible=!space});starfield.visible=space;
+ const scNow=project.scenes[sceneIndex];
+ const space=!!scNow?.space;
+ ground.visible=path.visible=sunDisc.visible=!space;
+ scene.traverse(o=>{if(o.userData.decor)o.visible=!space&&!scNow?.hideDecor});starfield.visible=space;
+ path.scale.x=scNow?.composition==='bridge'?.5:1; // jalan searah & selebar dek
  scene.fog.far=space?90:42;
  if(!currentBgId){scene.background=new THREE.Color($('skyColor').value)}scene.fog.color.set($('skyColor').value);
  groundMat.color.set($('groundColor').value);sun.intensity=+$('lightRange').value;$('lightVal').textContent=(+$('lightRange').value).toFixed(1);
@@ -960,7 +1038,7 @@ function applySceneSettings(){
 }
 function applyFormat(){const f=$('formatSelect').value;wrap.style.aspectRatio=f.replace(':',' / ');
  wrap.style.width=f==='9:16'?'min(100%,calc((100vh - 190px)*.5625))':'100%';wrap.style.margin='auto';resize()}
-function setCameraView(view){const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
+function setCameraView(view){const views={front:[0,3.2,11],bridge:[0,4.9,13.4],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
  camera.position.fromArray(views[view]||views.front);controls.target.set(0,project.scenes[sceneIndex]?.camera?.targetY??1.4,0);controls.update()}
 for(const id of ['titleInput','skyColor','groundColor','lightRange','dialogueInput','sceneName','sceneDuration','cameraView','cameraMove'])
  $(id).addEventListener('input',()=>{captureScene();applySceneSettings();if(id==='cameraView')setCameraView($('cameraView').value)});
@@ -985,7 +1063,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(hits[0]){const id=hits[0].object.userData.objectId;const o=objects.find(x=>x.id===id);if(o)select(o)}
 });
 
-let time=0,playing=false,last=performance.now();
+let time=0,playing=false,recording=false,last=performance.now();
 function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math.min(t,total));
  let acc=0,idx=project.scenes.length-1,lt=project.scenes[idx]?.duration||0;
  for(let i=0;i<project.scenes.length;i++){const d=+project.scenes[i].duration||6;
@@ -997,11 +1075,12 @@ function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math
  $('fadeOverlay').style.opacity=Math.max(0,Math.min(1,lt<.35?1-lt/.35:(d-lt<.35?1-(d-lt)/.35:0))).toFixed(2);
  animateObjects(localTime);applyCameraMove(localTime)}
 function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;const d=+sc.duration||6,u=d?t/d:0;
- const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
+ const views={front:[0,3.2,11],bridge:[0,4.9,13.4],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2],space:[0,3.4,10.5],pole:[0,11.5,4.2]};
  const base=new THREE.Vector3().fromArray(views[sc.camera?.view||'front']);
  if(sc.camera?.move==='zoom')base.multiplyScalar(1-u*.35);
- if(sc.camera?.move==='pan')base.x+=(-2+u*4);
- if(sc.camera?.move==='orbit'){const a=-.45+u*.9,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
+ if(sc.camera?.move==='zoom-soft')base.multiplyScalar(1-u*.05); // hampir tetap
+ if(sc.camera?.move==='pan')base.x+=(-.6+u*1.2);
+ if(sc.camera?.move==='orbit'){const a=-.16+u*.32,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
  if(sc.camera?.move&&sc.camera.move!=='none'){camera.position.copy(base);controls.target.set(0,sc.camera.targetY??1.4,0);camera.lookAt(controls.target)}}
 $('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0);if(playing){sceneAudio.play().catch(()=>{});speakScene()}else{sceneAudio.pause();stopTts()}};
 $('scrub').oninput=e=>setTime(+e.target.value);
@@ -1019,8 +1098,9 @@ function animateObjects(t){
   if(p.armL){p.armL.rotation.set(p.armBaseX||0,0,p.armBaseL??.28);p.armR.rotation.set(p.armBaseX||0,0,p.armBaseR??-.28);p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);p.headG.rotation.set(0,0,0)}
   const s=Math.sin(t*6+ph),c=Math.cos(t*6+ph);
   if(o.anim==='idle'){o.group.position.y+=Math.sin(t*2+ph)*.035;if(p.headG)p.headG.rotation.z=Math.sin(t*1.6+ph)*.05}
-  if(o.anim==='walk'){o.group.position.x+=Math.sin(t*1.25+ph)*1.15;o.group.position.y+=Math.abs(Math.sin(t*6+ph))*.09;
-   o.group.rotation.y=pose.rotY+Math.cos(t*1.25+ph)*.55;
+  if(o.anim==='walk'){if(!keys.length){o.group.position.x+=Math.sin(t*1.25+ph)*.55;
+    o.group.rotation.y=pose.rotY+Math.cos(t*1.25+ph)*.4}
+   o.group.position.y+=Math.abs(Math.sin(t*6+ph))*.09;
    if(p.armL){const hold=p.tablet?.22:.85;p.armL.rotation.x=(p.armBaseX||0)+s*hold;p.armR.rotation.x=(p.armBaseX||0)-s*hold;p.legL.rotation.x=-s*.95;p.legR.rotation.x=s*.95;p.headG.rotation.z=c*.06}}
   if(o.anim==='jump'){o.group.position.y+=Math.abs(Math.sin(t*3.4+ph))*.85;o.group.scale.y=pose.scale*(1-Math.max(0,Math.cos(t*3.4+ph))*.08);
    if(p.armL){p.armL.rotation.z=.28+Math.abs(s)*.8;p.armR.rotation.z=-.28-Math.abs(s)*.8}}
@@ -1029,6 +1109,7 @@ function animateObjects(t){
   if(o.anim==='dance'){o.group.position.y+=Math.abs(Math.sin(t*5+ph))*.22;o.group.rotation.z=Math.sin(t*5+ph)*.1;
    if(p.armL){p.armL.rotation.z=.7+Math.sin(t*5+ph)*.75;p.armR.rotation.z=-.7+Math.cos(t*5+ph)*.75;p.legL.rotation.x=s*.45;p.legR.rotation.x=-s*.45;p.headG.rotation.z=Math.sin(t*5+ph)*.16}}
   if(p.tail)p.tail.rotation.y=Math.sin(t*4+ph)*.45;
+  if(p.jaw)p.jaw.rotation.z=-.12+Math.sin(t*2.2+ph)*.1;
   if(p.flame){const burst=.72+.28*Math.sin(t*2.4+ph)+.12*Math.sin(t*11+ph);p.flame.scale.set(1,Math.max(.45,burst),1);p.flame.visible=burst>.58;if(p.glow)p.glow.intensity=p.flame.visible?2.4:0;o.group.position.y+=Math.sin(t*.9+ph)*.12;o.group.rotation.z=Math.sin(t*.7+ph)*.035}
   if(p.planet){p.planet.rotation.y=t*.38+ph;if(p.ice)p.ice.rotation.y=t*.14;
    if(p.hex)p.hex.rotation.y=t*.22;if(p.storm)p.storm.rotation.y=-t*1.4;
@@ -1036,7 +1117,7 @@ function animateObjects(t){
    if(p.ripples)p.ripples.forEach((r,i)=>{const k=1+Math.sin(t*1.8-i)*.045;r.scale.set(k,k,1)});
    if(p.bubbles)p.bubbles.forEach(b=>{b.position.y+=Math.sin(t*2.2+b.userData.ph)*.0016})}
  }
- if(selected&&!document.body.classList.contains('renderMode')){ring.visible=true;ring.position.x=selected.group.position.x;ring.position.z=selected.group.position.z;
+ if(selected&&!playing&&!recording&&!document.body.classList.contains('renderMode')){ring.visible=true;ring.position.x=selected.group.position.x;ring.position.z=selected.group.position.z;
   const r=Math.max(.75,selected.pose?.scale||selected.base.scale);ring.scale.set(r,r,r)}else ring.visible=false;
 }
 
@@ -1044,6 +1125,7 @@ function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(
 new ResizeObserver(resize).observe(wrap);resize();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(playing){let nt=time+dt;if(nt>=totalDuration()){nt=0}setTime(nt)}
+ document.body.classList.toggle('playing',playing||recording);
  controls.update();renderer.render(scene,camera)}
 requestAnimationFrame(loop);
 
@@ -1071,7 +1153,31 @@ async function recordBrowser(kind){
  const candidates=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
  const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
  if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Rekam WebM lalu konversi dengan tools/convert-webm-ke-mp4.sh.':'Format WebM tidak didukung browser ini.');return}
- const stream=canvas.captureStream(24);
+ // Rekam lewat canvas komposit agar judul + dialog/subtitle ikut terbakar
+ // ke file (overlay HTML tidak tertangkap captureStream canvas 3D).
+ const comp=document.createElement('canvas');comp.width=canvas.width;comp.height=canvas.height;
+ const cctx=comp.getContext('2d');let compRaf=0;
+ const drawComp=()=>{cctx.drawImage(canvas,0,0,comp.width,comp.height);
+  const W=comp.width,H=comp.height,title=$('titleInput').value.trim();
+  if(title){cctx.font=`900 ${Math.round(W*.04)}px system-ui`;cctx.textAlign='center';
+   cctx.lineWidth=Math.max(3,W*.005);cctx.strokeStyle='rgba(90,60,0,.85)';
+   cctx.strokeText(title,W/2,H*.065);cctx.fillStyle='#fff';cctx.fillText(title,W/2,H*.065)}
+  const dialogue=$('dialogueInput').value.trim();
+  if(dialogue){cctx.font=`800 ${Math.round(W*.03)}px system-ui`;cctx.textAlign='center';
+   const words=dialogue.split(/\s+/),lines=[];let cur='';
+   for(const w of words){const next=cur?cur+' '+w:w;
+    if(cctx.measureText(next).width>W*.84&&cur){lines.push(cur);cur=w}else cur=next}
+   if(cur)lines.push(cur);
+   const shown=lines.slice(0,3),lh=W*.042,boxH=lh*shown.length+H*.022;
+   const boxW=Math.min(W*.92,Math.max(...shown.map(l=>cctx.measureText(l).width))+W*.07);
+   cctx.fillStyle='rgba(0,0,0,.8)';cctx.beginPath();
+   cctx.roundRect((W-boxW)/2,H*.975-boxH,boxW,boxH,Math.round(W*.025));cctx.fill();
+   cctx.strokeStyle='#d4af37';cctx.lineWidth=Math.max(2,W*.003);cctx.stroke();
+   cctx.fillStyle='#fff';
+   shown.forEach((l,i)=>cctx.fillText(l,W/2,H*.975-boxH+lh*(i+.78)))}
+  compRaf=requestAnimationFrame(drawComp)};
+ drawComp();
+ const stream=comp.captureStream(24);
  try{ // ikutkan audio adegan bila browser mengizinkan
   const AC=window.AudioContext||window.webkitAudioContext;
   if(AC&&sceneAudio.src){const ac=new AC(),dest=ac.createMediaStreamDestination();
@@ -1080,13 +1186,13 @@ async function recordBrowser(kind){
  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  const btn=kind==='mp4'?$('mp4Btn'):$('webmBtn'),label=btn.textContent;
- rec.onstop=()=>{const blob=new Blob(chunks,{type:mime.split(';')[0]});
+ rec.onstop=()=>{cancelAnimationFrame(compRaf);recording=false;const blob=new Blob(chunks,{type:mime.split(';')[0]});
   lastRender={blob,name:'studio-animasi-3d-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+kind};
   download(URL.createObjectURL(blob),lastRender.name);syncDriveNote();
   $('exportNote').textContent=kind.toUpperCase()+' selesai dibuat dan diunduh. Bisa langsung diupload ke Drive dengan tombol di bawah.'+(kind==='webm'?' Untuk MP4: tools/convert-webm-ke-mp4.sh':'');
   btn.disabled=false;btn.textContent=label};
  btn.disabled=true;btn.textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
- setTime(0);playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});rec.start(250);
+ setTime(0);recording=true;playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});rec.start(250);
  setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
 }
 $('webmBtn').onclick=()=>recordBrowser('webm');
@@ -1241,6 +1347,269 @@ $('ttsStopBtn').onclick=stopTts;
 for(const id of ['ttsEnabled','ttsVoice','ttsRate','ttsPitch'])
  $(id).addEventListener('input',()=>{captureScene();syncTtsUI(project.scenes[sceneIndex]?.tts)});
 
+
+// ===== Yusup Animation Continuity Director & Storyboard Supervisor =====
+// Aturan wajib setiap hasil Prompt Otomatis:
+// 1) Single-shot: satu adegan = satu shot utuh, tanpa cut di dalam shot.
+// 2) Continuity anchor: karakter, pakaian, prop, palet, waktu, layout terkunci.
+// 3) Spatial lock kiri/tengah/kanan: zona subjek tidak boleh tumpang tindih.
+// 4) Causal chain: tiap shot adalah akibat shot sebelumnya, bukan lompatan acak.
+// 5) Explicit transition: perpindahan shot dinyatakan, tidak diam-diam berubah.
+// 6) Format shot lengkap + negative anti-tumpang-tindih + rollback ke shot referensi.
+const CONTINUITY_RULES=[
+ 'Single-shot rule: satu adegan = satu shot utuh; tidak ada cut, lompat posisi, atau ganti sudut di dalam shot.',
+ 'Continuity anchor: wajah/bentuk karakter, pakaian, prop, palet warna, waktu (siang/senja/malam), dan layout sama di semua shot kecuali perubahan yang dinyatakan sebagai beat.',
+ 'Spatial lock: zona kiri, tengah, dan kanan terkunci; subjek antar-zona tidak boleh tumpang tindih atau menutupi subjek tengah.',
+ 'Causal chain: hasil shot sebelumnya menjadi sebab shot berikutnya (tiang -> papan -> pagar/ramp -> menyeberang).',
+ 'Explicit transition: fade-in/fade silang/fade-out dinyatakan per shot; perubahan tahap hanya terjadi lewat transisi itu.',
+ 'Negative anti-tumpang-tindih wajib di setiap shot.',
+ 'Rollback: bila kontinuitas pecah, kembali ke shot referensi terkunci (SB-01), jangan mengarang layout baru.'];
+function buildStoryboard(title,scenes,bridgeTopic){
+ const anchors=bridgeTopic?{
+  karakter:'Yusup (jas abu-abu, kemeja putih, dasi abu muda, tablet hitam) zona kiri; Oyen kucing oranye baju merah zona kiri-dekat; Warga biru topi emas zona kanan; Anak Desa oranye pita pink zona kanan-dekat, hanya menyeberang lewat tengah pada shot terakhir.',
+  prop:'Jembatan kayu coklat searah jalan (tiang berpasangan -> papan setengah -> papan penuh + pagar emas + ramp kedua tepi); sungai pita biru melintang; dua buaya hijau skala wajar terkunci di sungai di bawah dek.',
+  palet:'Langit #87ceeb, rumput #58a447, sungai #38bdf8, dek coklat #a16207/#b45309, aksen emas #d4af37.',
+  waktu:'Siang cerah konsisten di semua shot; tidak ada perubahan cuaca/waktu.',
+  layout:'Kiri: Yusup+Oyen kecil di tepi. Tengah: jalan -> dek jembatan -> sungai, selalu bebas. Kanan: Warga+Anak kecil di tepi. Tanpa gunung/rumah/desa pengganggu.'}
+ :{
+  karakter:'Karakter dan pakaian sama persis di semua shot: '+[...new Set(scenes.flatMap(sc=>sc.objects.filter(o=>['character','cat','yusup'].includes(o.type)).map(o=>o.name)))].join(', ')+'.',
+  prop:'Prop utama: '+[...new Set(scenes.flatMap(sc=>sc.objects.map(o=>o.name)))].slice(0,10).join(', ')+'.',
+  palet:'Langit '+scenes[0].sky+', tanah '+scenes[0].ground+'; palet tidak berubah antar-shot.',
+  waktu:'Waktu dan cahaya konsisten di semua shot.',
+  layout:'Zona kiri/tengah/kanan mengikuti posisi objek shot pertama; subjek tidak berpindah zona tanpa beat yang dinyatakan.'};
+ const bridgeBeats=[
+  'Sebab: anak desa tidak bisa menyeberangi sungai berbuaya. Yusup dan warga memasang tiang jembatan berpasangan; buaya berenang di sungai di bawah rencana dek.',
+  'Akibat: tiang berdiri, papan dipasang setengah dari tepi dekat. Buaya berenang menyamping melewati bawah dek dan mengganggu, tetapi tetap terkunci di sungai; karakter bereaksi dari tepi.',
+  'Akibat akhir: papan penuh, pagar dan ramp selesai. Anak Desa menyeberang di atas dek mengikuti sumbu jalan sampai tepi seberang; semua merayakan dari zona masing-masing.'];
+ const bridgeActions=[
+  'Action lock: Yusup idle zona kiri, Oyen idle kiri-dekat, Warga melambai zona kanan, Anak melambai kanan-dekat; buaya berenang menyamping di pita sungai; hanya tiang + 2 papan awal yang terlihat.',
+  'Action lock: karakter tetap di zona tepi (ekspresi kaget), tidak ada yang masuk tengah; buaya utama berenang melewati bawah dek setengah jadi; papan berhenti di tengah sungai.',
+  'Action lock: Anak berjalan satu arah di tengah dek dari foreground ke tepi seberang tanpa berhenti/berbalik; Yusup melambai, Oyen melompat, Warga menari di zona tepi; buaya menjauh tetap di sungai.'];
+ const negative=bridgeTopic
+  ?'Jangan tumpang tindih; jangan karakter besar di foreground; jangan karakter menutupi dek/sungai; jangan jembatan melintang layar; jangan buaya keluar sungai/naik darat/menembus karakter; jangan buaya raksasa; jangan gunung/rumah/desa pengganggu; jangan orbit/pan kamera; jangan ganti pakaian/palet/waktu; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.'
+  :'Jangan tumpang tindih antar-zona; jangan subjek menutupi subjek tengah; jangan ganti wajah/pakaian/palet/waktu; jangan lompat posisi tanpa transisi; jangan orbit kamera agresif; jangan ring seleksi/helper editor ikut rekam; subtitle kecil di bawah wajib tampil.';
+ const shots=scenes.map((sc,i)=>{
+  const stage=sc.objects.find(o=>o.type==='bridge')?.stage;
+  const beat=bridgeTopic?bridgeBeats[Math.min(stage??i,2)]:sc.name+'. Dialog: '+(sc.dialogue||'-');
+  const layout=bridgeTopic
+   ?'Kiri: Yusup+Oyen kecil di tepi | Tengah: jalan-dek-sungai bebas, '+(i===scenes.length-1?'Anak menyeberang di dek':'tanpa karakter di tengah')+' | Kanan: Warga'+(i===scenes.length-1?'':' + Anak')+' kecil di tepi'
+   :'Kiri: '+sc.objects.filter(o=>o.x<-1).map(o=>o.name).join(', ')+' | Tengah: '+sc.objects.filter(o=>Math.abs(o.x)<=1).map(o=>o.name).join(', ')+' | Kanan: '+sc.objects.filter(o=>o.x>1).map(o=>o.name).join(', ');
+  const actionLock=bridgeTopic?bridgeActions[Math.min(stage??i,2)]
+   :'Action lock: '+sc.objects.map(o=>o.name+'='+o.anim).join('; ')+'. Posisi mengikuti keyframe terkunci, tanpa gerakan tambahan.';
+  return {id:'SB-'+String(i+1).padStart(2,'0'),duration:sc.duration,beat,layout,actionLock,
+   camera:(sc.camera.view==='bridge'?'Kamera jembatan lebar, hampir tetap':'Kamera '+sc.camera.view)+', gerakan '+sc.camera.move+'; tanpa orbit/pan besar.',
+   transition:i===0?'Fade-in eksplisit dari hitam di awal shot.':i===scenes.length-1?'Fade silang eksplisit dari shot sebelumnya, lalu fade-out di akhir film.':'Fade silang eksplisit 0,35 detik dari shot sebelumnya; perubahan tahap hanya lewat transisi ini.',
+   visualPrompt:bridgeTopic
+    ?'Shot tunggal 9:16 siang cerah: jalan kuning foreground menuju dek jembatan kayu searah jalan menyeberangi pita sungai biru; karakter kartun kecil terkunci di tepi kiri/kanan; buaya hijau skala wajar berenang di sungai di bawah dek; tahap jembatan: '+(stage===0?'tiang berpasangan':stage===1?'papan setengah':'selesai dengan pagar dan ramp')+'; subtitle kecil di bawah: "'+(sc.dialogue||'')+'"'
+    :'Shot tunggal: '+sc.name+'; '+layout+'; subtitle kecil di bawah: "'+(sc.dialogue||'')+'"',
+   negative,lockedScene:sc.name,
+   rollbackRef:i===0?'SB-01 adalah shot referensi terkunci utama.':'Rollback ke SB-01 bila anchor/layout/palet pecah; perbaiki shot ini mengikuti SB-01, jangan buat layout baru.'}});
+ const lines=['STORYBOARD TERKUNCI — '+title,'Standar permanen semua animasi/kartun: STANDAR-KONTINUITAS-ANIMASI.md',
+  'Director: Yusup Animation Continuity Director & Storyboard Supervisor','',
+  'ATURAN WAJIB',...CONTINUITY_RULES.map((r,i)=>(i+1)+'. '+r),'',
+  'CONTINUITY ANCHOR',
+  '- Karakter/pakaian: '+anchors.karakter,'- Prop: '+anchors.prop,
+  '- Palet: '+anchors.palet,'- Waktu: '+anchors.waktu,'- Layout: '+anchors.layout,''];
+ for(const sh of shots)lines.push(
+  sh.id+' | Durasi: '+sh.duration+' detik | Locked scene: '+sh.lockedScene,
+  'Beat (causal chain): '+sh.beat,'Layout (spatial lock): '+sh.layout,
+  sh.actionLock,'Camera: '+sh.camera,'Transition: '+sh.transition,
+  'Visual prompt: '+sh.visualPrompt,'Negative: '+sh.negative,
+  'Rollback: '+sh.rollbackRef,'');
+ return {version:1,director:'Yusup Animation Continuity Director & Storyboard Supervisor',
+  rules:CONTINUITY_RULES,anchors,shots,text:lines.join('\n')}};
+
+// ===== Scene Lock Architecture (Project Bible + Shot Sequencer + Workflow Lock) =====
+// Sumber kebenaran tunggal agar adegan tidak berantakan / karakter tidak berubah:
+// 1) Project Bible: style_lock + character registry + location registry.
+// 2) Shot Sequencer: shot berantai prev_shot_id, SATU aksi utama, dialog terpisah.
+// 3) Workflow Lock: draft -> keyframe_locked -> video_rendered -> approved.
+// 4) Auto Prompt Builder + negative lock + rollback/reorder + autosave localStorage.
+const NEGATIVE_LOCK_DEFAULT='no split screen, no comic grid, no collage, no multiple panels, no overlapping characters, no morphing limbs, no sudden outfit change, no unrelated background objects, no text watermark, no morphing, no extra characters';
+const SHOT_STATUS=['draft','keyframe_locked','video_rendered','approved'];
+const slugId=t=>String(t||'karakter').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'karakter';
+function charVisualDesc(o){
+ if(o.type==='yusup')return 'Yusup, jas abu-abu, kemeja putih, dasi abu muda, tablet hitam, rambut hitam belah samping';
+ if(o.type==='cat')return (o.name||'Oyen')+', kucing oranye, baju merah, mata besar';
+ return (o.name||'Karakter')+', karakter kartun 3D, pakaian '+(o.outfit||'#7c3aed')+', rambut/topi '+(o.hair||'hair')+', ekspresi '+(o.expression||'happy')}
+function buildSceneLockData(title,scenes,chunks){
+ const characters=[],seenC=new Set(),locations=[],seenL=new Set();
+ for(const sc of scenes){
+  for(const o of sc.objects||[])if(['character','cat','yusup'].includes(o.type)){
+   const id='char_'+slugId(o.name);if(!seenC.has(id)){seenC.add(id);
+    characters.push({id,name:o.name,visual_desc:charVisualDesc(o),ref_image_url:null})}}
+  const loc=sc.name||'Lokasi';if(!seenL.has(loc)){seenL.add(loc);
+   locations.push({id:'loc_'+slugId(loc),name:loc,lighting:'langit '+(sc.sky||'#87ceeb')+', tanah '+(sc.ground||'#58a447')+', cahaya '+(sc.light??2.4)})}}
+ const shots=scenes.map((sc,i)=>{
+  const chunk=(chunks&&chunks[i])||'';
+  const firstSentence=chunk.replace(/\s+/g,' ').split(/(?<=[.!?])\s/)[0]||'';
+  const actionOnly=(firstSentence&&firstSentence.length>8&&!/^(dialog|narasi)\s*:/i.test(firstSentence))
+   ?firstSentence.slice(0,220)
+   :(sc.objects||[]).filter(o=>['character','cat','yusup'].includes(o.type))
+      .map(o=>o.name+' '+o.anim).join('; ')||sc.name;
+  return {id:'shot_'+String(i+1).padStart(2,'0'),index:i+1,
+   prev_shot_id:i===0?null:'shot_'+String(i).padStart(2,'0'),
+   character_ids:(sc.objects||[]).filter(o=>['character','cat','yusup'].includes(o.type)).map(o=>'char_'+slugId(o.name)),
+   location:sc.name||('Adegan '+(i+1)),
+   camera:'kamera '+(sc.camera?.view||'front')+', gerakan '+(sc.camera?.move||'none'),
+   action_only:actionOnly,dialogue_vo:sc.dialogue||'',
+   transition:i===0?'FADE IN eksplisit dari hitam':i===scenes.length-1?'CUT/FADE silang eksplisit dari shot sebelumnya, FADE OUT di akhir':'FADE silang eksplisit dari shot sebelumnya',
+   spatial_lock:'kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)',
+   negative_lock:NEGATIVE_LOCK_DEFAULT,status:'draft',keyframe_url:null,video_url:null,
+   duration:sc.duration||6}});
+ return {project_id:'film_'+slugId(title),style_lock:'stylized 3D cartoon, pencahayaan konsisten, rasio '+(project.format||'9:16')+', black-gold accent',
+  characters,locations,shots,selectedShotId:shots[0]?.id||null}}
+function ensureSceneLock(){
+ if(!project.scenes?.length)return null;
+ const old=project.sceneLock;
+ if(!old||!Array.isArray(old.shots)||old.shots.length!==project.scenes.length){
+  const fresh=buildSceneLockData(project.title,project.scenes,null);
+  if(old?.shots)fresh.shots.forEach((sh,i)=>{const o=old.shots[i];
+   if(o){sh.status=SHOT_STATUS.includes(o.status)?o.status:'draft';
+    sh.keyframe_url=o.keyframe_url||null;sh.video_url=o.video_url||null;
+    if(o.action_only)sh.action_only=o.action_only;if(o.negative_lock)sh.negative_lock=o.negative_lock}});
+  if(old?.style_lock)fresh.style_lock=old.style_lock;
+  if(old?.characters?.length)fresh.characters=old.characters;
+  project.sceneLock=fresh}
+ const sl=project.sceneLock;
+ sl.shots.forEach((sh,i)=>{sh.index=i+1;sh.prev_shot_id=i===0?null:sl.shots[i-1].id;
+  sh.dialogue_vo=project.scenes[i]?.dialogue??sh.dialogue_vo;
+  sh.duration=project.scenes[i]?.duration||sh.duration});
+ if(!sl.shots.some(sh=>sh.id===sl.selectedShotId))sl.selectedShotId=sl.shots[0]?.id||null;
+ return sl}
+function selectedShot(){const sl=ensureSceneLock();return sl?.shots.find(sh=>sh.id===sl.selectedShotId)||null}
+function buildRenderPrompt(proj,shot){
+ const sl=proj.sceneLock||ensureSceneLock();
+ const chars=sl.characters.filter(c=>shot.character_ids.includes(c.id)).map(c=>c.visual_desc).join(', ');
+ const prevShot=sl.shots.find(s=>s.id===shot.prev_shot_id);
+ const continuity=prevShot?('Continuing from previous scene ('+prevShot.id+'): '+prevShot.action_only+'.'):'Opening scene.';
+ return {positive:sl.style_lock+'. Characters: '+(chars||'-')+'. Location: '+shot.location+
+   '. Camera: '+shot.camera+'. '+continuity+' Action: '+shot.action_only+
+   '. Spatial lock: '+shot.spatial_lock+'. Transition: '+shot.transition+'.',
+  negative:shot.negative_lock}}
+function autosaveSceneLock(){
+ try{const data=JSON.stringify(serialize());
+  localStorage.setItem('studio_project',data);
+  localStorage.setItem('studio-animasi-3d-project',data)}catch(e){}}
+function sceneLockNote(msg){const n=$('sceneLockNote');if(n)n.textContent=msg}
+function renderSceneLockUI(){
+ const sl=ensureSceneLock();if(!sl||!$('shotList'))return;
+ $('styleLockInput').value=sl.style_lock||'';
+ const cr=$('characterRegistry');cr.innerHTML='';
+ for(const c of sl.characters){const d=document.createElement('div');d.className='registryItem';
+  d.textContent='🧑 '+c.id+' • '+c.name+' — '+c.visual_desc;cr.appendChild(d)}
+ if(!sl.characters.length)cr.textContent='Belum ada karakter terdaftar.';
+ const lr=$('locationRegistry');lr.innerHTML='';
+ for(const l of sl.locations){const d=document.createElement('div');d.className='registryItem';
+  d.textContent='📍 '+l.id+' • '+l.name+' — '+l.lighting;lr.appendChild(d)}
+ const list=$('shotList');list.innerHTML='';
+ sl.shots.forEach((sh,i)=>{
+  const card=document.createElement('div');
+  card.className='shotCard'+(sh.id===sl.selectedShotId?' active':'');
+  const head=document.createElement('div');
+  const title=document.createElement('b');title.textContent=sh.id+' | '+(sh.duration||6)+' dtk • '+sh.location+' ';
+  const badge=document.createElement('span');badge.className='statusBadge';badge.textContent=sh.status;
+  head.append(title,badge);card.appendChild(head);
+  const meta=document.createElement('p');meta.className='note';
+  meta.textContent='prev: '+(sh.prev_shot_id||'—')+' • aksi: '+sh.action_only;
+  card.appendChild(meta);
+  const grid=document.createElement('div');grid.className='grid';
+  const mk=(label,fn)=>{const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=fn;grid.appendChild(b)};
+  mk('Pilih / Inspector',()=>{sl.selectedShotId=sh.id;captureScene();loadScene(i,sceneStart(i));renderSceneLockUI()});
+  mk('↑ Naik',()=>moveShot(i,-1));mk('↓ Turun',()=>moveShot(i,1));
+  card.appendChild(grid);list.appendChild(card)});
+ const sh=selectedShot();
+ if(sh){
+  $('inspectorTitle').textContent='Inspector: '+sh.id+' • status '+sh.status+' • prev '+(sh.prev_shot_id||'—');
+  if(document.activeElement!==$('shotAction'))$('shotAction').value=sh.action_only||'';
+  if(document.activeElement!==$('shotDialogue'))$('shotDialogue').value=sh.dialogue_vo||'';
+  if(document.activeElement!==$('shotLocation'))$('shotLocation').value=sh.location||'';
+  if(document.activeElement!==$('shotCamera'))$('shotCamera').value=sh.camera||'';
+  if(document.activeElement!==$('shotTransition'))$('shotTransition').value=sh.transition||'';
+  if(document.activeElement!==$('shotNegative'))$('shotNegative').value=sh.negative_lock||'';
+  const img=$('keyframePreview');
+  if(sh.keyframe_url){img.src=sh.keyframe_url;img.style.display='block'}else img.style.display='none';
+  const pr=buildRenderPrompt(project,sh);
+  $('promptBuilderBox').textContent='POSITIVE:\n'+pr.positive+'\n\nNEGATIVE:\n'+pr.negative+
+   '\n\n[LOCKED SCENE '+sh.id.toUpperCase()+' | CONTINUITY: STRICT] status='+sh.status}}
+function moveShot(i,dir){
+ const sl=ensureSceneLock();const j=i+dir;
+ if(j<0||j>=sl.shots.length)return;
+ captureScene();
+ [project.scenes[i],project.scenes[j]]=[project.scenes[j],project.scenes[i]];
+ [sl.shots[i],sl.shots[j]]=[sl.shots[j],sl.shots[i]];
+ sl.shots.forEach((sh,k)=>{sh.index=k+1;sh.prev_shot_id=k===0?null:sl.shots[k-1].id});
+ sl.selectedShotId=sl.shots[j].id;loadScene(j,sceneStart(j));renderSceneLockUI();autosaveSceneLock();
+ sceneLockNote('Urutan shot diubah; index dan prev_shot_id diperbarui otomatis.')}
+function captureKeyframe(shot){
+ const idx=ensureSceneLock().shots.indexOf(shot);
+ captureScene();loadScene(idx,sceneStart(idx)+(shot.duration||6)/2);
+ renderer.render(scene,camera);
+ const src=renderer.domElement,out=document.createElement('canvas');
+ out.width=180;out.height=320;out.getContext('2d').drawImage(src,0,0,180,320);
+ return out.toDataURL('image/png')}
+function wireSceneLock(){
+ if(!$('shotList')||wireSceneLock.done)return;wireSceneLock.done=true;
+ $('styleLockInput').oninput=e=>{ensureSceneLock().style_lock=e.target.value;renderSceneLockUI();autosaveSceneLock()};
+ $('bibleCharAdd').onclick=()=>{const name=$('bibleCharName').value.trim();
+  if(!name){sceneLockNote('Isi nama karakter dulu.');return}
+  const sl=ensureSceneLock();const id='char_'+slugId(name);
+  if(!sl.characters.some(c=>c.id===id))sl.characters.push({id,name,visual_desc:$('bibleCharDesc').value.trim()||name,ref_image_url:null});
+  $('bibleCharName').value='';$('bibleCharDesc').value='';renderSceneLockUI();autosaveSceneLock()};
+ const bind=(id,field,after)=>{$(id).oninput=e=>{const sh=selectedShot();if(!sh)return;
+  sh[field]=e.target.value;if(after)after(sh);autosaveSceneLock();
+  const pr=buildRenderPrompt(project,sh);
+  $('promptBuilderBox').textContent='POSITIVE:\n'+pr.positive+'\n\nNEGATIVE:\n'+pr.negative}};
+ bind('shotAction','action_only');bind('shotLocation','location');bind('shotCamera','camera');
+ bind('shotTransition','transition');bind('shotNegative','negative_lock');
+ bind('shotDialogue','dialogue_vo',sh=>{const i=ensureSceneLock().shots.indexOf(sh);
+  if(project.scenes[i])project.scenes[i].dialogue=sh.dialogue_vo;
+  if(i===sceneIndex)$('dialogueInput').value=sh.dialogue_vo});
+ $('shotAddBtn').onclick=()=>{captureScene();const sl=ensureSceneLock();
+  const base=clone(project.scenes[sceneIndex]);base.name='Shot Baru '+(project.scenes.length+1);
+  project.scenes.push(base);
+  sl.shots.push({id:'shot_'+String(sl.shots.length+1).padStart(2,'0'),index:sl.shots.length+1,
+   prev_shot_id:sl.shots[sl.shots.length-1]?.id||null,character_ids:[],location:base.name,
+   camera:'kamera front, gerakan none',action_only:'Satu aksi utama shot ini',
+   dialogue_vo:base.dialogue||'',transition:'CUT eksplisit dari shot sebelumnya',
+   spatial_lock:'kiri/tengah/kanan terkunci, subjek tidak tumpang tindih (180-degree rule)',
+   negative_lock:NEGATIVE_LOCK_DEFAULT,status:'draft',keyframe_url:null,video_url:null,duration:base.duration||6});
+  sl.selectedShotId=sl.shots[sl.shots.length-1].id;
+  loadScene(project.scenes.length-1,sceneStart(project.scenes.length-1));
+  renderSceneLockUI();autosaveSceneLock()};
+ $('keyframeGenBtn').onclick=()=>{const sh=selectedShot();if(!sh)return;
+  sh.keyframe_url=captureKeyframe(sh);if(sh.status==='approved')sh.status='draft';
+  renderSceneLockUI();autosaveSceneLock();
+  sceneLockNote('Keyframe '+sh.id+' dibuat dari frame tengah shot. Periksa posisi, lalu Kunci Keyframe.')};
+ $('shotRegenBtn').onclick=()=>{const sh=selectedShot();if(!sh)return;
+  sh.keyframe_url=captureKeyframe(sh);sh.status='draft';sh.video_url=null;
+  renderSceneLockUI();autosaveSceneLock();
+  sceneLockNote('Keyframe '+sh.id+' dibuat ulang (rollback shot ini saja, shot lain tidak berubah). Kunci lagi bila posisi sudah benar.')};
+ $('keyframeLockBtn').onclick=()=>{const sh=selectedShot();if(!sh)return;
+  if(!sh.keyframe_url){sceneLockNote('Harap generate dan kunci Keyframe gambar terlebih dahulu agar posisi karakter tidak meleset!');return}
+  sh.status='keyframe_locked';renderSceneLockUI();autosaveSceneLock();
+  sceneLockNote(sh.id+' terkunci (keyframe_locked). Sekarang Generate Video boleh jalan.')};
+ $('shotVideoBtn').onclick=()=>{const sh=selectedShot();if(!sh)return;
+  if(sh.status==='draft'||!sh.keyframe_url){
+   sceneLockNote('Harap generate dan kunci Keyframe gambar terlebih dahulu agar posisi karakter tidak meleset!');return}
+  sh.status='video_rendered';sh.video_url='render-final-langkah-5';
+  renderSceneLockUI();autosaveSceneLock();
+  sceneLockNote(sh.id+' lulus validasi keyframe dan ditandai video_rendered. Render file finalnya di langkah 5 Render (Mode 2 rekam langsung / Mode 3 prosedural cepat / Mode 1 Three.js asli).')};
+ $('shotApproveBtn').onclick=()=>{const sh=selectedShot();if(!sh)return;
+  if(sh.status!=='video_rendered'){sceneLockNote('Approve hanya setelah status video_rendered. Urutan wajib: draft → keyframe_locked → video_rendered → approved.');return}
+  sh.status='approved';renderSceneLockUI();autosaveSceneLock();sceneLockNote(sh.id+' approved. Kontinuitas shot ini terkunci final.')};
+ $('shotRollbackBtn').onclick=()=>{const sl=ensureSceneLock();const sh=selectedShot();if(!sh)return;
+  const ref=sl.shots.find(s=>s.id===sh.prev_shot_id)||sl.shots[0];
+  if(ref&&ref!==sh){sh.location=ref.location;sh.camera=ref.camera;sh.negative_lock=ref.negative_lock;
+   sh.character_ids=clone(ref.character_ids)}
+  sh.status='draft';sh.keyframe_url=null;sh.video_url=null;
+  renderSceneLockUI();autosaveSceneLock();
+  sceneLockNote('Rollback '+sh.id+' ke referensi '+(ref?ref.id:'-')+': lokasi/kamera/karakter/negative disamakan, aksi shot ini saja yang perlu diperbaiki. Karakter, kostum, dan tata letak shot lain tidak diubah.')};
+ $('promptBuilderCopyBtn').onclick=async()=>{const sh=selectedShot();if(!sh)return;
+  const pr=buildRenderPrompt(project,sh);
+  try{await navigator.clipboard.writeText(pr.positive+'\nNegative: '+pr.negative);
+   sceneLockNote('Prompt '+sh.id+' tersalin.')}catch(e){sceneLockNote('Salin manual dari kotak Auto Prompt Builder.')}}}
+
 // ===== Prompt Otomatis: generator aturan lokal (bukan AI cloud) =====
 const PROMPT_OBJECTS=[
  ['balon udara','balloon'],['kapal selam','submarine'],['gunung berapi','volcano'],['air terjun','waterfall'],
@@ -1295,15 +1664,16 @@ function promptToProject(raw){
  const mainAnim=has('menari','dansa','joget')?'dance':has('melompat','lompat')?'jump':has('melambai','dadah')?'wave':'walk';
  const sky=space?'#0b1026':night?'#1e3a8a':sunset?'#fda4af':has('pagi')?'#a5d8ff':'#87ceeb';
  const ground=(has('jembatan')&&has('sungai'))?'#58a447':water?'#38bdf8':sunset?'#65a30d':'#58a447';
- const title=balloonTopic?'Fakta Balon Udara':
+ const title=(has('jembatan')&&has('sungai'))?'Jembatan Buaya':balloonTopic?'Fakta Balon Udara':
   (text.match(/tentang\s+([^.!?\n]+)/i)?.[1]||text.split(/[.!?\n]/)[0]||'Animasi Otomatis')
    .replace(/^buat video fakta\s*/i,'').trim().slice(0,42);
  // --- potong adegan eksplisit / kalimat ---
  let chunks=[];
  const explicit=text.split(/adegan\s*\d+\s*[:.-]?\s*/i).filter(x=>x.trim());
  if(/adegan\s*\d+/i.test(text)&&explicit.length>1){
-  // bagian pertama sebelum Adegan 1 adalah pembuka, bukan adegan
-  chunks=explicit.slice(1);
+  // teks sebelum "Adegan 1" adalah pembuka; bila prompt langsung diawali
+  // "Adegan 1", potongan pertama adalah adegan pertama, jangan dibuang.
+  chunks=/^\s*adegan\s*\d+/i.test(text)?explicit:explicit.slice(1);
  }else{
   const sentences=text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]?/g)?.map(x=>x.trim()).filter(Boolean)||[text];
   if(sentences.length<=3)chunks=sentences;
@@ -1340,21 +1710,42 @@ function promptToProject(raw){
  const placeY={city:0,village:0,market:0,school:0,kitchen:0,office:0,forest:0,sea:0,river:0,lake:0,beach:0,bridge:0,castle:0,mosque:0,church:0,hospital:0,station:0,airport:0,farm:0,garden:0,volcano:0,waterfall:0,island:0,house:0,mountain:0};
  function objectsFor(chunk,i,duration){
   if(has('jembatan')&&has('sungai')){
-   const stage=Math.min(2,i);
+   // Komposisi jembatan buaya (perbaikan analisis render 2026-12-30):
+   // - karakter kecil di tepi kiri/kanan, tengah bebas untuk sungai+jembatan
+   // - dek searah jalan (rotY 90deg): foreground -> latar menyeberangi sungai,
+   //   tahapan tiang -> papan setengah -> selesai + pagar + ramp
+   // - buaya terkunci di pita sungai di bawah dek, skala wajar, berenang
+   //   menyamping lewat keyframe (anim idle, bukan walk yang menggeser x)
+   // - tanpa gunung/rumah/desa pengganggu; pohon kecil jauh di sudut tepi seberang
+   const n=chunks.length,last=i===n-1;
+   const stage=n<=1?2:last?2:i===0?0:1;
+   const crocMain=stage===0?[-2.3,-1.0]:stage===1?[-1.0,1.15]:[1.35,2.45];
+   const crocSmall=stage===0?[2.55,1.85]:stage===1?[2.1,1.45]:[-1.5,-2.4];
    const objs=[
-    {type:'village',name:'Desa',color:'#f4d58d',anim:'idle',x:-3.1,y:0,z:-3.4,scale:.82},
-    {type:'mountain',name:'Gunung',color:'#64748b',anim:'idle',x:3.4,y:0,z:-3.6,scale:.95},
-    {type:'river',name:'Sungai',color:'#38bdf8',anim:'idle',x:0,y:-.02,z:-.4,scale:1.05},
-    {type:'bridge',name:stage===0?'Tiang Jembatan':stage===1?'Jembatan Setengah Jadi':'Jembatan Selesai',color:'#a16207',anim:'idle',stage,x:0,y:0,z:-.35,scale:1.22},
-    {type:'crocodile',name:'Buaya Besar',color:'#15803d',anim:'walk',x:i===1?.7:-1.5,y:.08,z:1.05,rotY:-.25,scale:.82,
-     keyframes:[{t:0,x:-1.7,y:.08,z:1.05,rotY:-.2,scale:.82},{t:duration,x:1.5,y:.08,z:1.05,rotY:-.35,scale:.82}]},
-    {type:'crocodile',name:'Buaya',color:'#16a34a',anim:'walk',x:2.15,y:.05,z:.45,rotY:.35,scale:.78},
-    {type:'crocodile',name:'Buaya Kecil',color:'#22c55e',anim:'walk',x:-2.35,y:.05,z:.35,rotY:-.4,scale:.66},
-    {type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:i===2?'wave':'walk',expression:i===1?'wow':'happy',x:-2.45,y:0,z:1.65,rotY:.3,scale:.98},
-    {type:'character',name:'Warga',color:'#38bdf8',outfit:'#2563eb',hair:'cap',anim:i===2?'dance':'wave',expression:i===1?'wow':'happy',x:2.45,y:0,z:1.65,rotY:-.3,scale:.98},
-    {type:'character',name:'Anak Desa',color:'#f59e0b',outfit:'#dc2626',hair:'ribbon',anim:i===2?'jump':'idle',expression:'happy',x:1.65,y:0,z:1.9,rotY:-.2,scale:.72}];
-   if(has('oyen','kucing'))objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:i===2?'jump':'walk',expression:'happy',x:-1.55,y:0,z:1.95,rotY:.3,scale:.92});
-   if(i===0&&has('perahu'))objs.push({type:'boat',name:'Perahu Kecil',color:'#b45309',anim:'idle',x:2.8,y:.02,z:-1.15,rotY:-.4,scale:.62});
+    {type:'tree',name:'Pohon Seberang Kiri',color:'#2f9e44',anim:'idle',x:-3.4,y:0,z:-3.4,scale:.55},
+    {type:'tree',name:'Pohon Seberang Kanan',color:'#2f9e44',anim:'idle',x:3.4,y:0,z:-3.4,scale:.55},
+    {type:'river',name:'Sungai',color:'#38bdf8',anim:'idle',variant:'band',x:0,y:0,z:-.6,scale:1},
+    {type:'crocodile',name:'Buaya',color:'#15803d',anim:'idle',x:crocMain[0],y:-.12,z:-.78,rotY:crocMain[1]>crocMain[0]?0:Math.PI,scale:.38,phase:0,
+     keyframes:[{t:0,x:crocMain[0],y:-.12,z:-.78,rotY:crocMain[1]>crocMain[0]?0:Math.PI,scale:.38},
+                {t:duration,x:crocMain[1],y:-.12,z:-.78,rotY:crocMain[1]>crocMain[0]?0:Math.PI,scale:.38}]},
+    {type:'crocodile',name:'Buaya Kecil',color:'#22c55e',anim:'idle',x:crocSmall[0],y:-.1,z:-.32,rotY:crocSmall[1]>crocSmall[0]?0:Math.PI,scale:.3,phase:2.1,
+     keyframes:[{t:0,x:crocSmall[0],y:-.1,z:-.32,rotY:crocSmall[1]>crocSmall[0]?0:Math.PI,scale:.3},
+                {t:duration,x:crocSmall[1],y:-.1,z:-.32,rotY:crocSmall[1]>crocSmall[0]?0:Math.PI,scale:.3}]},
+    {type:'bridge',name:stage===0?'Tiang Jembatan':stage===1?'Jembatan Setengah Jadi':'Jembatan Selesai',color:'#a16207',anim:'idle',stage,variant:'crossing',x:0,y:0,z:-.4,rotY:Math.PI/2,scale:.8},
+    {type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:last?'wave':'idle',expression:stage===1?'wow':'happy',x:-2.3,y:0,z:1.8,rotY:.3,scale:.62},
+    {type:'character',name:'Warga',color:'#38bdf8',outfit:'#2563eb',hair:'cap',anim:last?'dance':'wave',expression:stage===1?'wow':'happy',x:2.3,y:0,z:1.8,rotY:-.3,scale:.62}];
+   if(has('oyen','kucing'))objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:last?'jump':'idle',expression:'happy',x:-1.25,y:0,z:2.15,rotY:.3,scale:.5});
+   if(last){
+    // Anak menyeberang di atas dek mengikuti sumbu jalan, terlihat penuh di tengah
+    objs.push({type:'character',name:'Anak Desa',color:'#f59e0b',outfit:'#dc2626',hair:'bow',anim:'walk',expression:'happy',x:0,y:0,z:2.45,rotY:Math.PI,scale:.5,
+     keyframes:[{t:0,x:0,y:0,z:2.45,rotY:Math.PI,scale:.5},
+                {t:duration*.16,x:0,y:1.41,z:1.85,rotY:Math.PI,scale:.5},
+                {t:duration*.84,x:0,y:1.41,z:-2.55,rotY:Math.PI,scale:.5},
+                {t:duration,x:0,y:0,z:-3.25,rotY:Math.PI,scale:.5}]});
+   }else{
+    objs.push({type:'character',name:'Anak Desa',color:'#f59e0b',outfit:'#dc2626',hair:'bow',anim:'wave',expression:'happy',x:1.25,y:0,z:2.15,rotY:-.25,scale:.46});
+   }
+   if(stage===0&&has('perahu'))objs.push({type:'boat',name:'Perahu Kecil',color:'#b45309',anim:'idle',x:3.1,y:-.05,z:-.75,rotY:-.4,scale:.45});
    return objs}
   const local=promptObjectsIn(chunk);
   const merged=[...local];
@@ -1368,7 +1759,7 @@ function promptToProject(raw){
    const type=f.type;const isMain=idx===0;
    const cat=CATALOG[type]?.[2];
    let x=isMain?0:[-3.2,3.2,-2.4,2.5,-3.8,3.8,0][idx-1]||0;
-   let y=0,z=isMain?.4:-1.8-(idx%3)*.55,scale=isMain?1.15:.92;
+   let y=0,z=isMain?.4:-1.8-(idx%3)*.55,scale=isMain?1.02:.8;
    if(type==='balloon'){y=i===1?.55:.25;scale=1.18}
    if(['plane','helicopter','rocket','sun','moon','rainbow','wind','cloud','star'].includes(type)){y=1.6+(idx%2)*.7;z=-2.4}
    if(['saturn','earth','jupiter'].includes(type)){y=1.9;z=-2.2;scale=1.05}
@@ -1384,13 +1775,13 @@ function promptToProject(raw){
     obj.x=-2.1}
    objs.push(obj)});
   if(heroMentioned&&!objs.some(o=>['cat','yusup','character'].includes(o.type))){
-   if(has('yusup'))objs.push({type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:'wave',expression:'happy',x:-2.7,y:0,z:1,rotY:.3,scale:1});
+   if(has('yusup'))objs.push({type:'yusup',name:'Yusup',color:'#6b7280',outfit:'#6b7280',hair:'none',anim:'wave',expression:'happy',x:-2.25,y:0,z:1.15,rotY:.3,scale:.78});
    if(has('oyen','kucing')&&!objs.some(o=>o.type==='cat'))
-    objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:mainAnim,expression:mood,x:-2.5,y:0,z:1,rotY:.3,scale:1.02});
+    objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:mainAnim,expression:mood,x:-2.15,y:0,z:1.15,rotY:.3,scale:.78});
    if(has('sahabat','teman'))
-    objs.push({type:'character',name:'Sahabat',color:'#38bdf8',outfit:'#7c3aed',hair:'cap',anim:'wave',expression:'happy',x:2.6,y:0,z:1,rotY:-.3,scale:1});
+    objs.push({type:'character',name:'Sahabat',color:'#38bdf8',outfit:'#7c3aed',hair:'cap',anim:'wave',expression:'happy',x:2.25,y:0,z:1.15,rotY:-.3,scale:.78});
   }
-  if(!objs.length)objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:mainAnim,expression:mood,x:0,y:0,z:.6,scale:1.08});
+  if(!objs.length)objs.push({type:'cat',name:'Oyen',color:'#f59e0b',outfit:'#dc2626',hair:'none',anim:mainAnim,expression:mood,x:0,y:0,z:.6,scale:.95});
   if(balloonTopic){
    if(!objs.some(o=>o.type==='cloud'))objs.push({type:'cloud',name:'Awan',color:'#ffffff',anim:'idle',x:-3,y:2.5,z:-3,scale:1.05});
    if(i===2&&!objs.some(o=>o.type==='mountain'))objs.push({type:'mountain',name:'Gunung',color:'#64748b',anim:'idle',x:-3.6,y:0,z:-3.4,scale:1.15});
@@ -1401,26 +1792,35 @@ function promptToProject(raw){
   return objs}
  const sceneNames=(has('jembatan')&&has('sungai'))?['Rencana Jembatan','Buaya Mengganggu','Jembatan Selesai']:balloonTopic?['Balon Udara di Langit Pagi','Api dan Angin','Melewati Pegunungan dan Desa']:
   chunks.map((_,i)=>'Adegan '+(i+1));
+ const bridgeTopic=has('jembatan')&&has('sungai');
  const scenes=chunks.map((chunk,i)=>({
   name:sceneNames[i]||('Adegan '+(i+1)),duration:durations[i],
   title:i===0?title:(sceneNames[i]||title),dialogue:dialogues[i],
-  sky,ground,light:space?2.8:2.4,space,surface:(water&&!(has('jembatan')&&has('sungai')))?'water':undefined,
-  camera:{view:space?'space':'front',move:['zoom','pan','orbit'][i%3],targetY:balloonTopic?2.1:1.4},
+  sky,ground,light:space?2.8:2.4,space,surface:(water&&!bridgeTopic)?'water':undefined,
+  composition:bridgeTopic?'bridge':undefined,hideDecor:bridgeTopic||undefined,
+  camera:bridgeTopic?{view:'bridge',move:'zoom-soft',targetY:1.0}
+    :{view:space?'space':'front',move:['zoom-soft','zoom-soft','pan'][i%3],targetY:balloonTopic?2.1:1.4},
   tts:{enabled:true,voiceURI:$('ttsVoice').value,rate:+$('ttsRate').value,pitch:+$('ttsPitch').value},
   objects:objectsFor(chunk,i,durations[i])}));
  return {version:3,title,format:'9:16',renderMode:'procedural',assets:[],
-  missingAssets:missing,scenes};
+  missingAssets:missing,storyboard:buildStoryboard(title,scenes,bridgeTopic),sceneLock:buildSceneLockData(title,scenes,chunks),scenes};
 }
 function runPrompt(play){const text=$('promptInput').value.trim();
  if(!text){$('promptNote').textContent='Ketik ide/ceritamu dulu, atau tap salah satu contoh prompt.';return}
- const proj=promptToProject(text);loadProject(proj);setTime(0,true);
- $('promptNote').textContent='Selesai dibuat otomatis mengikuti benda di prompt-mu. '+(proj.missingAssets?.length?('Aset belum ada (placeholder berlabel): '+proj.missingAssets.join(', ')+'. '):'Semua benda dikenali katalog. ')+'Edit bebas di langkah 1–5, lalu rekam langsung atau render Mode 3 agar cepat.';
+ const proj=promptToProject(text);loadProject(proj);setTime(0,true);autosaveSceneLock();
+ $('promptNote').textContent='Selesai dibuat otomatis mengikuti benda di prompt-mu. Storyboard terkunci Continuity Director dibuat di bawah dan ikut tersimpan di JSON. '+(proj.missingAssets?.length?('Aset belum ada (placeholder berlabel): '+proj.missingAssets.join(', ')+'. '):'Semua benda dikenali katalog. ')+'Edit bebas di langkah 1–5, lalu rekam langsung atau render Mode 3 agar cepat.';
  if(play){playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});speakScene()}}
+$('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
+ if(!sb?.text){$('promptNote').textContent='Belum ada storyboard. Buat film dari Prompt Otomatis dulu.';return}
+ download(URL.createObjectURL(new Blob([sb.text],{type:'text/plain'})),'storyboard-terkunci.txt')};
 $('promptMakeBtn').onclick=()=>runPrompt(false);
 $('promptPlayBtn').onclick=()=>runPrompt(true);
 document.querySelectorAll('.promptExample').forEach(b=>b.onclick=()=>{$('promptInput').value=b.textContent.trim();runPrompt(true)});
 
-demo();applySceneSettings();setTime(0);syncRenderMode();
+try{const saved=JSON.parse(localStorage.getItem('studio_project')||'null');
+ if(saved&&saved.scenes&&saved.scenes.length&&!new URLSearchParams(location.search).has('render'))loadProject(saved);else demo()}
+catch(e){demo()}
+applySceneSettings();setTime(0);syncRenderMode();
 // ===== API render headless (Mode 1: GitHub Actions + Chromium) =====
 const renderParams=new URLSearchParams(location.search);
 if(renderParams.has('render')){document.body.classList.add('renderMode');controls.enabled=false;resize()}

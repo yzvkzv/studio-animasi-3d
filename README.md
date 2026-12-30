@@ -87,3 +87,11 @@ Di langkah 5 Render ada panel **Upload Hasil ke Google Drive**:
 
 Hasil render GitHub Actions (Mode 1/3) tetap berupa artifact di tab Actions;
 upload Drive dari website berlaku untuk hasil rekam browser (Mode 2) dan PNG.
+
+## v4.8 — Scene Lock Architecture
+
+- **Project Bible**: Style Lock + Character Registry + Location Registry sebagai sumber kebenaran tunggal.
+- **Shot Sequencer**: shot berantai `prev_shot_id`, satu aksi utama per shot, dialog terpisah dari aksi visual, negative lock.
+- **Workflow Lock**: `draft -> keyframe_locked -> video_rendered -> approved`; Generate Video menolak sebelum keyframe dikunci.
+- **3 Panel UI**: Project Bible / Shot Sequencer / Inspector & Preview, Auto Prompt Builder, rollback & re-order shot, autosave `localStorage` (`studio_project`).
+- Detail dan batas jujur: [SCENE-LOCK.md](SCENE-LOCK.md).
