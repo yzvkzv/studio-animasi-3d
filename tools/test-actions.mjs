@@ -37,3 +37,11 @@ assert.equal(anims[3]['Yusup'],'install'); assert.equal(anims[3]['Warga'],'insta
 assert.equal(anims[4]['Anak Desa 1'],'cross'); assert.equal(anims[4]['Anak Desa 2'],'cross');
 assert.deepEqual(proj.scenes.map(s=>s.name),['Yusup Mengangkat Papan','Buaya Menggigit Tali','Oyen Melempar Ikan','Memasang Papan Terakhir','Anak Menyeberang']);
 console.log('ACTION LIBRARY OK:',required.length,'aksi wajib + walk; jembatan buaya 5 shot:',JSON.stringify(anims));
+assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
+const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
+assert.ok(find(0,'Yusup').scale>=1 && find(0,'Papan Kayu Diangkat').scale>=1);
+assert.ok(find(1,'Buaya').scale>=1.2 && find(1,'Tali Jembatan Digigit Buaya').scale>=1.3);
+assert.ok(find(2,'Oyen').scale>=1 && find(2,'Ikan Mainan Dilempar').scale>=.5);
+assert.ok(find(3,'Papan Terakhir Dipasang').scale>=1.1);
+assert.ok(find(4,'Anak Desa 1').scale>=.85 && find(4,'Anak Desa 2').scale>=.85);
+console.log('BRIDGE COMPOSITION OK: 5x6s, aktor/prop besar foreground');

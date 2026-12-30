@@ -558,9 +558,9 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         cx = W/2 + x * (W/7.2) * k * cam_s
         ground = (H * 0.875 - (u ** 0.85) * H * 0.24) * cam_s + H * (1 - cam_s) * 0.75
         s = p['scale'] * k * (W/720) * 1.35 * cam_s
-        if obj.get('type') == 'crocodile': s *= 1.05
+        if obj.get('type') == 'crocodile': s *= 1.22
         sx, sy = s * squash_x, s * squash_y
-        base = ground - y * H * (0.013 - 0.006 * u) * cam_s
+        base = ground - y * H * (0.082 - 0.030 * u) * cam_s
         if obj.get('type') in ('crocodile', 'boat'):
             base += H * 0.025  # terkunci rendah di pita sungai, di bawah dek
     else:

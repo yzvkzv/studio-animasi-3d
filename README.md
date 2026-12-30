@@ -135,3 +135,8 @@ Proyek uji: `projects/jembatan-buaya-aksi.json`. Render tetap lock 24 fps,
 Batas jujur: aksi adalah pose prosedural kartun sederhana (lengan/kaki/
 kepala/badan + prop), bukan motion capture; kata kerja di luar pustaka
 belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
+
+## v6.1 — Aksi Besar Terlihat
+- Parser bernomor `Adegan/Shot/Scene 1–N` mempertahankan semua shot; target durasi dibagi sama rata (30 detik + 5 adegan = 5×6 detik).
+- Kamera jembatan lebih dekat; aktor/prop aksi besar di foreground: papan terangkat di atas kepala, buaya+tali di tengah, ikan besar meluncur, papan terakhir di depan, 2 anak besar menyeberang melambai.
+- Mode 3: proyeksi tinggi objek jembatan diperbaiki agar prop terangkat benar-benar naik di frame.

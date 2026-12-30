@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "title": "Jembatan Buaya — Pustaka Aksi v6.0",
+  "title": "Jembatan Buaya",
   "format": "9:16",
   "renderMode": "procedural",
   "assets": [],
@@ -14,7 +14,7 @@
       "name": "Yusup Mengangkat Papan",
       "duration": 6,
       "title": "Yusup Mengangkat Papan",
-      "dialogue": "Yusup mengangkat papan kayu di tepi sungai.",
+      "dialogue": "Yusup mengangkat papan kayu di tepi sungai",
       "sky": "#87ceeb",
       "ground": "#58a447",
       "light": 2.4,
@@ -70,28 +70,28 @@
           "color": "#15803d",
           "anim": "swim",
           "expression": "happy",
-          "x": -2.3,
-          "y": 0.02,
-          "z": 0.08,
+          "x": -2,
+          "y": 0.18,
+          "z": 1.15,
           "rotY": 0,
-          "scale": 0.82,
+          "scale": 1.28,
           "phase": 0,
           "keyframes": [
             {
               "t": 0,
-              "x": -2.3,
-              "y": 0.02,
-              "z": 0.08,
+              "x": -2,
+              "y": 0.18,
+              "z": 1.15,
               "rotY": 0,
-              "scale": 0.82
+              "scale": 1.28
             },
             {
               "t": 6,
-              "x": -1,
-              "y": 0.02,
-              "z": 0.08,
+              "x": -0.9,
+              "y": 0.18,
+              "z": 1.15,
               "rotY": 0,
-              "scale": 0.82
+              "scale": 1.28
             }
           ]
         },
@@ -104,7 +104,7 @@
           "y": 0,
           "z": -1.15,
           "rotY": 3.141592653589793,
-          "scale": 0.36,
+          "scale": 0.5,
           "phase": 2.1,
           "keyframes": [
             {
@@ -113,7 +113,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             },
             {
               "t": 6,
@@ -121,7 +121,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             }
           ]
         },
@@ -136,7 +136,7 @@
           "y": 0,
           "z": -0.4,
           "rotY": 1.5707963267948966,
-          "scale": 0.8
+          "scale": 0.95
         },
         {
           "type": "yusup",
@@ -146,11 +146,11 @@
           "hair": "none",
           "anim": "lift",
           "expression": "happy",
-          "x": -1.82,
+          "x": -0.75,
           "y": 0,
-          "z": 1.8,
-          "rotY": 0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": 0.25,
+          "scale": 1.08
         },
         {
           "type": "character",
@@ -160,11 +160,11 @@
           "hair": "cap",
           "anim": "wave",
           "expression": "happy",
-          "x": 1.82,
+          "x": 1.95,
           "y": 0,
-          "z": 1.8,
-          "rotY": -0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": -0.25,
+          "scale": 0.82
         },
         {
           "type": "cat",
@@ -174,42 +174,42 @@
           "hair": "none",
           "anim": "stand",
           "expression": "happy",
-          "x": -0.98,
+          "x": -0.75,
           "y": 0,
-          "z": 2.15,
-          "rotY": 0.3,
-          "scale": 0.5
+          "z": 2.75,
+          "rotY": 0.25,
+          "scale": 0.68
         },
         {
           "type": "plank",
           "name": "Papan Kayu Diangkat",
           "color": "#b45309",
           "anim": "lift",
-          "x": -1.82,
-          "y": 0.35,
-          "z": 1.8,
-          "scale": 0.58,
+          "x": -0.75,
+          "y": 0.55,
+          "z": 2.45,
+          "scale": 1.05,
           "keyframes": [
             {
               "t": 0,
-              "x": -1.82,
-              "y": 0.3,
-              "z": 1.8,
-              "scale": 0.58
+              "x": -0.75,
+              "y": 0.45,
+              "z": 2.45,
+              "scale": 1.05
             },
             {
-              "t": 3.3000000000000003,
-              "x": -1.82,
-              "y": 2.05,
-              "z": 1.8,
-              "scale": 0.58
+              "t": 2.7,
+              "x": -0.75,
+              "y": 2.65,
+              "z": 2.45,
+              "scale": 1.05
             },
             {
               "t": 6,
-              "x": -1.82,
-              "y": 1.9,
-              "z": 1.8,
-              "scale": 0.58
+              "x": -0.75,
+              "y": 2.5,
+              "z": 2.45,
+              "scale": 1.05
             }
           ]
         },
@@ -221,11 +221,11 @@
           "hair": "bow",
           "anim": "wave",
           "expression": "happy",
-          "x": 0.98,
+          "x": 0.95,
           "y": 0,
-          "z": 2.15,
+          "z": 2.75,
           "rotY": -0.25,
-          "scale": 0.46
+          "scale": 0.72
         }
       ]
     },
@@ -233,7 +233,7 @@
       "name": "Buaya Menggigit Tali",
       "duration": 6,
       "title": "Buaya Menggigit Tali",
-      "dialogue": "Buaya muncul dan menggigit tali jembatan.",
+      "dialogue": "Buaya muncul dan menggigit tali jembatan",
       "sky": "#87ceeb",
       "ground": "#58a447",
       "light": 2.4,
@@ -289,28 +289,28 @@
           "color": "#15803d",
           "anim": "bite",
           "expression": "angry",
-          "x": -1.95,
-          "y": 0.02,
-          "z": 0.08,
+          "x": -0.85,
+          "y": 0.18,
+          "z": 1.15,
           "rotY": 0,
-          "scale": 0.82,
+          "scale": 1.28,
           "phase": 0,
           "keyframes": [
             {
               "t": 0,
-              "x": -1.95,
-              "y": 0.02,
-              "z": 0.08,
+              "x": -0.85,
+              "y": 0.18,
+              "z": 1.15,
               "rotY": 0,
-              "scale": 0.82
+              "scale": 1.28
             },
             {
               "t": 6,
-              "x": -1.25,
-              "y": 0.02,
-              "z": 0.08,
+              "x": 0.05,
+              "y": 0.18,
+              "z": 1.15,
               "rotY": 0,
-              "scale": 0.82
+              "scale": 1.28
             }
           ]
         },
@@ -323,7 +323,7 @@
           "y": 0,
           "z": -1.15,
           "rotY": 3.141592653589793,
-          "scale": 0.36,
+          "scale": 0.5,
           "phase": 2.1,
           "keyframes": [
             {
@@ -332,7 +332,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             },
             {
               "t": 6,
@@ -340,7 +340,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             }
           ]
         },
@@ -355,7 +355,7 @@
           "y": 0,
           "z": -0.4,
           "rotY": 1.5707963267948966,
-          "scale": 0.8
+          "scale": 0.95
         },
         {
           "type": "yusup",
@@ -365,11 +365,11 @@
           "hair": "none",
           "anim": "scared",
           "expression": "wow",
-          "x": -1.82,
+          "x": -2.35,
           "y": 0,
-          "z": 1.8,
-          "rotY": 0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": 0.25,
+          "scale": 0.68
         },
         {
           "type": "character",
@@ -379,11 +379,11 @@
           "hair": "cap",
           "anim": "scared",
           "expression": "wow",
-          "x": 1.82,
+          "x": 2.35,
           "y": 0,
-          "z": 1.8,
-          "rotY": -0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": -0.25,
+          "scale": 0.68
         },
         {
           "type": "cat",
@@ -393,43 +393,43 @@
           "hair": "none",
           "anim": "stand",
           "expression": "happy",
-          "x": -0.98,
+          "x": -1.55,
           "y": 0,
-          "z": 2.15,
-          "rotY": 0.3,
-          "scale": 0.5
+          "z": 2.75,
+          "rotY": 0.25,
+          "scale": 0.55
         },
         {
           "type": "rope",
           "name": "Tali Jembatan Digigit Buaya",
           "color": "#fde68a",
           "anim": "pull",
-          "x": -0.55,
-          "y": 0.75,
-          "z": 0.08,
-          "rotY": 0.15,
-          "scale": 0.72,
+          "x": 0.75,
+          "y": 0.95,
+          "z": 1.2,
+          "rotY": 0.1,
+          "scale": 1.35,
           "keyframes": [
             {
               "t": 0,
-              "x": -0.35,
-              "y": 1.05,
-              "z": 0.08,
-              "scale": 0.72
+              "x": 0.85,
+              "y": 1.25,
+              "z": 1.2,
+              "scale": 1.35
             },
             {
               "t": 3,
-              "x": -0.75,
-              "y": 0.62,
-              "z": 0.08,
-              "scale": 0.72
+              "x": 0.35,
+              "y": 0.72,
+              "z": 1.2,
+              "scale": 1.35
             },
             {
               "t": 6,
-              "x": -0.45,
-              "y": 0.9,
-              "z": 0.08,
-              "scale": 0.72
+              "x": 0.65,
+              "y": 1.05,
+              "z": 1.2,
+              "scale": 1.35
             }
           ]
         },
@@ -441,11 +441,11 @@
           "hair": "bow",
           "anim": "scared",
           "expression": "wow",
-          "x": 0.98,
+          "x": 1.55,
           "y": 0,
-          "z": 2.15,
+          "z": 2.75,
           "rotY": -0.25,
-          "scale": 0.46
+          "scale": 0.55
         }
       ]
     },
@@ -453,456 +453,7 @@
       "name": "Oyen Melempar Ikan",
       "duration": 6,
       "title": "Oyen Melempar Ikan",
-      "dialogue": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan.",
-      "sky": "#87ceeb",
-      "ground": "#58a447",
-      "light": 2.4,
-      "space": false,
-      "composition": "bridge",
-      "hideDecor": true,
-      "camera": {
-        "view": "bridge",
-        "move": "zoom-soft",
-        "targetY": 1
-      },
-      "tts": {
-        "enabled": true,
-        "voiceURI": "",
-        "rate": 1,
-        "pitch": 1
-      },
-      "objects": [
-        {
-          "type": "tree",
-          "name": "Pohon Seberang Kiri",
-          "color": "#2f9e44",
-          "anim": "idle",
-          "x": -3.4,
-          "y": 0,
-          "z": -3.4,
-          "scale": 0.55
-        },
-        {
-          "type": "tree",
-          "name": "Pohon Seberang Kanan",
-          "color": "#2f9e44",
-          "anim": "idle",
-          "x": 3.4,
-          "y": 0,
-          "z": -3.4,
-          "scale": 0.55
-        },
-        {
-          "type": "river",
-          "name": "Sungai",
-          "color": "#38bdf8",
-          "anim": "idle",
-          "variant": "band",
-          "x": 0,
-          "y": 0,
-          "z": -0.6,
-          "scale": 1
-        },
-        {
-          "type": "crocodile",
-          "name": "Buaya",
-          "color": "#15803d",
-          "anim": "swim",
-          "expression": "happy",
-          "x": 0.55,
-          "y": 0.02,
-          "z": 0.08,
-          "rotY": 3.141592653589793,
-          "scale": 0.82,
-          "phase": 0,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": 0.55,
-              "y": 0.02,
-              "z": 0.08,
-              "rotY": 3.141592653589793,
-              "scale": 0.82
-            },
-            {
-              "t": 6,
-              "x": -2.35,
-              "y": 0.02,
-              "z": 0.08,
-              "rotY": 3.141592653589793,
-              "scale": 0.82
-            }
-          ]
-        },
-        {
-          "type": "crocodile",
-          "name": "Buaya Kecil",
-          "color": "#22c55e",
-          "anim": "swim",
-          "x": 2.1,
-          "y": 0,
-          "z": -1.15,
-          "rotY": 3.141592653589793,
-          "scale": 0.36,
-          "phase": 2.1,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": 2.1,
-              "y": 0,
-              "z": -1.15,
-              "rotY": 3.141592653589793,
-              "scale": 0.36
-            },
-            {
-              "t": 6,
-              "x": 1.45,
-              "y": 0,
-              "z": -1.15,
-              "rotY": 3.141592653589793,
-              "scale": 0.36
-            }
-          ]
-        },
-        {
-          "type": "bridge",
-          "name": "Jembatan Setengah Jadi",
-          "color": "#a16207",
-          "anim": "idle",
-          "stage": 1,
-          "variant": "crossing",
-          "x": 0,
-          "y": 0,
-          "z": -0.4,
-          "rotY": 1.5707963267948966,
-          "scale": 0.8
-        },
-        {
-          "type": "yusup",
-          "name": "Yusup",
-          "color": "#6b7280",
-          "outfit": "#6b7280",
-          "hair": "none",
-          "anim": "stand",
-          "expression": "happy",
-          "x": -1.82,
-          "y": 0,
-          "z": 1.8,
-          "rotY": 0.3,
-          "scale": 0.62
-        },
-        {
-          "type": "character",
-          "name": "Warga",
-          "color": "#38bdf8",
-          "outfit": "#2563eb",
-          "hair": "cap",
-          "anim": "wave",
-          "expression": "happy",
-          "x": 1.82,
-          "y": 0,
-          "z": 1.8,
-          "rotY": -0.3,
-          "scale": 0.62
-        },
-        {
-          "type": "cat",
-          "name": "Oyen",
-          "color": "#f59e0b",
-          "outfit": "#dc2626",
-          "hair": "none",
-          "anim": "throw",
-          "expression": "happy",
-          "x": -0.98,
-          "y": 0,
-          "z": 2.15,
-          "rotY": 0.3,
-          "scale": 0.5
-        },
-        {
-          "type": "fish",
-          "name": "Ikan Mainan Dilempar",
-          "color": "#fb923c",
-          "anim": "throw",
-          "x": -0.98,
-          "y": 1.35,
-          "z": 1.9,
-          "scale": 0.24,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": -0.98,
-              "y": 1.25,
-              "z": 1.9,
-              "scale": 0.24
-            },
-            {
-              "t": 2.7,
-              "x": -1.9,
-              "y": 3.2,
-              "z": 0.8,
-              "scale": 0.24
-            },
-            {
-              "t": 4.800000000000001,
-              "x": -2.35,
-              "y": 0.35,
-              "z": -0.35,
-              "scale": 0.24
-            },
-            {
-              "t": 6,
-              "x": -2.35,
-              "y": 0.15,
-              "z": -0.4,
-              "scale": 0.24
-            }
-          ]
-        },
-        {
-          "type": "character",
-          "name": "Anak Desa",
-          "color": "#f59e0b",
-          "outfit": "#dc2626",
-          "hair": "bow",
-          "anim": "wave",
-          "expression": "happy",
-          "x": 0.98,
-          "y": 0,
-          "z": 2.15,
-          "rotY": -0.25,
-          "scale": 0.46
-        }
-      ]
-    },
-    {
-      "name": "Memasang Papan Terakhir",
-      "duration": 6,
-      "title": "Memasang Papan Terakhir",
-      "dialogue": "Yusup dan warga memasang papan terakhir.",
-      "sky": "#87ceeb",
-      "ground": "#58a447",
-      "light": 2.4,
-      "space": false,
-      "composition": "bridge",
-      "hideDecor": true,
-      "camera": {
-        "view": "bridge",
-        "move": "zoom-soft",
-        "targetY": 1
-      },
-      "tts": {
-        "enabled": true,
-        "voiceURI": "",
-        "rate": 1,
-        "pitch": 1
-      },
-      "objects": [
-        {
-          "type": "tree",
-          "name": "Pohon Seberang Kiri",
-          "color": "#2f9e44",
-          "anim": "idle",
-          "x": -3.4,
-          "y": 0,
-          "z": -3.4,
-          "scale": 0.55
-        },
-        {
-          "type": "tree",
-          "name": "Pohon Seberang Kanan",
-          "color": "#2f9e44",
-          "anim": "idle",
-          "x": 3.4,
-          "y": 0,
-          "z": -3.4,
-          "scale": 0.55
-        },
-        {
-          "type": "river",
-          "name": "Sungai",
-          "color": "#38bdf8",
-          "anim": "idle",
-          "variant": "band",
-          "x": 0,
-          "y": 0,
-          "z": -0.6,
-          "scale": 1
-        },
-        {
-          "type": "crocodile",
-          "name": "Buaya",
-          "color": "#15803d",
-          "anim": "swim",
-          "expression": "happy",
-          "x": -1,
-          "y": 0.02,
-          "z": 0.08,
-          "rotY": 0,
-          "scale": 0.82,
-          "phase": 0,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": -1,
-              "y": 0.02,
-              "z": 0.08,
-              "rotY": 0,
-              "scale": 0.82
-            },
-            {
-              "t": 6,
-              "x": 1.15,
-              "y": 0.02,
-              "z": 0.08,
-              "rotY": 0,
-              "scale": 0.82
-            }
-          ]
-        },
-        {
-          "type": "crocodile",
-          "name": "Buaya Kecil",
-          "color": "#22c55e",
-          "anim": "swim",
-          "x": 2.1,
-          "y": 0,
-          "z": -1.15,
-          "rotY": 3.141592653589793,
-          "scale": 0.36,
-          "phase": 2.1,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": 2.1,
-              "y": 0,
-              "z": -1.15,
-              "rotY": 3.141592653589793,
-              "scale": 0.36
-            },
-            {
-              "t": 6,
-              "x": 1.45,
-              "y": 0,
-              "z": -1.15,
-              "rotY": 3.141592653589793,
-              "scale": 0.36
-            }
-          ]
-        },
-        {
-          "type": "bridge",
-          "name": "Jembatan Setengah Jadi",
-          "color": "#a16207",
-          "anim": "idle",
-          "stage": 1,
-          "variant": "crossing",
-          "x": 0,
-          "y": 0,
-          "z": -0.4,
-          "rotY": 1.5707963267948966,
-          "scale": 0.8
-        },
-        {
-          "type": "yusup",
-          "name": "Yusup",
-          "color": "#6b7280",
-          "outfit": "#6b7280",
-          "hair": "none",
-          "anim": "install",
-          "expression": "happy",
-          "x": -0.85,
-          "y": 0,
-          "z": 1.8,
-          "rotY": 0.3,
-          "scale": 0.62
-        },
-        {
-          "type": "character",
-          "name": "Warga",
-          "color": "#38bdf8",
-          "outfit": "#2563eb",
-          "hair": "cap",
-          "anim": "install",
-          "expression": "happy",
-          "x": 0.85,
-          "y": 0,
-          "z": 1.8,
-          "rotY": -0.3,
-          "scale": 0.62
-        },
-        {
-          "type": "cat",
-          "name": "Oyen",
-          "color": "#f59e0b",
-          "outfit": "#dc2626",
-          "hair": "none",
-          "anim": "stand",
-          "expression": "happy",
-          "x": -0.98,
-          "y": 0,
-          "z": 2.15,
-          "rotY": 0.3,
-          "scale": 0.5
-        },
-        {
-          "type": "plank",
-          "name": "Papan Terakhir Dipasang",
-          "color": "#d97706",
-          "anim": "install",
-          "x": 0,
-          "y": 2.35,
-          "z": 1.55,
-          "rotY": 1.5707963267948966,
-          "scale": 0.92,
-          "keyframes": [
-            {
-              "t": 0,
-              "x": 0,
-              "y": 2.45,
-              "z": 1.65,
-              "rotY": 1.5707963267948966,
-              "scale": 0.92
-            },
-            {
-              "t": 3.9000000000000004,
-              "x": 0,
-              "y": 1.72,
-              "z": 0.75,
-              "rotY": 1.5707963267948966,
-              "scale": 0.92
-            },
-            {
-              "t": 6,
-              "x": 0,
-              "y": 1.55,
-              "z": 0.55,
-              "rotY": 1.5707963267948966,
-              "scale": 0.92
-            }
-          ]
-        },
-        {
-          "type": "character",
-          "name": "Anak Desa",
-          "color": "#f59e0b",
-          "outfit": "#dc2626",
-          "hair": "bow",
-          "anim": "wave",
-          "expression": "happy",
-          "x": 0.98,
-          "y": 0,
-          "z": 2.15,
-          "rotY": -0.25,
-          "scale": 0.46
-        }
-      ]
-    },
-    {
-      "name": "Anak Menyeberang",
-      "duration": 6,
-      "title": "Anak Menyeberang",
-      "dialogue": "Anak-anak menyeberangi jembatan sambil melambai.",
+      "dialogue": "Oyen melempar ikan mainan ke kiri, buaya berenang mengikuti ikan",
       "sky": "#87ceeb",
       "ground": "#58a447",
       "light": 2.4,
@@ -959,27 +510,476 @@
           "anim": "swim",
           "expression": "happy",
           "x": 1.35,
-          "y": 0.02,
-          "z": 0.08,
-          "rotY": 0,
-          "scale": 0.82,
+          "y": 0.18,
+          "z": 1.15,
+          "rotY": 3.141592653589793,
+          "scale": 1.28,
           "phase": 0,
           "keyframes": [
             {
               "t": 0,
               "x": 1.35,
-              "y": 0.02,
-              "z": 0.08,
-              "rotY": 0,
-              "scale": 0.82
+              "y": 0.18,
+              "z": 1.15,
+              "rotY": 3.141592653589793,
+              "scale": 1.28
             },
             {
               "t": 6,
-              "x": 2.45,
-              "y": 0.02,
-              "z": 0.08,
+              "x": -1.55,
+              "y": 0.18,
+              "z": 1.15,
+              "rotY": 3.141592653589793,
+              "scale": 1.28
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "swim",
+          "x": 2.1,
+          "y": 0,
+          "z": -1.15,
+          "rotY": 3.141592653589793,
+          "scale": 0.5,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.1,
+              "y": 0,
+              "z": -1.15,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            },
+            {
+              "t": 6,
+              "x": 1.45,
+              "y": 0,
+              "z": -1.15,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Setengah Jadi",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 1,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.95
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "stand",
+          "expression": "happy",
+          "x": -1.95,
+          "y": 0,
+          "z": 2.45,
+          "rotY": 0.25,
+          "scale": 0.82
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 1.95,
+          "y": 0,
+          "z": 2.45,
+          "rotY": -0.25,
+          "scale": 0.82
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "throw",
+          "expression": "happy",
+          "x": -1.35,
+          "y": 0,
+          "z": 2.75,
+          "rotY": 0.25,
+          "scale": 1.02
+        },
+        {
+          "type": "fish",
+          "name": "Ikan Mainan Dilempar",
+          "color": "#fb923c",
+          "anim": "throw",
+          "x": -1.35,
+          "y": 1.8,
+          "z": 2.65,
+          "scale": 0.58,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1.35,
+              "y": 1.75,
+              "z": 2.65,
+              "scale": 0.58
+            },
+            {
+              "t": 2.52,
+              "x": -2.15,
+              "y": 4.15,
+              "z": 1.15,
+              "scale": 0.58
+            },
+            {
+              "t": 4.68,
+              "x": -2.35,
+              "y": 0.75,
+              "z": -0.1,
+              "scale": 0.58
+            },
+            {
+              "t": 6,
+              "x": -2.35,
+              "y": 0.45,
+              "z": -0.25,
+              "scale": 0.58
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 2.75,
+          "rotY": -0.25,
+          "scale": 0.72
+        }
+      ]
+    },
+    {
+      "name": "Memasang Papan Terakhir",
+      "duration": 6,
+      "title": "Memasang Papan Terakhir",
+      "dialogue": "Yusup dan warga memasang papan terakhir",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
+      },
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "swim",
+          "expression": "happy",
+          "x": -1.2,
+          "y": 0.18,
+          "z": 1.15,
+          "rotY": 0,
+          "scale": 1.28,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": -1.2,
+              "y": 0.18,
+              "z": 1.15,
               "rotY": 0,
-              "scale": 0.82
+              "scale": 1.28
+            },
+            {
+              "t": 6,
+              "x": 1,
+              "y": 0.18,
+              "z": 1.15,
+              "rotY": 0,
+              "scale": 1.28
+            }
+          ]
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya Kecil",
+          "color": "#22c55e",
+          "anim": "swim",
+          "x": 2.1,
+          "y": 0,
+          "z": -1.15,
+          "rotY": 3.141592653589793,
+          "scale": 0.5,
+          "phase": 2.1,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 2.1,
+              "y": 0,
+              "z": -1.15,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            },
+            {
+              "t": 6,
+              "x": 1.45,
+              "y": 0,
+              "z": -1.15,
+              "rotY": 3.141592653589793,
+              "scale": 0.5
+            }
+          ]
+        },
+        {
+          "type": "bridge",
+          "name": "Jembatan Setengah Jadi",
+          "color": "#a16207",
+          "anim": "idle",
+          "stage": 1,
+          "variant": "crossing",
+          "x": 0,
+          "y": 0,
+          "z": -0.4,
+          "rotY": 1.5707963267948966,
+          "scale": 0.95
+        },
+        {
+          "type": "yusup",
+          "name": "Yusup",
+          "color": "#6b7280",
+          "outfit": "#6b7280",
+          "hair": "none",
+          "anim": "install",
+          "expression": "happy",
+          "x": -1.25,
+          "y": 0,
+          "z": 2.45,
+          "rotY": 0.25,
+          "scale": 1.08
+        },
+        {
+          "type": "character",
+          "name": "Warga",
+          "color": "#38bdf8",
+          "outfit": "#2563eb",
+          "hair": "cap",
+          "anim": "install",
+          "expression": "happy",
+          "x": 1.25,
+          "y": 0,
+          "z": 2.45,
+          "rotY": -0.25,
+          "scale": 1.08
+        },
+        {
+          "type": "cat",
+          "name": "Oyen",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "none",
+          "anim": "stand",
+          "expression": "happy",
+          "x": -0.75,
+          "y": 0,
+          "z": 2.75,
+          "rotY": 0.25,
+          "scale": 0.68
+        },
+        {
+          "type": "plank",
+          "name": "Papan Terakhir Dipasang",
+          "color": "#d97706",
+          "anim": "install",
+          "x": 0,
+          "y": 2.15,
+          "z": 2.65,
+          "rotY": 0,
+          "scale": 1.3,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 0,
+              "y": 2.35,
+              "z": 2.65,
+              "rotY": 0,
+              "scale": 1.3
+            },
+            {
+              "t": 3.9000000000000004,
+              "x": 0,
+              "y": 1.55,
+              "z": 2,
+              "rotY": 0,
+              "scale": 1.3
+            },
+            {
+              "t": 6,
+              "x": 0,
+              "y": 1.35,
+              "z": 1.7,
+              "rotY": 0,
+              "scale": 1.3
+            }
+          ]
+        },
+        {
+          "type": "character",
+          "name": "Anak Desa",
+          "color": "#f59e0b",
+          "outfit": "#dc2626",
+          "hair": "bow",
+          "anim": "wave",
+          "expression": "happy",
+          "x": 0.95,
+          "y": 0,
+          "z": 2.75,
+          "rotY": -0.25,
+          "scale": 0.72
+        }
+      ]
+    },
+    {
+      "name": "Anak Menyeberang",
+      "duration": 6,
+      "title": "Anak Menyeberang",
+      "dialogue": "Anak-anak menyeberangi jembatan sambil melambai",
+      "sky": "#87ceeb",
+      "ground": "#58a447",
+      "light": 2.4,
+      "space": false,
+      "composition": "bridge",
+      "hideDecor": true,
+      "camera": {
+        "view": "bridge",
+        "move": "zoom-soft",
+        "targetY": 1
+      },
+      "tts": {
+        "enabled": true,
+        "voiceURI": "",
+        "rate": 1,
+        "pitch": 1
+      },
+      "objects": [
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kiri",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": -3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "tree",
+          "name": "Pohon Seberang Kanan",
+          "color": "#2f9e44",
+          "anim": "idle",
+          "x": 3.4,
+          "y": 0,
+          "z": -3.4,
+          "scale": 0.55
+        },
+        {
+          "type": "river",
+          "name": "Sungai",
+          "color": "#38bdf8",
+          "anim": "idle",
+          "variant": "band",
+          "x": 0,
+          "y": 0,
+          "z": -0.6,
+          "scale": 1
+        },
+        {
+          "type": "crocodile",
+          "name": "Buaya",
+          "color": "#15803d",
+          "anim": "swim",
+          "expression": "happy",
+          "x": 1.15,
+          "y": 0.18,
+          "z": 1.15,
+          "rotY": 0,
+          "scale": 1.28,
+          "phase": 0,
+          "keyframes": [
+            {
+              "t": 0,
+              "x": 1.15,
+              "y": 0.18,
+              "z": 1.15,
+              "rotY": 0,
+              "scale": 1.28
+            },
+            {
+              "t": 6,
+              "x": 2.15,
+              "y": 0.18,
+              "z": 1.15,
+              "rotY": 0,
+              "scale": 1.28
             }
           ]
         },
@@ -992,7 +992,7 @@
           "y": 0,
           "z": -1.15,
           "rotY": 3.141592653589793,
-          "scale": 0.36,
+          "scale": 0.5,
           "phase": 2.1,
           "keyframes": [
             {
@@ -1001,7 +1001,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             },
             {
               "t": 6,
@@ -1009,7 +1009,7 @@
               "y": 0,
               "z": -1.15,
               "rotY": 3.141592653589793,
-              "scale": 0.36
+              "scale": 0.5
             }
           ]
         },
@@ -1024,7 +1024,7 @@
           "y": 0,
           "z": -0.4,
           "rotY": 1.5707963267948966,
-          "scale": 0.8
+          "scale": 0.95
         },
         {
           "type": "yusup",
@@ -1034,11 +1034,11 @@
           "hair": "none",
           "anim": "clap",
           "expression": "happy",
-          "x": -1.82,
+          "x": -1.95,
           "y": 0,
-          "z": 1.8,
-          "rotY": 0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": 0.25,
+          "scale": 0.82
         },
         {
           "type": "character",
@@ -1048,11 +1048,11 @@
           "hair": "cap",
           "anim": "clap",
           "expression": "happy",
-          "x": 1.82,
+          "x": 1.95,
           "y": 0,
-          "z": 1.8,
-          "rotY": -0.3,
-          "scale": 0.62
+          "z": 2.45,
+          "rotY": -0.25,
+          "scale": 0.82
         },
         {
           "type": "cat",
@@ -1062,11 +1062,11 @@
           "hair": "none",
           "anim": "dance",
           "expression": "happy",
-          "x": -0.98,
+          "x": -0.75,
           "y": 0,
-          "z": 2.15,
-          "rotY": 0.3,
-          "scale": 0.5
+          "z": 2.75,
+          "rotY": 0.25,
+          "scale": 0.68
         },
         {
           "type": "character",
@@ -1076,43 +1076,43 @@
           "hair": "bow",
           "anim": "cross",
           "expression": "happy",
-          "x": -0.34,
+          "x": -0.5780000000000001,
           "y": 0,
-          "z": 2.45,
+          "z": 2.9,
           "rotY": 3.141592653589793,
-          "scale": 0.46,
+          "scale": 0.88,
           "keyframes": [
             {
               "t": 0,
-              "x": -0.34,
+              "x": -0.5780000000000001,
               "y": 0,
-              "z": 2.45,
+              "z": 2.9,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 0.96,
-              "x": -0.34,
-              "y": 1.41,
-              "z": 1.85,
+              "x": -0.5780000000000001,
+              "y": 1.68,
+              "z": 2.05,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 5.04,
-              "x": -0.34,
-              "y": 1.41,
-              "z": -2.55,
+              "x": -0.5780000000000001,
+              "y": 1.68,
+              "z": -2.35,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 6,
-              "x": -0.34,
+              "x": -0.5780000000000001,
               "y": 0,
-              "z": -3.25,
+              "z": -3.05,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             }
           ]
         },
@@ -1124,43 +1124,43 @@
           "hair": "cap",
           "anim": "cross",
           "expression": "happy",
-          "x": 0.34,
+          "x": 0.5780000000000001,
           "y": 0,
-          "z": 2.45,
+          "z": 2.9,
           "rotY": 3.141592653589793,
-          "scale": 0.46,
+          "scale": 0.88,
           "keyframes": [
             {
               "t": 0,
-              "x": 0.34,
+              "x": 0.5780000000000001,
               "y": 0,
-              "z": 2.45,
+              "z": 2.9,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 0.96,
-              "x": 0.34,
-              "y": 1.41,
-              "z": 1.85,
+              "x": 0.5780000000000001,
+              "y": 1.68,
+              "z": 2.05,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 5.04,
-              "x": 0.34,
-              "y": 1.41,
-              "z": -2.55,
+              "x": 0.5780000000000001,
+              "y": 1.68,
+              "z": -2.35,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             },
             {
               "t": 6,
-              "x": 0.34,
+              "x": 0.5780000000000001,
               "y": 0,
-              "z": -3.25,
+              "z": -3.05,
               "rotY": 3.141592653589793,
-              "scale": 0.46
+              "scale": 0.88
             }
           ]
         }
