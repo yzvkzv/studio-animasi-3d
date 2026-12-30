@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v7.2 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v7.3 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.2'){u.searchParams.set('v','7.2');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.3'){u.searchParams.set('v','7.3');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -2992,6 +2992,89 @@ function promptToProject(raw){
   missingAssets:missing,smartControl,storyboard:buildStoryboard(title,scenes,bridgeTopic),sceneLock:buildSceneLockData(title,scenes,chunks),scenes};
 }
 
+
+// ===== PROMPT QUALITY GUARD v7.3 =====
+// Lapisan validasi akhir: prompt tetap menjadi sumber kebenaran untuk cast,
+// aksi, dan objek. Tidak menambahkan karakter/adegan fallback secara diam-diam.
+const promptToProjectBase_v73 = promptToProject;
+function promptToProject(raw){
+ const proj=promptToProjectBase_v73(raw);
+ const source=String(raw||'').trim();
+ const ctl=proj.smartControl||null;
+ const actorTypes=new Set(['character','cat','yusup','ibu','cecep','crocodile']);
+ const corrections=[];
+ const warnings=[];
+ if(!Array.isArray(proj.scenes)||!proj.scenes.length){
+  proj.qualityReport={ok:false,errors:['Generator tidak menghasilkan adegan.'],warnings:[]};
+  return proj;
+ }
+ // Scene cast is isolated: an actor may appear only in shots where the prompt
+ // explicitly mentions that actor. Keep scenery and props intact.
+ proj.scenes.forEach((sc,i)=>{
+  const shot=ctl?.shots?.[i];
+  if(!shot)return;
+  const allowed=shot.subjects||[];
+  const before=(sc.objects||[]).length;
+  sc.objects=(sc.objects||[]).filter(o=>{
+   if(!actorTypes.has(o.type))return true;
+   const keep=allowed.some(sub=>smartNameMatches(o.name,sub));
+   if(!keep)corrections.push('Adegan '+(i+1)+': karakter '+o.name+' dihapus karena tidak disebut dalam instruksi adegan.');
+   return keep;
+  });
+  // Reapply canonical identity from the project registry; do not redesign a
+  // recurring character between scenes.
+  for(const sub of allowed){
+   const canonical=ctl.registry?.find(x=>x.id===sub.id);
+   const actor=sc.objects.find(o=>actorTypes.has(o.type)&&smartNameMatches(o.name,sub));
+   if(actor&&canonical){
+    for(const key of ['color','outfit','hair']){
+     if(canonical[key]&&actor[key]!==canonical[key]){
+      actor[key]=canonical[key];
+      corrections.push('Adegan '+(i+1)+': identitas '+actor.name+' dikunci ('+key+').');
+     }
+    }
+   }
+  }
+  if(shot.action&&allowed.length){
+   const present=allowed.map(sub=>sc.objects.find(o=>actorTypes.has(o.type)&&smartNameMatches(o.name,sub))).filter(Boolean);
+   if(!present.length)warnings.push('Adegan '+(i+1)+': aksi "'+shot.verb+'" tidak memiliki aktor yang dapat ditampilkan.');
+   if(shot.unsupported?.length)warnings.push('Adegan '+(i+1)+': kata kerja "'+shot.unsupported[0]+'" belum memiliki animasi khusus.');
+  }
+  if(before===0&&!(sc.objects||[]).length)warnings.push('Adegan '+(i+1)+' kosong; periksa instruksi atau tambahkan subjek/objek.');
+  sc.promptContract={
+   source_text:shot.source_text||'',
+   required_characters:allowed.map(x=>x.name),
+   primary_action:shot.verb||null,
+   animation_code:shot.action||null,
+   target:shot.target?.word||null,
+   character_policy:'only-explicit-subjects',
+   continuity_policy:'stable-registry-across-scenes'
+  };
+ });
+ if(ctl){
+  ctl.corrections=[...(ctl.corrections||[]),...corrections];
+  ctl.validation=validateSmartControl(proj.scenes,ctl);
+  ctl.warnings=[...(ctl.warnings||[]),...warnings];
+ }
+ proj.qualityReport={
+  schema:'studio-animasi-3d/quality-report@1',
+  ok:!warnings.length&&(!ctl?.validation||ctl.validation.ok),
+  scene_count:proj.scenes.length,
+  character_count:ctl?.registry?.length||0,
+  corrections,
+  warnings,
+  validation:ctl?.validation||null,
+  policy:'Prompt adalah sumber kebenaran; karakter tidak disebut tidak boleh muncul.'
+ };
+ // Refresh scene lock after final scene corrections so exported metadata matches preview.
+ if(typeof buildSceneLockData==='function'){
+  const chunks=ctl?.shots?.map(x=>x.source_text)||proj.scenes.map(x=>x.name||'');
+  proj.sceneLock=buildSceneLockData(proj.title,proj.scenes,chunks);
+ }
+ return proj;
+}
+// ===== END PROMPT QUALITY GUARD v7.3 =====
+
 // ===== EPISODE 001 DENGAN IKHLAS — full di web, TANPA SUARA (dubbing Jarvis) =====
 // Karakter resmi terkunci: Ibu 68 kerudung marun/batik mauve/celemek krem,
 // Cecep 30 kemeja hijau kotak/kaus navy/celana khaki/tas selempang/HP.
@@ -3052,7 +3135,7 @@ function runPrompt(play){const text=$('promptInput').value.trim();
  if(!text){$('promptNote').textContent='Ketik ide/ceritamu dulu, atau tap salah satu contoh prompt.';return}
  const proj=promptToProject(text);loadProject(proj);setTime(0,true);autosaveSceneLock();
  const sm=proj.smartControl;
- $('promptNote').textContent='Selesai dibuat otomatis mengikuti benda di prompt-mu. Smart Control: '+(sm?sm.registry.length+' karakter relevan, validasi '+(sm.validation.ok?'lolos':'ada '+sm.validation.total_issues+' masalah')+', '+sm.corrections.length+' koreksi otomatis. ':'')+(sm?.warnings?.length?('Peringatan: '+sm.warnings.join(' ')+' '):'')+'Storyboard terkunci Continuity Director dibuat di bawah dan ikut tersimpan di JSON. '+(proj.missingAssets?.length?('Aset belum ada (placeholder berlabel): '+proj.missingAssets.join(', ')+'. '):'Semua benda dikenali katalog. ')+'Edit bebas di langkah 1–5, lalu rekam langsung atau render Mode 3 agar cepat.';
+ $('promptNote').textContent='Generator selesai. Audit kualitas: '+(proj.qualityReport?.ok?'LOLOS':'PERLU DICEK')+' • '+(proj.qualityReport?.scene_count||proj.scenes.length)+' adegan • '+(proj.qualityReport?.character_count||0)+' karakter terdaftar • '+(proj.qualityReport?.corrections?.length||0)+' koreksi. '+(sm?'Validasi karakter: '+(sm.validation?.ok?'lolos':'ada '+sm.validation?.total_issues+' masalah')+'. ':'')+(proj.qualityReport?.warnings?.length?'Catatan: '+proj.qualityReport.warnings.join(' ')+' ':'')+(proj.missingAssets?.length?'Aset placeholder: '+proj.missingAssets.join(', ')+'. ':'')+'Periksa storyboard dan preview sebelum rekam/export.';
  if(play){playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});speakScene()}}
 $('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
  if(!sb?.text){$('promptNote').textContent='Belum ada storyboard. Buat film dari Prompt Otomatis dulu.';return}
