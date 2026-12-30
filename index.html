@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v7.3 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v8.0 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.3'){u.searchParams.set('v','7.3');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='8.0'){u.searchParams.set('v','8.0');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -3095,6 +3095,80 @@ function promptToProject(raw){
  return proj;
 }
 // ===== END PROMPT QUALITY GUARD v7.3 =====
+
+// ===== STORY BEAT PLANNER v8.0 =====
+// Pecah cerita berdasarkan urutan tindakan, bukan sekadar membagi jumlah kalimat.
+function buildNarrativeBeatPlan(raw){
+ const source=String(raw||'').trim();
+ if(!source)return {normalized:source,beats:[],warnings:['Prompt kosong.']};
+ // Prompt dengan nomor adegan eksplisit adalah kontrak pengguna; jangan ditulis ulang.
+ if(/(?:^|[\\n.!?]\\s*)(?:adegan|shot|scene)\\s*\\d{1,2}\\s*[:.\\-) ]/i.test(source))
+  return {normalized:source,beats:[],warnings:[],preserved_explicit_scenes:true};
+ const sentences=source.replace(/\\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[source];
+ const beats=[];let previousSubjects=[];const warnings=[];
+ for(const rawSentence of sentences){
+  const sentence=rawSentence.trim();if(!sentence)continue;
+  const clauses=sentence.split(/\\s+(?:lalu|kemudian|setelah itu|sesudah itu|berikutnya|tak lama kemudian|sementara itu)\\s+/i).map(x=>x.trim()).filter(Boolean);
+  for(let j=0;j<clauses.length;j++){
+   let clause=clauses[j].replace(/^(?:dan kemudian|kemudian|lalu|setelah itu|sesudah itu|berikutnya|dia|ia)\\s+/i,'').trim();
+   if(!clause)continue;
+   const detected=smartSubjectsIn(clause);
+   if(detected.length)previousSubjects=detected;
+   else if(j>0&&previousSubjects.length&&detectActions(clause).length){
+    clause=previousSubjects.map(x=>x.name).join(' dan ')+' '+clause.replace(/^(?:dia|ia|mereka)\\s+/i,'');
+   }
+   const actions=detectActions(clause);
+   // Beberapa aksi eksplisit dalam satu klausa juga menjadi beat berurutan,
+   // selama penghubungnya jelas; jangan memecah frasa objek/tujuan biasa.
+   if(actions.length>1){
+    const matches=[...clause.matchAll(/\\b(?:'+ACTION_LIBRARY.flatMap(a=>a.verbs).sort((a,b)=>b.length-a.length).map(v=>v.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\// ===== END PROMPT QUALITY GUARD v7.3 =====')).join('|')+')\\b/gi)];
+    if(matches.length>1){
+     for(let k=0;k<matches.length;k++){
+      const start=k===0?0:matches[k].index;
+      const end=k+1<matches.length?matches[k+1].index:clause.length;
+      let part=clause.slice(start,end).trim();
+      if(k>0&&previousSubjects.length&&!smartSubjectsIn(part).length)
+       part=previousSubjects.map(x=>x.name).join(' dan ')+' '+part;
+      if(part.length>5)beats.push(part);
+     }
+     continue;
+    }
+   }
+   beats.push(clause);
+  }
+ }
+ // Kalimat non-aksi pendek tetap dipertahankan; gabungkan hanya jika beat terlalu banyak.
+ const compact=[];
+ for(const beat of beats){
+  const last=compact[compact.length-1];
+  if(last&&compact.length>=12){compact[11]+=' '+beat;continue}
+  compact.push(beat);
+ }
+ if(!compact.length)compact.push(source);
+ if(compact.length===1&&!detectActions(compact[0]).length&&sentences.length>3)
+  warnings.push('Cerita tidak memiliki aksi yang dikenali; adegan dipertahankan berdasarkan urutan teks.');
+ return {normalized:compact.map((x,i)=>'Adegan '+(i+1)+': '+x).join('\\n'),
+  beats:compact,warnings,preserved_explicit_scenes:false};
+}
+const promptToProject_v73=promptToProject;
+function promptToProject(raw){
+ const plan=buildNarrativeBeatPlan(raw);
+ const proj=promptToProject_v73(plan.normalized);
+ if(proj.smartControl){
+  proj.smartControl.source_prompt=String(raw||'');
+  proj.smartControl.beat_plan=plan.beats.map((text,index)=>({index:index+1,text}));
+  proj.smartControl.warnings=[...(proj.smartControl.warnings||[]),...plan.warnings];
+ }
+ proj.sourcePrompt=String(raw||'');
+ proj.qualityReport=proj.qualityReport||{};
+ proj.qualityReport.story_beats=plan.beats.length||proj.scenes.length;
+ proj.qualityReport.beat_planner='studio-animasi-3d/story-beats@8.0';
+ proj.qualityReport.warnings=[...(proj.qualityReport.warnings||[]),...plan.warnings];
+ return proj;
+}
+// ===== END STORY BEAT PLANNER v8.0 =====
+
+
 
 // ===== EPISODE 001 DENGAN IKHLAS — full di web, TANPA SUARA (dubbing Jarvis) =====
 // Karakter resmi terkunci: Ibu 68 kerudung marun/batik mauve/celemek krem,
