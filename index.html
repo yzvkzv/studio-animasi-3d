@@ -3102,27 +3102,27 @@ function buildNarrativeBeatPlan(raw){
  const source=String(raw||'').trim();
  if(!source)return {normalized:source,beats:[],warnings:['Prompt kosong.']};
  // Adegan bernomor eksplisit tidak boleh ditulis ulang.
- if(/(^|\\n|[.!?]\\s*)(adegan|shot|scene)\\s*\\d{1,2}\\s*[:.)]/i.test(source))
+ if(/(^|\n|[.!?]\s*)(adegan|shot|scene)\s*\d{1,2}\s*[:.)]/i.test(source))
   return {normalized:source,beats:[],warnings:[],preserved_explicit_scenes:true};
- const sentences=source.replace(/\\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[source];
+ const sentences=source.replace(/\s+/g,' ').match(/[^.!?]+[.!?]?/g)||[source];
  const beats=[];let previousSubjects=[];
  for(const rawSentence of sentences){
   const sentence=rawSentence.trim();if(!sentence)continue;
-  const clauses=sentence.split(/\\s+(?:lalu|kemudian|setelah itu|sesudah itu|berikutnya|tak lama kemudian|sementara itu)\\s+/i).map(x=>x.trim()).filter(Boolean);
+  const clauses=sentence.split(/\s+(?:lalu|kemudian|setelah itu|sesudah itu|berikutnya|tak lama kemudian|sementara itu)\s+/i).map(x=>x.trim()).filter(Boolean);
   for(let j=0;j<clauses.length;j++){
-   let clause=clauses[j].replace(/^(?:dan kemudian|kemudian|lalu|setelah itu|sesudah itu|berikutnya|dia|ia)\\s+/i,'').trim();
+   let clause=clauses[j].replace(/^(?:dan kemudian|kemudian|lalu|setelah itu|sesudah itu|berikutnya|dia|ia)\s+/i,'').trim();
    if(!clause)continue;
    const detected=smartSubjectsIn(clause);
    if(detected.length)previousSubjects=detected;
    else if(j>0&&previousSubjects.length&&detectActions(clause).length)
-    clause=previousSubjects.map(x=>x.name).join(' dan ')+' '+clause.replace(/^(?:dia|ia|mereka)\\s+/i,'');
+    clause=previousSubjects.map(x=>x.name).join(' dan ')+' '+clause.replace(/^(?:dia|ia|mereka)\s+/i,'');
    beats.push(clause);
   }
  }
  const compact=beats.slice(0,12);
  if(beats.length>12)compact[11]=beats.slice(11).join(' ');
  if(!compact.length)compact.push(source);
- return {normalized:compact.map((x,i)=>'Adegan '+(i+1)+': '+x).join('\\n'),
+ return {normalized:compact.map((x,i)=>'Adegan '+(i+1)+': '+x).join('\n'),
   beats:compact,warnings:beats.length>12?['Lebih dari 12 beat terdeteksi; beat sisanya digabung ke adegan terakhir.']:[],
   preserved_explicit_scenes:false};
 }
