@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v7.2 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v7.3 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.2'){u.searchParams.set('v','7.2');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.3'){u.searchParams.set('v','7.3');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -1396,7 +1396,7 @@ function buildVithreeScreenplay(proj){
     cross:['walk',{to:[2.6,0.3]}],walk:['walk',{to:[2,0.3]}],run:['run',{to:[3,0.3]}],
     swim:['walk',{to:[2,-0.4]}],fly:'hop',wave:'wave',clap:'clap',dance:['dance',{for:4}],
     jump:'jump',spin:'spin',sit:'sit',stand:'stand',sleep:['sleep',{for:4}],eat:'eat',drink:'drink',
-    point:prop?['point',prop]:'point',laugh:'laugh',cry:[['mood','sad'],'sad'],
+    point:prop?['point',prop]:'point',cook:'hold',write:'point',paint:'point',read:prop?['hold',prop]:'hold',study:'hold',sing:'wave',climb:['walk',{to:[1.2,1.2]}],drive:['walk',{to:[1.2,0.3]}],sweep:'point',wash:'point',pray:'sit',garden:'install',laugh:'laugh',cry:[['mood','sad'],'sad'],
     angry:[['mood','angry'],'shake'],scared:[['mood','scared'],'shiver'],surprised:'surprise',
     fall:'fall',wake:'stretch',idle:['mood','happy']}[a]||['mood','happy'];
    if(a==='cross')follow.push({[id]:'wave',for:1.6});
@@ -1429,7 +1429,7 @@ function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scen
 function loadProject(p){
  if(!p.scenes&&p.schema==='studio-animasi-3d/screenplay@1'){p={version:3,title:p.title,format:p.format,scenes:p.shots.map(sh=>({name:sh.name,duration:sh.duration_sec,title:sh.title,dialogue:sh.dialogue,sky:sh.sky,ground:sh.ground,light:2.4,camera:sh.camera,objects:sh.objects}))}}
  if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
- project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),smartControl:clone(p.smartControl||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
+ project={version:3,title:p.title||'Animasi Saya',format:p.format||'9:16',renderMode:p.renderMode||'threejs',logo:p.logo||null,storyboard:clone(p.storyboard||null),sceneLock:clone(p.sceneLock||null),smartControl:clone(p.smartControl||null),qualityReport:clone(p.qualityReport||null),assets:clone(p.assets||[]),scenes:clone(p.scenes)};
  showStoryboard(project.storyboard);
  const lo=$('logoOverlay');if(lo){if(project.logo){lo.src=project.logo;lo.style.display='block'}else lo.style.display='none'}if($('renderMode'))$('renderMode').value=project.renderMode;
  $('formatSelect').value=project.format;applyFormat();loadScene(0,0);wireSceneLock();ensureSceneLock();renderSceneLockUI()}
@@ -1601,6 +1601,18 @@ const ACTION_LIBRARY=[
  {code:'angry',label:'Marah',verbs:['marah','mengamuk','geram'],expression:'angry'},
  {code:'scared',label:'Takut',verbs:['takut','ketakutan','gemetar','panik'],expression:'wow'},
  {code:'surprised',label:'Kaget',verbs:['kaget','terkejut','terperanjat'],expression:'wow'},
+ {code:'cook',label:'Memasak',verbs:['memasak','masak','menggoreng','merebus','menumis'],expression:'focused'},
+ {code:'write',label:'Menulis',verbs:['menulis','tulis','mencatat'],expression:'focused'},
+ {code:'read',label:'Membaca',verbs:['membaca','baca'],expression:'focused'},
+ {code:'sing',label:'Bernyanyi',verbs:['bernyanyi','menyanyi','nyanyi'],expression:'excited'},
+ {code:'climb',label:'Memanjat',verbs:['memanjat','memanjatkan','naik tangga'],expression:'determined'},
+ {code:'drive',label:'Mengemudi',verbs:['mengemudi','menyetir','menjalankan mobil'],expression:'focused'},
+ {code:'sweep',label:'Menyapu',verbs:['menyapu','sapu'],expression:'focused'},
+ {code:'wash',label:'Mencuci',verbs:['mencuci','membasuh','menggosok'],expression:'focused'},
+ {code:'pray',label:'Berdoa',verbs:['berdoa','beribadah','mengaji'],expression:'calm'},
+ {code:'study',label:'Belajar',verbs:['belajar','mempelajari'],expression:'focused'},
+ {code:'paint',label:'Melukis',verbs:['melukis','menggambar','mengilustrasikan'],expression:'focused'},
+ {code:'garden',label:'Berkebun',verbs:['berkebun','menanam','menyiram tanaman'],expression:'happy'},
  {code:'walk',label:'Berjalan',verbs:['berjalan','jalan','melangkah'],expression:'happy'}];
 function detectActions(text){
  const q=' '+String(text||'').toLowerCase().replace(/[^a-z0-9à-ÿ-]+/g,' ')+' ';
@@ -1632,7 +1644,7 @@ const CHARACTER_REGISTRY=[
  {id:'char_perempuan',name:'Perempuan',aliases:['cewek','perempuan','wanita'],type:'character',color:'#f9a8d4',outfit:'#db2777',hair:'bow',visual_desc:'Perempuan kartun, pakaian pink'},
  {id:'char_laki',name:'Laki-laki',aliases:['cowok','pria','pengemudi'],type:'character',color:'#93c5fd',outfit:'#2563eb',hair:'hair',visual_desc:'Laki-laki kartun, pakaian biru'},
  {id:'char_buaya',name:'Buaya',aliases:['buaya'],type:'crocodile',color:'#15803d',outfit:'#15803d',hair:'none',visual_desc:'Buaya hijau, moncong bergigi, sisik punggung'}];
-const UNSUPPORTED_VERBS=['memasak','menyapu','mencuci','menulis','membaca','menggambar','bernyanyi','menyanyi','memancing','berkebun','menjahit','mengemudi','bersepeda','bermain','belajar','bekerja','berdoa','mengaji','memanjat','berselancar','berenang gaya','melukis','memotret','mengetik','bertelepon'];
+const UNSUPPORTED_VERBS=['memancing','menjahit','bersepeda','bermain','bekerja','berselancar','memotret','mengetik','bertelepon','berenang gaya'];
 const ACTION_PHASES={
  lift:['tangan meraih benda','benda terangkat menempel kedua tangan','benda di atas kepala'],
  bite:['rahang membuka mendekati target','gigi menempel target','target tertarik/goyang'],
@@ -1968,8 +1980,17 @@ function animateObjects(t){
   else if(A==='scared'){o.group.position.y-=.18;o.group.scale.y=pose.scale*.9;
    o.group.position.x+=Math.sin(t*18+ph)*.025;arms(1.35,-1.35,-1.2,-1.2);elbows(-2.05,-2.05);knees(.75,.75);
    legs(-.35,.35);if(p.headG)p.headG.rotation.x=.3}
+  else if(A==='cook'){const stir=Math.sin(t*5+ph);arms(.5,-.62,-.8,-1.0+stir*.18);elbows(-.55,-.8+stir*.25);o.group.rotation.x=.12+Math.abs(stir)*.025;if(p.headG)p.headG.rotation.x=.22}
+  else if(A==='write'||A==='paint'){const stroke=Math.sin(t*10+ph);arms(.42,-.72,-.75,-1.0+stroke*.18);elbows(-.45,-1.0+stroke*.3);o.group.rotation.x=.16;if(p.headG)p.headG.rotation.x=.3}
+  else if(A==='read'||A==='study'){const glance=Math.sin(t*2.5+ph);arms(.65,-.65,-.95,-.95);elbows(-.75,-.75);o.group.rotation.x=.12;if(p.headG){p.headG.rotation.x=.28+Math.abs(glance)*.08;p.headG.rotation.y=glance*.12}}
+  else if(A==='sing'){const beat=Math.sin(t*4+ph);arms(.55+beat*.35,-.55-beat*.35,-.35,-.35);elbows(-.25,-.25);o.group.position.y+=Math.abs(beat)*.035;o.group.rotation.z=beat*.035}
+  else if(A==='climb'){const step=Math.sin(t*5+ph);arms(.35+step*.75,-.35-step*.75,-1.0+step*.25,-1.0-step*.25);elbows(-.75,-.75);legs(-step*.8,step*.8);knees(Math.max(0,step)*.9,Math.max(0,-step)*.9);o.group.position.y+=Math.abs(step)*.035}
+  else if(A==='drive'){const steer=Math.sin(t*1.8+ph);arms(.65,-.65,-.95,-.95);elbows(-.25+steer*.12,-.25-steer*.12);o.group.rotation.y=pose.rotY+steer*.06;o.group.rotation.x=.08}
+  else if(A==='sweep'||A==='wash'){const scrub=Math.sin(t*5+ph);arms(.4,-.7,-.45,-.95+scrub*.2);elbows(-.3,-.65+scrub*.35);o.group.rotation.y=pose.rotY+scrub*.08;legs(-.08,.08)}
+  else if(A==='pray'){arms(.7,-.7,-1.0,-1.0);elbows(-.7,-.7);o.group.rotation.x=.12;if(p.headG)p.headG.rotation.x=.35}
+  else if(A==='garden'){const reach=Math.sin(t*3+ph);arms(.35,-.7,-.35-reach*.25,-1.0);elbows(-.45,-.65);o.group.rotation.x=.18+Math.max(0,reach)*.08;legs(-.12,.12)}
   // Wajah hidup: ekspresi mengikuti aksi, kedip, alis, napas halus.
-  if(p.mouth){const expr={lift:'determined',install:'determined',throw:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',sleep:'sleepy'}[A]||o.expression||'happy';
+  if(p.mouth){const expr={lift:'determined',install:'determined',throw:'determined',climb:'determined',drive:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',pray:'calm',read:'focused',study:'focused',write:'focused',paint:'focused',cook:'focused',sweep:'focused',wash:'focused',garden:'happy',sing:'excited',sleep:'sleepy'}[A]||o.expression||'happy';
    const talk=o.speaking?Math.abs(Math.sin(t*13+ph))*.55:0;
    if(expr==='wow'){p.mouth.scale.set(.55,1.5+talk,1);p.mouth.rotation.z=0}
    else if(expr==='angry'||expr==='sad'){p.mouth.scale.set(1.05,.8+talk,1);p.mouth.rotation.z=0}
@@ -2813,7 +2834,7 @@ function promptMissingIn(text,found){
   if(phrase&&!missing.some(w=>phrase===w||phrase.startsWith(w+' '))&&!known.has(phrase)&&!known.has(first)&&!found.some(f=>phrase.includes(f.word))&&!missing.includes(phrase))
    missing.push(phrase)}
  return [...new Set(missing)].slice(0,6)}
-function promptToProject(raw){
+function promptToProjectBase_v73(raw){
  const text=(raw||'').trim();const q=text.toLowerCase();
  const has=(...ws)=>ws.some(w=>q.includes(w));
  const balloonTopic=has('balon udara');
@@ -2992,6 +3013,89 @@ function promptToProject(raw){
   missingAssets:missing,smartControl,storyboard:buildStoryboard(title,scenes,bridgeTopic),sceneLock:buildSceneLockData(title,scenes,chunks),scenes};
 }
 
+
+// ===== PROMPT QUALITY GUARD v7.3 =====
+// Lapisan validasi akhir: prompt tetap menjadi sumber kebenaran untuk cast,
+// aksi, dan objek. Tidak menambahkan karakter/adegan fallback secara diam-diam.
+function promptToProject(raw){
+ const proj=promptToProjectBase_v73(raw);
+ const source=String(raw||'').trim();
+ const ctl=proj.smartControl||null;
+ const actorTypes=new Set(['character','cat','yusup','ibu','cecep','crocodile']);
+ const corrections=[];
+ const warnings=[];
+ if(!Array.isArray(proj.scenes)||!proj.scenes.length){
+  proj.qualityReport={ok:false,errors:['Generator tidak menghasilkan adegan.'],warnings:[]};
+  return proj;
+ }
+ // Scene cast is isolated: an actor may appear only in shots where the prompt
+ // explicitly mentions that actor. Keep scenery and props intact.
+ proj.scenes.forEach((sc,i)=>{
+  const shot=ctl?.shots?.[i];
+  if(!shot)return;
+  const allowed=shot.subjects||[];
+  const before=(sc.objects||[]).length;
+  sc.objects=(sc.objects||[]).filter(o=>{
+   if(!actorTypes.has(o.type))return true;
+   const keep=allowed.some(sub=>smartNameMatches(o.name,sub));
+   if(!keep)corrections.push('Adegan '+(i+1)+': karakter '+o.name+' dihapus karena tidak disebut dalam instruksi adegan.');
+   return keep;
+  });
+  // Reapply canonical identity from the project registry; do not redesign a
+  // recurring character between scenes.
+  for(const sub of allowed){
+   const canonical=ctl.registry?.find(x=>x.id===sub.id);
+   const actor=sc.objects.find(o=>actorTypes.has(o.type)&&smartNameMatches(o.name,sub));
+   if(actor&&canonical){
+    for(const key of ['color','outfit','hair']){
+     if(canonical[key]&&actor[key]!==canonical[key]){
+      actor[key]=canonical[key];
+      corrections.push('Adegan '+(i+1)+': identitas '+actor.name+' dikunci ('+key+').');
+     }
+    }
+   }
+  }
+  if(shot.action&&allowed.length){
+   const present=allowed.map(sub=>sc.objects.find(o=>actorTypes.has(o.type)&&smartNameMatches(o.name,sub))).filter(Boolean);
+   if(!present.length)warnings.push('Adegan '+(i+1)+': aksi "'+shot.verb+'" tidak memiliki aktor yang dapat ditampilkan.');
+   if(shot.unsupported?.length)warnings.push('Adegan '+(i+1)+': kata kerja "'+shot.unsupported[0]+'" belum memiliki animasi khusus.');
+  }
+  if(before===0&&!(sc.objects||[]).length)warnings.push('Adegan '+(i+1)+' kosong; periksa instruksi atau tambahkan subjek/objek.');
+  sc.promptContract={
+   source_text:shot.source_text||'',
+   required_characters:allowed.map(x=>x.name),
+   primary_action:shot.verb||null,
+   animation_code:shot.action||null,
+   target:shot.target?.word||null,
+   character_policy:'only-explicit-subjects',
+   continuity_policy:'stable-registry-across-scenes'
+  };
+ });
+ if(ctl){
+  ctl.corrections=[...(ctl.corrections||[]),...corrections];
+  ctl.validation=validateSmartControl(proj.scenes,ctl);
+  ctl.warnings=[...(ctl.warnings||[]),...warnings];
+ }
+ proj.storyboard=buildStoryboard(proj.title,proj.scenes,false);
+ proj.qualityReport={
+  schema:'studio-animasi-3d/quality-report@1',
+  ok:!warnings.length&&(!ctl?.validation||ctl.validation.ok),
+  scene_count:proj.scenes.length,
+  character_count:ctl?.registry?.length||0,
+  corrections,
+  warnings,
+  validation:ctl?.validation||null,
+  policy:'Prompt adalah sumber kebenaran; karakter tidak disebut tidak boleh muncul.'
+ };
+ // Refresh scene lock after final scene corrections so exported metadata matches preview.
+ if(typeof buildSceneLockData==='function'){
+  const chunks=ctl?.shots?.map(x=>x.source_text)||proj.scenes.map(x=>x.name||'');
+  proj.sceneLock=buildSceneLockData(proj.title,proj.scenes,chunks);
+ }
+ return proj;
+}
+// ===== END PROMPT QUALITY GUARD v7.3 =====
+
 // ===== EPISODE 001 DENGAN IKHLAS — full di web, TANPA SUARA (dubbing Jarvis) =====
 // Karakter resmi terkunci: Ibu 68 kerudung marun/batik mauve/celemek krem,
 // Cecep 30 kemeja hijau kotak/kaus navy/celana khaki/tas selempang/HP.
@@ -3052,7 +3156,7 @@ function runPrompt(play){const text=$('promptInput').value.trim();
  if(!text){$('promptNote').textContent='Ketik ide/ceritamu dulu, atau tap salah satu contoh prompt.';return}
  const proj=promptToProject(text);loadProject(proj);setTime(0,true);autosaveSceneLock();
  const sm=proj.smartControl;
- $('promptNote').textContent='Selesai dibuat otomatis mengikuti benda di prompt-mu. Smart Control: '+(sm?sm.registry.length+' karakter relevan, validasi '+(sm.validation.ok?'lolos':'ada '+sm.validation.total_issues+' masalah')+', '+sm.corrections.length+' koreksi otomatis. ':'')+(sm?.warnings?.length?('Peringatan: '+sm.warnings.join(' ')+' '):'')+'Storyboard terkunci Continuity Director dibuat di bawah dan ikut tersimpan di JSON. '+(proj.missingAssets?.length?('Aset belum ada (placeholder berlabel): '+proj.missingAssets.join(', ')+'. '):'Semua benda dikenali katalog. ')+'Edit bebas di langkah 1–5, lalu rekam langsung atau render Mode 3 agar cepat.';
+ $('promptNote').textContent='Generator selesai. Audit kualitas: '+(proj.qualityReport?.ok?'LOLOS':'PERLU DICEK')+' • '+(proj.qualityReport?.scene_count||proj.scenes.length)+' adegan • '+(proj.qualityReport?.character_count||0)+' karakter terdaftar • '+(proj.qualityReport?.corrections?.length||0)+' koreksi. '+(sm?'Validasi karakter: '+(sm.validation?.ok?'lolos':'ada '+sm.validation?.total_issues+' masalah')+'. ':'')+(proj.qualityReport?.warnings?.length?'Catatan: '+proj.qualityReport.warnings.join(' ')+' ':'')+(proj.missingAssets?.length?'Aset placeholder: '+proj.missingAssets.join(', ')+'. ':'')+'Periksa storyboard dan preview sebelum rekam/export.';
  if(play){playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});speakScene()}}
 $('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
  if(!sb?.text){$('promptNote').textContent='Belum ada storyboard. Buat film dari Prompt Otomatis dulu.';return}

@@ -238,3 +238,15 @@ Tombol **Unduh Screenplay vithree JSON** di langkah 5 Render menghasilkan
 `films/<nama>.json`; konverter CLI: `node tools/studio-to-vithree.mjs`.
 Film uji: `films/jembatan-buaya.json`, `films/lalat-padi.json`.
 Panduan: `RENDER-VITHREE.md`; lisensi: `THIRD-PARTY-NOTICES.md`.
+
+
+## v7.3 — Prompt Quality Guard
+
+- Prompt tetap menjadi sumber kebenaran untuk karakter, aksi utama, target objek, dan urutan adegan.
+- Karakter yang tidak disebut pada adegan terkait disaring; karakter berulang memakai identitas visual dari registry proyek.
+- Setiap adegan menyimpan `promptContract` berisi teks sumber, daftar karakter wajib, aksi, target, dan kebijakan kontinuitas.
+- `qualityReport` disimpan bersama proyek/JSON, dan storyboard + scene lock diperbarui setelah validasi akhir.
+- Status audit ditampilkan setelah generator selesai; kata kerja yang belum didukung animasi ditandai sebagai peringatan, bukan diklaim berhasil.
+- Pemeriksaan regresi: `npm run test:prompt-quality` dan `npm run check:inline` (Node.js 20+).
+
+**Batas kemampuan:** generator prompt otomatis di browser masih deterministik/berbasis aturan dan renderer Three.js prosedural. Ini bukan model AI generatif yang memahami semua bahasa secara semantik atau menghasilkan gerak manusia realistis dari video. Integrasi API eksternal untuk generasi gambar/video memerlukan provider, kredensial, dan biaya/kuota tersendiri; rahasia API tidak boleh ditanam di GitHub Pages.

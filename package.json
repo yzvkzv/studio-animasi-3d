@@ -1,15 +1,19 @@
 {
   "name": "studio-animasi-3d",
-  "version": "6.7.0",
+  "version": "7.3.0",
   "private": true,
   "type": "module",
   "description": "Studio Animasi 3D Kartun YZVKZV — editor prompt di website, engine render vithree (MIT) di GitHub Actions.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "convert:vithree": "node tools/studio-to-vithree.mjs",
     "lint:vithree": "vithree lint",
     "render:vithree": "vithree render",
-    "still:vithree": "vithree still"
+    "still:vithree": "vithree still",
+    "test:prompt-quality": "node tools/test-prompt-quality.mjs",
+    "check:inline": "node tools/check-inline.mjs"
   },
   "dependencies": {
     "vithree": "github:dogukanerguner/vithree#9ae233b"
