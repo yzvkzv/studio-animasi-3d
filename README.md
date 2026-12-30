@@ -146,3 +146,22 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Meta no-store + redirect `?v=6.2` sekali agar browser tidak memakai salinan lama (header v6.0 saat kode sudah v6.1).
 - Staging Three.js: aktor utama di tengah foreground skala besar, prop di depan tangan (papan diangkat di atas kepala, papan terakhir di depan Yusup+Warga, ikan mulai di dekat kaki Oyen), buaya+tali besar di tengah, anak menyeberang di atas dek menghadap kamera sambil melambai. Tablet Yusup disembunyikan saat aksi tangan.
 - Kamera jembatan lebih dekat dan diam; rahang buaya berengsel.
+
+## v6.3 — Komposisi 9:16 + Smart Character & Action Control
+
+- Komposisi diperbaiki dari uji browser v6.2 (karakter terpotong, prop lepas
+  tangan, sungai/buaya keluar frame, karakter ganda menghalangi): kamera
+  jembatan mundur ke z=11.2, aktor utama sedang (skala .82–.88) di tengah,
+  pendukung kecil di tepi, sungai+jembatan+buaya terlihat di latar, prop
+  menempel tangan/moncong/cakar, satu buaya saja.
+- Karakter hidup: ekspresi mengikuti aksi (determined/angry/wow/excited/sad/
+  sleepy), kedip mata, alis bergerak, napas, kepala menoleh halus.
+- **Smart Character & Action Control** (prompt = sumber kebenaran):
+  ekstrak karakter relevan saja ke registry identitas terkunci (warna/pakaian/
+  rambut/deskripsi visual konsisten), karakter hanya muncul di shot yang
+  menyebutnya, ekstrak subjek/kata kerja/objek target/urutan/durasi per shot,
+  fase aksi awal–proses–akhir + kontak visual, validasi
+  relevance/presence/compliance/target/spatial/sequence/continuity, koreksi
+  otomatis (hapus tak relevan, tambah subjek/target hilang, kunci identitas,
+  clamp posisi dalam frame), peringatan jujur untuk aksi tak didukung
+  (idle, bukan aksi palsu). Hasil tersimpan di `smartControl` JSON proyek.

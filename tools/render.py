@@ -557,8 +557,7 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         k = 1 / (1 + max(0.0, 2.2 - p['z']) * 0.09)
         cx = W/2 + x * (W/7.2) * k * cam_s
         ground = (H * 0.875 - (u ** 0.85) * H * 0.24) * cam_s + H * (1 - cam_s) * 0.75
-        s = p['scale'] * k * (W/720) * 1.35 * cam_s
-        if obj.get('type') == 'crocodile': s *= 1.22
+        s = p['scale'] * k * (W/720) * 1.18 * cam_s
         sx, sy = s * squash_x, s * squash_y
         base = ground - y * H * (0.082 - 0.030 * u) * cam_s
         if obj.get('type') in ('crocodile', 'boat'):
@@ -636,9 +635,10 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
             d.polygon([(cx-18*sx, base-175*sy), (cx+18*sx, base-175*sy), (cx, base-95*sy)], fill=(255, 255, 255))
             d.rectangle([cx-7*sx, base-172*sy, cx+7*sx, base-105*sy], fill=(156, 163, 175))
             bob = math.sin(t * 2 + ph) * 3 * s
-            rrect(d, [cx+28*sx, base-150*sy+bob, cx+92*sx, base-80*sy+bob],
+            if anim not in ('lift','install','throw','hold','pull','push','clap','wave','cross','bite','point'):
+                rrect(d, [cx+28*sx, base-150*sy+bob, cx+92*sx, base-80*sy+bob],
                                 radius=int(6*s), fill=(17, 17, 17), outline=(212, 175, 55), width=max(2, int(3*s)))
-            d.rectangle([cx+36*sx, base-142*sy+bob, cx+84*sx, base-88*sy+bob], fill=(30, 58, 95))
+                d.rectangle([cx+36*sx, base-142*sy+bob, cx+84*sx, base-88*sy+bob], fill=(30, 58, 95))
         # lengan berayun berlawanan dengan kaki; wave/dance lebih ekspresif
         arm_swing = -swing * .8
         wave = math.sin(t * 7 + ph) * 24 * s if anim == 'wave' else 0
@@ -870,15 +870,16 @@ def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, pha
         draw_catalog(d,cx,base,s,typ,col,t,ph,obj)
     elif typ == 'plank':
         lift_k = .5 + .5 * math.sin(t * 2.2 + ph - math.pi/2) if anim == 'lift' else 0
-        py = base - (52 + 58*lift_k) * s
-        rrect(d, [cx-150*s, py-18*s, cx+150*s, py+18*s], radius=int(8*s), fill=col,
+        # sejajar tangan aktor: lift = tangan di atas kepala, install = dada
+        py = base - ((75 + 45*lift_k) if anim == 'lift' else 108) * s  # y keyframe sudah mengangkat base
+        rrect(d, [cx-112*s, py-15*s, cx+112*s, py+15*s], radius=int(8*s), fill=col,
               outline=(107,68,35), width=max(2,int(4*s)))
-        for gx in (-105, -35, 35, 105):
-            d.line([cx+gx*s, py-14*s, cx+gx*s, py+14*s], fill=(124,74,33), width=max(2,int(4*s)))
-        d.line([cx-142*s, py, cx+142*s, py], fill=(146,64,14), width=max(2,int(3*s)))
+        for gx in (-78, -26, 26, 78):
+            d.line([cx+gx*s, py-11*s, cx+gx*s, py+11*s], fill=(124,74,33), width=max(2,int(4*s)))
+        d.line([cx-104*s, py, cx+104*s, py], fill=(146,64,14), width=max(2,int(3*s)))
     elif typ == 'rope':
         sag = (26 + 18*math.sin(t*3.2+ph)) * s
-        pts = [(cx + (-150 + i*30)*s, base - 88*s + math.sin(i/10*math.pi)*sag) for i in range(11)]
+        pts = [(cx + (-110 + i*22)*s, base - 62*s + math.sin(i/10*math.pi)*sag) for i in range(11)]
         d.line(pts, fill=col, width=max(3,int(9*s)), joint='curve')
         for px, py in pts[::2]:
             d.ellipse([px-8*s, py-8*s, px+8*s, py+8*s], outline=(217,119,6), width=max(2,int(4*s)))

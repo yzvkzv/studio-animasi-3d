@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const seg = (a,b)=>html.split(a)[1].split(b)[0];
-const core = seg('// ACTION-CORE-START','// ACTION-CORE-END');
+const core = seg('// ACTION-CORE-START','// ACTION-CORE-END') + seg('// SMART-CORE-START','// SMART-CORE-END');
 const catalog = 'const CATALOG=' + seg('const CATALOG=','function textSprite');
 const labels = 'const labels=' + seg('const labels=','const defaultColors=');
 const colors = 'const defaultColors=' + seg('const defaultColors=','let objects=');
@@ -12,8 +12,8 @@ const code = `
 const $=id=>({value:id==='ttsRate'||id==='ttsPitch'?'1':'',checked:true});
 const buildStoryboard=()=>({text:'uji'}); const buildSceneLockData=()=>({});
 ${catalog} ${labels} ${colors} ${core} ${prompt}
-return {ACTION_LIBRARY,detectActions,promptToProject};`;
-const {ACTION_LIBRARY,detectActions,promptToProject} = new Function(code)();
+return {ACTION_LIBRARY,detectActions,promptToProject,parseSmartControl,validateSmartControl};`;
+const {ACTION_LIBRARY,detectActions,promptToProject,parseSmartControl,validateSmartControl} = new Function(code)();
 const required=['lift','bite','throw','install','cross','run','jump','dance','wave','hold','pull','push','swim','fly','fall','open','close','eat','drink','sleep','wake','sit','stand','point','clap','laugh','cry','angry','scared','surprised'];
 for(const c of required) assert.ok(ACTION_LIBRARY.some(a=>a.code===c),'aksi hilang '+c);
 const sentences={
@@ -39,15 +39,51 @@ assert.deepEqual(proj.scenes.map(s=>s.name),['Yusup Mengangkat Papan','Buaya Men
 console.log('ACTION LIBRARY OK:',required.length,'aksi wajib + walk; jembatan buaya 5 shot:',JSON.stringify(anims));
 assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
-assert.ok(find(0,'Yusup').scale>=1 && find(0,'Papan Kayu Diangkat').scale>=1);
-assert.ok(find(1,'Buaya').scale>=1.2 && find(1,'Tali Jembatan Digigit Buaya').scale>=1.3);
-assert.ok(find(2,'Oyen').scale>=1 && find(2,'Ikan Mainan Dilempar').scale>=.5);
-assert.ok(find(3,'Papan Terakhir Dipasang').scale>=1.1);
-assert.ok(find(4,'Anak Desa 1').scale>=.85 && find(4,'Anak Desa 2').scale>=.85);
-console.log('BRIDGE COMPOSITION OK: 5x6s, aktor/prop besar foreground');
-// v6.2: anti-cache + staging tengah frame
-assert.ok(html.includes("v6.2") && html.includes("no-store") && html.includes("searchParams.set('v','6.2')"),'anti-cache v6.2 hilang');
-assert.equal(find(0,'Yusup').x,0); assert.ok(find(0,'Papan Kayu Diangkat').z>3);
-assert.ok(find(1,'Buaya').scale>=1.5 && find(1,'Tali Jembatan Digigit Buaya').scale>=1.5);
-assert.ok(find(4,'Anak Desa 1').keyframes.at(-1).z>2 && find(4,'Anak Desa 1').rotY===0);
-console.log('V6.2 STAGING OK: tengah frame, prop depan tangan, anak menghadap kamera di dek');
+// v6.3 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
+// sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
+assert.ok(html.includes("v6.3") && html.includes("no-store") && html.includes("searchParams.set('v','6.3')"),'anti-cache v6.3 hilang');
+assert.ok(html.includes("bridge:[0,3.1,11.2]"),'kamera jembatan harus mundur z=11.2');
+for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
+  assert.ok(o.scale>=.8&&o.scale<=.9&&Math.abs(o.x)<=.6&&o.z<=1.5,n+' aktor utama sedang di tengah');}
+for(let i=0;i<5;i++){const sc=proj.scenes[i];
+  assert.ok(sc.objects.filter(o=>o.type==='crocodile').length<=1,'maks satu buaya shot '+(i+1));
+  const croc=sc.objects.find(o=>o.type==='crocodile');
+  if(croc)assert.ok(croc.scale<=.7&&croc.z>=-.8&&croc.z<=-.4,'buaya di sungai latar shot '+(i+1));
+  for(const o of sc.objects.filter(o=>['character','cat','yusup'].includes(o.type)))
+    assert.ok(o.scale<=.9&&Math.abs(o.x)<=1.8&&o.z<=1.9,'karakter tidak terpotong '+o.name+' shot '+(i+1));
+  assert.ok(sc.objects.some(o=>o.type==='river')&&sc.objects.some(o=>o.type==='bridge'),'sungai+jembatan terlihat shot '+(i+1));}
+const plank0=find(0,'Papan Kayu Diangkat');
+assert.ok(Math.abs(plank0.z-find(0,'Yusup').z)<=.35&&plank0.keyframes[1].y>=1.4,'papan menempel tangan terangkat');
+const rope=find(1,'Tali Jembatan Digigit Buaya'),croc1=find(1,'Buaya');
+assert.ok(Math.abs(rope.z-croc1.z)<=.25&&rope.x>croc1.x,'tali menempel moncong buaya');
+const fish=find(2,'Ikan Mainan Dilempar');
+assert.ok(Math.abs(fish.keyframes[0].x-find(2,'Oyen').x)<=.6&&fish.keyframes.at(-1).z<0,'ikan mulai di cakar, jatuh ke sungai');
+const plank3=find(3,'Papan Terakhir Dipasang');
+assert.equal(plank3.x,0); assert.ok(Math.abs(plank3.z-find(3,'Yusup').z)<=.5,'papan di antara tangan');
+assert.ok(find(4,'Anak Desa 1').keyframes.at(-1).z<=1.2&&find(4,'Anak Desa 1').scale<=.75,'anak di dek tidak terpotong');
+assert.equal(find(0,'Yusup').expression,'determined'); assert.equal(find(1,'Buaya').expression,'angry');
+assert.equal(find(4,'Anak Desa 1').expression,'excited');
+console.log('V6.3 COMPOSITION OK: aktor sedang tengah, pendukung kecil tepi, prop menempel tangan, sungai/buaya terlihat, ekspresi per aksi');
+
+// SMART CHARACTER & ACTION CONTROL
+const sm=proj.smartControl;
+assert.ok(sm && sm.source_of_truth==='prompt' && sm.source_prompt.includes('jembatan'));
+assert.deepEqual(sm.registry.map(r=>r.name),['Yusup','Buaya','Oyen','Warga','Anak Desa']);
+assert.deepEqual(sm.shots.map(x=>x.subjects.map(y=>y.name)),
+ [['Yusup'],['Buaya'],['Oyen','Buaya'],['Yusup','Warga'],['Anak Desa']]);
+assert.deepEqual(sm.shots.map(x=>x.action),['lift','bite','throw','install','cross']);
+assert.deepEqual(sm.shots.map(x=>x.target?.type),['plank','rope','fish','plank','bridge']);
+assert.ok(sm.shots.every(x=>x.phases?.length===3 && x.duration_sec===6 && x.order===x.index));
+assert.equal(sm.validation.ok,true,JSON.stringify(sm.validation.checks));
+// hanya karakter relevan per shot (tanpa pendukung ganda penghalang)
+const cast=proj.scenes.map(sc=>sc.objects.filter(o=>['character','cat','yusup','crocodile'].includes(o.type)).map(o=>o.name));
+assert.deepEqual(cast,[['Buaya','Yusup'].filter(n=>n==='Yusup'),['Buaya'],['Buaya','Oyen'],['Yusup','Warga'],['Anak Desa 1','Anak Desa 2']].map((a,i)=>i===2?['Buaya','Oyen']:a));
+// identitas konsisten Yusup antar shot
+const yusups=proj.scenes.flatMap(sc=>sc.objects.filter(o=>o.name==='Yusup'));
+assert.ok(yusups.every(o=>o.color==='#6b7280'&&o.outfit==='#6b7280'));
+// aksi tak didukung -> peringatan jujur
+const uns=promptToProject('Adegan 1: Ibu memasak di dapur. Adegan 2: Ibu melambai.');
+assert.ok(uns.smartControl.warnings.some(w=>w.includes('memasak')&&w.includes('belum didukung')));
+assert.equal(uns.scenes[0].objects.find(o=>o.name==='Ibu').anim,'idle');
+assert.equal(uns.scenes[1].objects.find(o=>o.name==='Ibu').anim,'wave');
+console.log('SMART CONTROL OK: registry relevan, subjek/aksi/target/urutan/durasi, validasi lolos, koreksi',sm.corrections.length,'peringatan aksi tak didukung');
