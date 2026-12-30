@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v6.4") && html.includes("no-store") && html.includes("searchParams.set('v','6.3')"),'anti-cache v6.4 hilang');
+assert.ok(html.includes("v6.5") && html.includes("no-store") && html.includes("searchParams.set('v','6.5')"),'anti-cache v6.5 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
