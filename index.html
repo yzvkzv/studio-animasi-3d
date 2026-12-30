@@ -3017,7 +3017,7 @@ function promptToProjectBase_v73(raw){
 // ===== PROMPT QUALITY GUARD v7.3 =====
 // Lapisan validasi akhir: prompt tetap menjadi sumber kebenaran untuk cast,
 // aksi, dan objek. Tidak menambahkan karakter/adegan fallback secara diam-diam.
-
+function promptToProject_v73(raw){
  const proj=promptToProjectBase_v73(raw);
  const source=String(raw||'').trim();
  const ctl=proj.smartControl||null;
@@ -3126,7 +3126,7 @@ function buildNarrativeBeatPlan(raw){
   beats:compact,warnings:beats.length>12?['Lebih dari 12 beat terdeteksi; beat sisanya digabung ke adegan terakhir.']:[],
   preserved_explicit_scenes:false};
 }
-function promptToProject_v73(raw){
+function promptToProject(raw){
  const plan=buildNarrativeBeatPlan(raw);
  const proj=promptToProject_v73(plan.normalized);
  if(proj.smartControl){
