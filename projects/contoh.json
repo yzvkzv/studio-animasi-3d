@@ -1,9 +1,29 @@
 {
-  "version": 3,
-  "title": "Jembatan Buaya — Test 30 Detik",
-  "format": "9:16",
-  "renderMode": "procedural",
-  "film": "jembatan-buaya-test",
-  "assets": [],
-  "scenes": []
+ "version": 3,
+ "renderMode": "threejs",
+ "title": "Petualangan Oyen",
+ "format": "9:16",
+ "assets": [],
+ "scenes": [
+  {
+   "name": "Bintang Jatuh",
+   "duration": 4,
+   "title": "Petualangan Oyen",
+   "dialogue": "Oyen: Lihat! Bintang jatuh di sana!",
+   "sky": "#87ceeb",
+   "ground": "#58a447",
+   "light": 2.4,
+   "camera": {"view": "front", "move": "zoom"},
+   "objects": [
+    {"type": "cat", "name": "Oyen", "color": "#f59e0b", "anim": "walk", "expression": "wow", "outfit": "#dc2626", "x": -2.6, "y": 0, "z": 0.7, "rotY": 0.4, "scale": 1.05,
+     "keyframes": [{"t": 0, "x": -2.6, "y": 0, "z": 0.7, "rotY": 0.4, "scale": 1.05}, {"t": 4, "x": 1.8, "y": 0, "z": 0.2, "rotY": 0.2, "scale": 1.05}]},
+    {"type": "yusup", "name": "Yusup", "color": "#6b7280", "anim": "wave", "expression": "happy", "outfit": "#6b7280", "hair": "none", "x": 2.9, "y": 0, "z": 0.7, "rotY": -0.35, "scale": 1.02},
+    {"type": "house", "name": "Rumah Emas", "color": "#f4d58d", "anim": "idle", "x": -3.4, "y": 0, "z": -2.4, "rotY": 0.25, "scale": 1.15},
+    {"type": "tree", "name": "Pohon Apel", "color": "#2f9e44", "anim": "idle", "x": 3.5, "y": 0, "z": -2.2, "scale": 1.25},
+    {"type": "star", "name": "Bintang", "color": "#ffd94d", "anim": "spin", "x": 2.7, "y": 2.4, "z": -1, "scale": 0.8,
+     "keyframes": [{"t": 0, "x": 2.7, "y": 2.4, "z": -1, "rotY": 0, "scale": 0.8}, {"t": 4, "x": 2.7, "y": 0.5, "z": 0.8, "rotY": 2, "scale": 0.9}]}
+   ]
+  }
+ ],
+ "renderRevision": 4
 }
