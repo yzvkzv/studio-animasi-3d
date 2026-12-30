@@ -1,0 +1,486 @@
+{
+  "$schema": "../node_modules/vithree/docs/screenplay.schema.json",
+  "size": [
+    720,
+    1280
+  ],
+  "fps": 24,
+  "set": {
+    "preset": "meadow",
+    "props": [
+      {
+        "type": "tree",
+        "at": [
+          -4.4,
+          -2.4
+        ],
+        "scale": 1.4
+      },
+      {
+        "type": "tree",
+        "at": [
+          4.4,
+          -2.6
+        ],
+        "scale": 1.2
+      },
+      {
+        "type": "flower",
+        "at": [
+          -2.6,
+          1.4
+        ]
+      },
+      {
+        "type": "flower",
+        "at": [
+          2.8,
+          1.4
+        ]
+      },
+      {
+        "type": "flower",
+        "at": [
+          0,
+          2.2
+        ]
+      }
+    ]
+  },
+  "music": "playful",
+  "subtitles": true,
+  "cast": {
+    "cecep": {
+      "kind": "person",
+      "sex": "male",
+      "at": [
+        -0.85,
+        0.6
+      ],
+      "label": "CECEP (30)",
+      "hair": {
+        "style": "crop",
+        "color": "#17130f"
+      },
+      "top": {
+        "style": "shirt",
+        "color": "#5f7040"
+      },
+      "bottom": {
+        "style": "trousers",
+        "color": "#b3a284"
+      },
+      "scale": 1.0
+    },
+    "rinrin": {
+      "kind": "person",
+      "sex": "female",
+      "at": [
+        0.85,
+        0.6
+      ],
+      "label": "RINRIN (26)",
+      "hair": {
+        "style": "long",
+        "color": "#c48b9a"
+      },
+      "top": {
+        "style": "shirt",
+        "color": "#d8c3bd"
+      },
+      "bottom": {
+        "style": "trousers",
+        "color": "#b8aca4"
+      },
+      "scale": 0.96
+    },
+    "andra": {
+      "kind": "person",
+      "sex": "male",
+      "at": [
+        1.9,
+        -0.6
+      ],
+      "label": "ANDRA (38)",
+      "hair": {
+        "style": "crop",
+        "color": "#17130f"
+      },
+      "top": {
+        "style": "shirt",
+        "color": "#a67c52"
+      },
+      "bottom": {
+        "style": "trousers",
+        "color": "#3a3430"
+      },
+      "scale": 1.02
+    },
+    "ibu": {
+      "kind": "person",
+      "sex": "female",
+      "at": [
+        -1.9,
+        -0.6
+      ],
+      "label": "IBU (68)",
+      "hair": {
+        "style": "long",
+        "color": "#7a3b47"
+      },
+      "top": {
+        "style": "shirt",
+        "color": "#9a6a72"
+      },
+      "bottom": {
+        "style": "trousers",
+        "color": "#6e4a35"
+      },
+      "scale": 0.9
+    },
+    "hp": {
+      "kind": "sign",
+      "at": [
+        0,
+        1.5
+      ],
+      "label": "HP",
+      "color": "#111827",
+      "text": "HP\nRINRIN",
+      "ink": "#ffffff",
+      "scale": 0.55
+    }
+  },
+  "script": [
+    {
+      "ibu": "hide",
+      "andra": "hide",
+      "rinrin": "hide",
+      "for": 0.1
+    },
+    {
+      "shot": {
+        "type": "wide",
+        "on": [
+          "cecep"
+        ],
+        "zoom": 1.1
+      },
+      "title": "DENGAN IKHLAS KITA BISA KE ATAS",
+      "sub": "Episode 002: Kabar dari Seberang",
+      "cecep": "wave",
+      "for": 3.4
+    },
+    {
+      "for": 7.386,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Siang di beranda rumah panggung selalu tenang. Angin menyapu padi, teh hangat menunggu, dan HP-ku tiba-tiba bergetar di atas meja bambu."
+      ],
+      "rinrin": "hide",
+      "title": "Kabar dari Seberang"
+    },
+    {
+      "for": 6.81,
+      "rinrin": [
+        "say",
+        "Mas Cep, ini Rinrin. Nanti sore mampir ya ke rumah. Anakku dari tadi rewel, pengin digendong sama om-nya."
+      ],
+      "shot": "close:rinrin",
+      "cecep": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.031,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Iya, Rin. Nanti Mas ke sana. Sekalian Mas bawakan cucur hangat buatan Ibu, biar kamu bisa istirahat sebentar."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.946,
+      "andra": "show",
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Makasih ya, Mas. Di grup keluarga juga ada foto rumah baru kami. Andra bilang cicilannya bulan ini agak berat."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.759,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Kelihatan kok di grup. Rumahnya bagus, Rin. Pelan-pelan saja, yang penting anakmu sehat dan kalian rukun."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.641,
+      "andra": "hide",
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Oh ya, Mas. Ayah nitip salam buat Mas Cep dan Ibu. Katanya... istrinya baru saja lahiran kemarin."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "sad"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.692,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Ayah nitip salam? Istrinya baru lahiran? Oh... iya, Rin. Sampaikan saja salam balik dari Mas."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.2,
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Iya, Mas. Bayinya perempuan, sehat. Ayah kelihatan senang sekali waktu mengabari kami tadi pagi."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "sad"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.42,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Alhamdulillah kalau sehat. Sampaikan selamat dari Mas dan Ibu. Semoga bayinya tumbuh jadi anak yang baik."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.692,
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Mas Cep nggak apa-apa? Suara Mas tiba-tiba pelan. Kalau Mas sedih, cerita saja sama Rinrin."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "sad"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.2,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Nggak apa-apa, Rin. Mas cuma kaget sebentar. Kadang kabar baik dari orang lain tetap terasa perih di dada."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 7.183,
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Rinrin ngerti, Mas. Andra juga lagi pusing mikirin cicilan. Kita semua lagi berjuang dengan cara masing-masing."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.793,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Iya. Andra berjuang dengan angkanya, kamu dengan anakmu, Mas di sini menemani Ibu dan belajar pelan-pelan."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.573,
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Jangan dipendam sendiri ya, Mas. Mas itu kakak kami, tapi Mas juga boleh capek dan boleh cerita."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.386,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Makasih, Rin. Mas lagi belajar ikhlas. Bukan berarti nggak sakit, tapi nggak mau sakitnya jadi pahit."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.827,
+      "shot": "close:rinrin",
+      "rinrin": [
+        "say",
+        "Nanti sore beneran mampir ya, Mas. Anakku pasti senang. Rinrin siapkan kopi buat Mas Cep."
+      ],
+      "cecep": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.115,
+      "shot": "close:cecep",
+      "cecep": [
+        "say",
+        "Beneran. Mas datang sebelum magrib. Titip salam buat keponakan Mas, bilang om-nya bawa cucur."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 5.353,
+      "shot": {
+        "type": "wide",
+        "on": [
+          "cecep",
+          "rinrin"
+        ],
+        "zoom": 1.15
+      },
+      "cecep": [
+        "say",
+        "Ayah sudah punya babak baru. Kakak dan adikku sibuk menambal gentengnya sendiri, dengan hujan yang berbeda-beda."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "for": 6.437,
+      "shot": {
+        "type": "wide",
+        "on": [
+          "cecep",
+          "rinrin"
+        ],
+        "zoom": 1.15
+      },
+      "cecep": [
+        "say",
+        "Dan di beranda ini, aku belajar menelan cemburu tanpa jadi pahit. Ikhlas dulu, lalu melangkah satu senti ke atas."
+      ],
+      "rinrin": [
+        [
+          "mood",
+          "happy"
+        ],
+        "nod"
+      ]
+    },
+    {
+      "shot": {
+        "type": "wide",
+        "on": [
+          "cecep",
+          "rinrin"
+        ],
+        "zoom": 1.2
+      },
+      "title": "Bersambung Episode 003",
+      "sub": "Yusup Supyana (YZVKZV) & Muse | lynk.id/yzvkzv | hangoutwithme.fwh.is",
+      "cecep": "wave",
+      "rinrin": "wave",
+      "for": 0.056
+    }
+  ]
+}
