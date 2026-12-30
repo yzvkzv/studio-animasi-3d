@@ -189,7 +189,7 @@ def draw_face(d, cx, hy, s, obj, t, speaking):
 CATALOG_TYPES={'plane','ship','boat','train','car','motorcycle','bicycle','rocket','bus','truck','helicopter','submarine',
  'city','village','market','school','kitchen','office','forest','sea','river','lake','beach','bridge','castle','mosque',
  'church','hospital','station','airport','farm','garden','volcano','waterfall','island','dog','bird','fish','elephant',
- 'lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','butterfly','bee','snake','bear','panda',
+ 'crocodile','lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','butterfly','bee','snake','bear','panda',
  'owl','shark','whale','dinosaur','robot','apple','banana','cake','pizza','burger','rice','coffee','tea','egg','bread',
  'phone','computer','camera','book','pencil','chair','table','umbrella','key','clock','guitar','piano','tv','fridge',
  'fan','stove','microscope','telescope','sun','moon','rainbow','fire','wind'}
@@ -256,13 +256,25 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
             d.ellipse([x-55*s,y-185*s,x+55*s,y-72*s],fill=(22,163,74) if i%2 else (34,197,94))
     elif typ in ('sea','river','lake','beach','island','waterfall','volcano','bridge'):
         if typ=='bridge':
-            d.rectangle([cx-185*s,base-112*s,cx+185*s,base-88*s],fill=col)
-            for x in (-145,145):d.rectangle([cx+(x-18)*s,base-205*s,cx+(x+18)*s,base],fill=(87,83,78))
-            for i in range(-3,4):d.line([cx+i*48*s,base-112*s,cx+i*48*s,base-165*s],fill=(212,175,55),width=max(2,int(4*s)))
+            stage=obj.get('stage',2) if isinstance(obj,dict) else 2
+            for x in (-150,-50,50,150):d.rectangle([cx+(x-13)*s,base-150*s,cx+(x+13)*s,base],fill=(107,68,35))
+            planks=2 if stage==0 else 7 if stage==1 else 13
+            for i in range(planks):
+                x=cx+(-168+i*28)*s
+                d.rectangle([x,base-168*s,x+24*s,base-146*s],fill=(161,98,7) if i%2 else (180,83,9))
+            if stage==2:
+                d.line([cx-185*s,base-215*s,cx+185*s,base-215*s],fill=(124,74,33),width=max(3,int(7*s)))
+                for i in range(-5,6):d.line([cx+i*34*s,base-160*s,cx+i*34*s,base-215*s],fill=(212,175,55),width=max(2,int(4*s)))
         elif typ=='volcano':
             d.polygon([(cx-165*s,base),(cx+165*s,base),(cx,base-285*s)],fill=col)
             d.ellipse([cx-42*s,base-300*s,cx+42*s,base-262*s],fill=(249,115,22))
             d.ellipse([cx+18*s,base-355*s,cx+82*s,base-300*s],fill=(120,113,108,180))
+        elif typ=='river':
+            d.rectangle([cx-430*s,base-58*s,cx+430*s,base+34*s],fill=col)
+            for k in range(6):
+                wx=cx+(-360+k*135+((t*28)%60))*s
+                d.line([wx,base-24*s,wx+72*s,base-24*s],fill=(224,242,254),width=max(2,int(4*s)))
+                d.line([wx+30*s,base+8*s,wx+105*s,base+8*s],fill=(186,230,253),width=max(2,int(4*s)))
         else:
             d.ellipse([cx-205*s,base-72*s,cx+205*s,base+28*s],fill=col)
             for k in range(4):
@@ -275,6 +287,19 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
                     a=i/6*math.pi*2;d.line([cx+78*s,base-170*s,cx+(78+math.cos(a)*82)*s,base-(170+abs(math.sin(a))*42)*s],fill=(22,163,74),width=max(3,int(8*s)))
             if typ=='waterfall':
                 d.rectangle([cx-38*s,base-285*s,cx+38*s,base-35*s],fill=(125,211,252,210))
+    elif typ=='crocodile':
+        cy=base-52*s+bob*.4
+        d.ellipse([cx-150*s,cy-42*s,cx+105*s,cy+42*s],fill=col)
+        d.polygon([(cx-135*s,cy),(cx-225*s,cy-28*s),(cx-225*s,cy+30*s)],fill=mix(col,(0,0,0),.15))
+        d.rounded_rectangle([cx+78*s,cy-30*s,cx+205*s,cy+22*s],radius=int(16*s),fill=col)
+        d.rounded_rectangle([cx+82*s,cy+12*s,cx+198*s,cy+38*s],radius=int(12*s),fill=(134,239,172))
+        for i in range(6):
+            x=cx+(105+i*16)*s;d.polygon([(x,cy+12*s),(x+12*s,cy+12*s),(x+6*s,cy+30*s)],fill=(255,255,255))
+        for sx in (-24,24):
+            d.ellipse([cx+(48+sx-18)*s,cy-72*s,cx+(48+sx+18)*s,cy-36*s],fill=col)
+            d.ellipse([cx+(48+sx-7)*s,cy-62*s,cx+(48+sx+7)*s,cy-48*s],fill=(17,24,39))
+        for i in range(7):
+            x=cx+(-105+i*30)*s;d.polygon([(x,cy-38*s),(x+22*s,cy-38*s),(x+11*s,cy-68*s)],fill=(22,101,52))
     elif typ in ('fish','shark','whale'):
         cy=base-105*s+bob
         d.ellipse([cx-125*s,cy-58*s,cx+125*s,cy+58*s],fill=col)
@@ -292,7 +317,7 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
         d.ellipse([cx-42*s,cy-58*s,cx+42*s,cy+68*s],fill=col)
         d.polygon([(cx-14*s,cy-18*s),(cx+14*s,cy-18*s),(cx,cy+18*s)],fill=(245,158,11))
         for sx in (-1,1):d.ellipse([cx+sx*20*s-7*s,cy-38*s,cx+sx*20*s+7*s,cy-24*s],fill=(17,24,39))
-    elif typ in ('dog','elephant','lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','bear','panda','dinosaur','robot'):
+    elif typ in ('dog','elephant','crocodile','lion','tiger','monkey','rabbit','chicken','duck','cow','horse','turtle','frog','bear','panda','dinosaur','robot'):
         walk=math.sin(t*6+ph)*10*s if obj.get('anim')=='walk' else 0
         d.ellipse([cx-105*s,base-165*s,cx+82*s,base-58*s],fill=col)
         d.ellipse([cx+58*s,base-205*s,cx+142*s,base-112*s],fill=col)
@@ -417,10 +442,7 @@ def draw_catalog(d,cx,base,s,typ,col,t,ph,obj):
             for sx in (-1,1):d.line([cx,base-72*s,cx+sx*72*s,base],fill=(71,85,105),width=max(3,int(9*s)))
         else:
             rrect(d,[cx-72*s,base-144*s,cx+72*s,base],radius=int(14*s),fill=col)
-    label=str(obj.get('name') or typ)[:22]
-    f=font(max(15,int(23*s)));tw=d.textlength(label,font=f)
-    rrect(d,[cx-tw/2-11*s,base+8*s,cx+tw/2+11*s,base+46*s],radius=int(10*s),fill=(0,0,0,165))
-    d.text((cx,base+27*s),label,font=f,fill=(255,247,223),anchor='mm')
+    pass  # tanpa label nama: film bersih, label hanya untuk aset hilang
 
 # ---------- objek ----------
 def draw_obj(d, img, obj, t, W, H, assets, cam, speaking=False, water=False, phase='body'):
