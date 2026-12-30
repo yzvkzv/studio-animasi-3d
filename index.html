@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun v7.1 — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v7.2 — YZVKZV</title>
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>/* anti-cache: paksa versi terbaru sekali, parameter lain dipertahankan */
-(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.1'){u.searchParams.set('v','7.1');location.replace(u.toString())}})();</script>
+(function(){var u=new URL(location.href);if(u.searchParams.get('v')!=='7.2'){u.searchParams.set('v','7.2');location.replace(u.toString())}})();</script>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -114,11 +114,40 @@ body.playing #selectedTag,body.playing #hint{display:none!important}
 #keyframePreview{width:100%;max-width:220px;border-radius:12px;border:1px solid var(--line);display:none;margin:8px auto}
 .registryItem{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:12.5px}
 textarea.small{width:100%;min-height:56px}
+
+/* ===== v7.2 UI LIGHT (permintaan Yusup: light saja) ===== */
+:root{--bg:#f6f1e3;--panel:#ffffff;--panel2:#fffdf6;--gold:#b8860b;--gold2:#8a6508;--text:#2b2110;--muted:#7a6a4a;--line:#e3d3a8;--danger:#c0392b;color-scheme:light}
+html,body{background:var(--bg);color:var(--text)}
+header{background:linear-gradient(90deg,#fffdf6,#fdf3d8);border-bottom:1px solid var(--line)}
+.logo{background:#fff;color:var(--gold2);border-color:var(--gold)}
+.badge{color:var(--gold2);background:#fff}
+#stepNav{background:#fffdf6}
+#stepNav button{background:#fff;color:var(--text)}
+#stepNav button b{color:#fff}
+.panel{background:linear-gradient(180deg,#ffffff,#fffaf0);box-shadow:0 10px 28px #b8860b22}
+.stepCard{background:#fffdf6;border-color:var(--line)}
+.stepCard h2,.panel h2{color:var(--gold2)}
+.stepNo{color:#fff}
+.btn{background:#fff8e6;color:var(--text)}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:linear-gradient(135deg,#f3d67b,#d4af37);color:#171106;border-color:#d4af37}
+input[type=text],input[type=number],select,textarea{background:#fff;color:var(--text)}
+input[type=color]{background:#fff}
+#storyboardBox,#promptBuilderBox,#payloadBox,#validatorBox,#beatSheetBox,#queueBox{background:#fffaf0;color:var(--text)}
+.asset{background:#fffaf0}
+.obj.active{background:#fdf0c8;outline-color:var(--gold)}
+.shotCard{background:#fffaf0}
+.shotCard.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.statusBadge{background:#fdf0c8;color:#8a6508}
+.registryItem{background:#fff}
+#stageWrap{box-shadow:0 14px 36px #b8860b33}
+#timeline{background:#ffffff}
+#recordStatus{font-weight:800;color:#8a6508;background:#fdf0c8;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v7.1 • Rekam Langsung Anti Ribet Tanpa Blokir Validator/Scene Lock + Play+Rekam Episode 001 Sekali Tap + Share ke Drive • Model Ibu & Cecep Sesuai Desain Resmi + Episode 001 Tanpa Suara Tanpa Subtitle (Dubbing Jarvis) + HP Attach Tangan + Aksi Bersama Semua Subjek +  Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Share ke Drive Tanpa Login + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v7.2 • UI Light + Rekam Episode 001 Diperbaiki (Status Terlihat, Berhenti &amp; Simpan) • Rekam Langsung Anti Ribet Tanpa Blokir Validator/Scene Lock + Play+Rekam Episode 001 Sekali Tap + Share ke Drive • Model Ibu & Cecep Sesuai Desain Resmi + Episode 001 Tanpa Suara Tanpa Subtitle (Dubbing Jarvis) + HP Attach Tangan + Aksi Bersama Semua Subjek +  Staging Anti-Tumpang-Tindih + Kamera Terkunci + Engine Render vithree (MIT) + Wajah Canvas + Pose Blending + Screenplay JSON + Frame Deterministik 24fps + Toon Shading + Rim Light + Contact Sheet QA + Rig Karakter Dua Ruas + Prop Attachment Tangan + Pose Awal-Proses-Akhir + Smart Character & Action Control + Karakter Hidup + Pustaka Aksi 30 Kata Kerja + Scene Lock + Pipeline Produksi + Beat Sheet + Render Queue + Film Kartun + Share ke Drive Tanpa Login + Prompt Otomatis + TTS • Ikuti langkah 1–5: Adegan → Karakter → Animasi → Dialog → Render</p></div><div class="spacer"></div><div class="badge">Three.js • UI Light</div></header>
 <nav id="stepNav" aria-label="Langkah membuat film">
 <button data-step="stepScene"><b>1</b><span>Adegan</span></button>
 <button data-step="stepObjects"><b>2</b><span>Karakter</span></button>
@@ -130,7 +159,7 @@ textarea.small{width:100%;min-height:56px}
 <aside class="panel panelLeft">
 <section class="stepCard" id="stepPrompt"><h2><span class="stepNo">✨</span> Prompt Otomatis</h2><p class="stepHelp">Ketik ide/cerita, website membuat adegan, karakter, dialog, animasi, kamera, dan TTS otomatis. Generator aturan lokal di browser — bukan AI cloud, tanpa API berbayar.</p>
 <label>Ide / cerita kamu</label><textarea id="promptInput" rows="9" placeholder="Contoh: Oyen kucing oranye bertemu Yusup di taman, mereka menari lalu melihat bintang jatuh"></textarea>
-<button class="btn primary wide" id="episode001Btn">🎬 Episode 001 — Dengan Ikhlas Kita Bisa ke Atas (Full di Web, Tanpa Suara, Tanpa Subtitle)</button><button class="btn primary wide" id="recordEpisode001Btn" style="min-height:60px;font-size:17px;background:linear-gradient(135deg,#ff8a7a,#d4af37)">● Play + Rekam Episode 001 Sekarang (120 dtk)</button><p class="note">Anti ribet: satu tap langsung play dari awal + merekam. Tanpa validator, tanpa Scene Lock, tanpa subtitle, tanpa suara. Selesai rekam, file terunduh dan tombol Share ke Drive siap di langkah 5.</p><div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
+<button class="btn primary wide" id="episode001Btn">🎬 Episode 001 — Dengan Ikhlas Kita Bisa ke Atas (Full di Web, Tanpa Suara, Tanpa Subtitle)</button><button class="btn primary wide" id="recordEpisode001Btn" style="min-height:60px;font-size:17px;background:linear-gradient(135deg,#ff8a7a,#d4af37)">● Play + Rekam Episode 001 Sekarang (120 dtk)</button><p class="note" id="recordStatus" role="status">Siap rekam: satu tap langsung jalan. Saat merekam, tap tombol yang sama lagi untuk Berhenti &amp; Simpan.</p><p class="note">Anti ribet: satu tap langsung play dari awal + merekam. Tanpa validator, tanpa Scene Lock, tanpa subtitle, tanpa suara. Selesai rekam, file terunduh dan tombol Share ke Drive siap di langkah 5.</p><div class="grid"><button class="btn primary" id="promptMakeBtn">✨ Buat Otomatis</button><button class="btn primary" id="promptPlayBtn">▶ Buat + Putar</button></div>
 <label>Contoh prompt</label><div class="grid">
 <button class="btn promptExample">Oyen bertemu Yusup di taman dan menari gembira</button>
 <button class="btn promptExample">Saturnus dan Bumi di antariksa, fakta cincin es yang indah</button>
@@ -2048,23 +2077,33 @@ $('vithreeBtn').onclick=()=>{const sp=buildVithreeScreenplay(serialize());
 $('screenplayBtn').onclick=()=>{const sp=buildScreenplay(serialize());const lint=lintScreenplay(sp);
  download(URL.createObjectURL(new Blob([JSON.stringify({...sp,lint},null,2)],{type:'application/json'})),'screenplay-studio-animasi-3d.json');
  $('exportNote').textContent='Screenplay JSON terunduh: '+sp.shots.length+' shot, '+sp.total_frames+' frame @'+sp.fps+'fps, cast '+sp.cast.length+'. Lint: '+(lint.ok?'lolos':'ERROR '+lint.errors.join('; '))+(lint.warnings.length?' Peringatan: '+lint.warnings.join(' '):'')};
-async function recordBrowser(kind,triggerBtn){
- if(recording){$('exportNote').textContent='Sedang merekam. Tunggu sampai selesai, lalu Share ke Drive.';return}
+let activeRec=null;
+function recNote(msg){for(const id of ['recordStatus','exportNote','recordNowNote','promptNote']){const el=$(id);if(el)el.textContent=msg}}
+function recordBrowser(kind,triggerBtn){
+ // Sedang merekam + tap tombol rekam lagi = Berhenti & Simpan (anti ribet,
+ // tidak perlu menunggu 120 detik untuk membuktikan rekaman jalan).
+ if(recording&&activeRec){recNote('Menghentikan rekaman dan menyimpan file…');try{activeRec.stop()}catch(e){}return}
  const canvas=renderer.domElement;
- if(!canvas.captureStream||typeof MediaRecorder==='undefined'){$('exportNote').textContent='Browser ini belum mendukung rekaman. Gunakan Chrome/Edge terbaru, atau Mode 1/3 GitHub Actions.';return}
- if(kind==='auto')kind=['video/mp4;codecs=avc1','video/mp4'].some(m=>MediaRecorder.isTypeSupported(m))?'mp4':'webm';
- const candidates=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
- const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m));
- if(!mime){$('exportNote').textContent=(kind==='mp4'?'MP4 langsung tidak didukung browser ini. Tekan Rekam Sekarang, format WebM otomatis dipakai.':'Format WebM tidak didukung browser ini.');return}
- // Rekam lewat canvas komposit agar judul + dialog/subtitle ikut terbakar
- // ke file (overlay HTML tidak tertangkap captureStream canvas 3D).
- const comp=document.createElement('canvas');comp.width=canvas.width;comp.height=canvas.height;
+ if(typeof MediaRecorder==='undefined'){
+  recNote('❌ Browser ini belum mendukung rekaman video. Pakai Chrome terbaru di HP, lalu tap lagi tombol rekamnya.');return}
+ // Komposit ukuran tetap sesuai format: 9:16 selalu 720x1280 vertikal,
+ // ringan untuk HP (tidak mengikuti pixelRatio layar yang besar).
+ const fmt=$('formatSelect').value;
+ const comp=document.createElement('canvas');
+ if(fmt==='16:9'){comp.width=1280;comp.height=720}else if(fmt==='1:1'){comp.width=960;comp.height=960}
+ else{comp.width=720;comp.height=1280}
+ if(!comp.captureStream){recNote('❌ Browser ini belum mendukung tangkap canvas untuk rekaman. Pakai Chrome terbaru di HP, lalu tap lagi tombol rekamnya.');return}
  const cctx=comp.getContext('2d');let compRaf=0;
- const drawComp=()=>{cctx.drawImage(canvas,0,0,comp.width,comp.height);
-  const W=comp.width,H=comp.height,title=$('titleInput').value.trim();
-  if(title){cctx.font=`900 ${Math.round(W*.04)}px system-ui`;cctx.textAlign='center';
+ const rr=(x,y,w,h,r)=>{cctx.beginPath();if(cctx.roundRect)cctx.roundRect(x,y,w,h,r);else cctx.rect(x,y,w,h)};
+ const drawComp=()=>{const W=comp.width,H=comp.height;
+  const sc=Math.max(W/canvas.width,H/canvas.height),dw=canvas.width*sc,dh=canvas.height*sc;
+  cctx.fillStyle='#87ceeb';cctx.fillRect(0,0,W,H);
+  cctx.drawImage(canvas,(W-dw)/2,(H-dh)/2,dw,dh);
+  const title=$('titleInput').value.trim();
+  if(title){let fs=Math.round(W*.042);cctx.textAlign='center';
+   do{cctx.font=`900 ${fs}px system-ui`;fs-=2}while(cctx.measureText(title).width>W*.92&&fs>12);
    cctx.lineWidth=Math.max(3,W*.005);cctx.strokeStyle='rgba(90,60,0,.85)';
-   cctx.strokeText(title,W/2,H*.065);cctx.fillStyle='#fff';cctx.fillText(title,W/2,H*.065)}
+   cctx.strokeText(title,W/2,H*.055);cctx.fillStyle='#fff';cctx.fillText(title,W/2,H*.055)}
   const dialogue=$('dialogueInput').value.trim();
   if(dialogue){cctx.font=`800 ${Math.round(W*.03)}px system-ui`;cctx.textAlign='center';
    const words=dialogue.split(/\s+/),lines=[];let cur='';
@@ -2073,33 +2112,60 @@ async function recordBrowser(kind,triggerBtn){
    if(cur)lines.push(cur);
    const shown=lines.slice(0,3),lh=W*.042,boxH=lh*shown.length+H*.022;
    const boxW=Math.min(W*.92,Math.max(...shown.map(l=>cctx.measureText(l).width))+W*.07);
-   cctx.fillStyle='rgba(0,0,0,.8)';cctx.beginPath();
-   cctx.roundRect((W-boxW)/2,H*.975-boxH,boxW,boxH,Math.round(W*.025));cctx.fill();
+   cctx.fillStyle='rgba(0,0,0,.8)';rr((W-boxW)/2,H*.975-boxH,boxW,boxH,Math.round(W*.025));cctx.fill();
    cctx.strokeStyle='#d4af37';cctx.lineWidth=Math.max(2,W*.003);cctx.stroke();
    cctx.fillStyle='#fff';
    shown.forEach((l,i)=>cctx.fillText(l,W/2,H*.975-boxH+lh*(i+.78)))}
   compRaf=requestAnimationFrame(drawComp)};
  drawComp();
- const stream=comp.captureStream(24);
- try{ // ikutkan audio adegan bila browser mengizinkan
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(AC&&sceneAudio.src){const ac=new AC(),dest=ac.createMediaStreamDestination();
-   const srcNode=ac.createMediaElementSource(sceneAudio);srcNode.connect(dest);srcNode.connect(ac.destination);
-   dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}),chunks=[];
- rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- const btn=triggerBtn||(kind==='mp4'?$('mp4Btn'):$('webmBtn')),label=btn.textContent;
- rec.onstop=()=>{cancelAnimationFrame(compRaf);recording=false;const blob=new Blob(chunks,{type:mime.split(';')[0]});
-  lastRender={blob,name:'studio-animasi-3d-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+kind};
-  download(URL.createObjectURL(blob),lastRender.name);syncDriveNote();
-  $('exportNote').textContent=kind.toUpperCase()+' selesai dibuat dan diunduh. Sekarang tekan Share ke Drive di bawah, lalu pilih Drive.'+(kind==='webm'?' Untuk MP4: tools/convert-webm-ke-mp4.sh':'');
-  btn.disabled=false;btn.textContent=label;
-  document.getElementById('driveShareBtn')?.scrollIntoView({behavior:'smooth',block:'center'})};
- btn.disabled=true;btn.textContent='● Merekam…';$('exportNote').textContent='Merekam langsung dari awal timeline ('+kind.toUpperCase()+'). Tanpa validator. Jangan tutup halaman.';document.getElementById('stageWrap')?.scrollIntoView({behavior:'smooth',block:'start'});
- setTime(0);recording=true;playing=true;$('playBtn').textContent='⏸ Jeda';sceneAudio.play().catch(()=>{});rec.start(250);
- setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
+ // Rantai fallback format: MP4 dulu, kalau gagal di HP ini otomatis
+ // turun ke WebM, terakhir format bawaan browser. Error tidak lagi diam.
+ const chain=kind==='mp4'?['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','']
+  :kind==='webm'?['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','']
+  :['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm',''];
+ const btn=triggerBtn||$('recordNowBtn'),label=btn.textContent;
+ const total=totalDuration();let lastErr=null;
+ for(const mime of chain){
+  if(mime&&!MediaRecorder.isTypeSupported(mime))continue;
+  try{
+   const stream=comp.captureStream(24);
+   try{const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC&&sceneAudio.src){const ac=new AC(),dest=ac.createMediaStreamDestination();
+     const srcNode=ac.createMediaElementSource(sceneAudio);srcNode.connect(dest);srcNode.connect(ac.destination);
+     dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
+   const rec=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000}):new MediaRecorder(stream);
+   const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+   const ext=(rec.mimeType||mime).includes('mp4')?'mp4':'webm';
+   let wake=null;try{navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
+   const t0=performance.now();
+   const tick=setInterval(()=>{const el=((performance.now()-t0)/1000);
+    btn.textContent='■ Berhenti & Simpan ('+el.toFixed(0)+' dtk)';
+    recNote('● Merekam '+ext.toUpperCase()+' '+comp.width+'x'+comp.height+'… '+el.toFixed(1)+' / '+total.toFixed(0)+' dtk. Tap tombol rekam lagi untuk Berhenti & Simpan. Jangan tutup halaman.')},500);
+   const stopTimer=setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},total*1000+300);
+   rec.onerror=e=>{recNote('❌ Rekaman error: '+(e.error?.message||e.error?.name||'tidak diketahui')+'. Coba tap rekam lagi.')};
+   rec.onstop=()=>{clearInterval(tick);clearTimeout(stopTimer);cancelAnimationFrame(compRaf);
+    recording=false;activeRec=null;playing=false;sceneAudio.pause();$('playBtn').textContent='▶ Putar';
+    try{wake?.release()}catch(e){}
+    btn.disabled=false;btn.textContent=label;
+    const blob=new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]});
+    if(!blob.size){recNote('❌ Rekaman kosong (0 byte) di browser ini. Coba tap rekam lagi; bila tetap kosong, kirim screenshot pesan ini ke Jarvis.');return}
+    lastRender={blob,name:'studio-animasi-3d-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+ext};
+    download(URL.createObjectURL(blob),lastRender.name);syncDriveNote();
+    recNote('✅ '+ext.toUpperCase()+' selesai ('+(blob.size/1048576).toFixed(1)+' MB) dan terunduh. Sekarang tekan Share ke Drive di langkah 5, lalu pilih Drive.');
+    document.getElementById('driveShareBtn')?.scrollIntoView({behavior:'smooth',block:'center'})};
+   setTime(0);recording=true;activeRec=rec;playing=true;$('playBtn').textContent='⏸ Jeda';
+   if(sceneAudio.src)sceneAudio.play().catch(()=>{});
+   rec.start(250);
+   btn.disabled=false;btn.textContent='■ Berhenti & Simpan (0 dtk)';
+   recNote('● Merekam '+ext.toUpperCase()+' '+comp.width+'x'+comp.height+' dari awal… 0 / '+total.toFixed(0)+' dtk. Tap tombol rekam lagi untuk Berhenti & Simpan.');
+   document.getElementById('stageWrap')?.scrollIntoView({behavior:'smooth',block:'start'});
+   return;
+  }catch(err){lastErr=err;recording=false;activeRec=null}
+ }
+ cancelAnimationFrame(compRaf);
+ recNote('❌ Rekam gagal dimulai di browser ini'+(lastErr?': '+(lastErr.message||lastErr.name):'')+'. Coba Chrome terbaru, atau kirim screenshot pesan ini ke Jarvis.');
 }
-// v7.1 ANTI RIBET: rekam LANGSUNG, tanpa Pre-Stitch Validator / Scene Lock.
+// v7.2 ANTI RIBET: rekam LANGSUNG, tanpa Pre-Stitch Validator / Scene Lock.
 $('recordNowBtn').onclick=e=>recordBrowser('auto',e.currentTarget);
 $('webmBtn').onclick=e=>recordBrowser('webm',e.currentTarget);
 $('mp4Btn').onclick=e=>recordBrowser('mp4',e.currentTarget);
@@ -2994,9 +3060,9 @@ $('storyboardDownloadBtn').onclick=()=>{const sb=project.storyboard;
 $('promptMakeBtn').onclick=()=>runPrompt(false);
 $('promptPlayBtn').onclick=()=>runPrompt(true);
 $('episode001Btn').onclick=()=>{const proj=episode001Project();loadProject(proj);setTime(0,true);playing=true;$('playBtn').textContent='⏸ Jeda';$('promptNote').textContent='Episode 001 full di web: 8 shot, 120 detik, model Ibu+Cecep sesuai desain resmi, TANPA SUARA, TANPA SUBTITLE. Suara/dubbing dibuat Jarvis terpisah. Mau rekam? Tekan tombol Play + Rekam Episode 001 Sekarang.'};
-$('recordEpisode001Btn').onclick=e=>{if(recording){$('promptNote').textContent='Sedang merekam Episode 001. Tunggu sampai selesai, lalu Share ke Drive.';return}
+$('recordEpisode001Btn').onclick=e=>{if(recording){recordBrowser('auto',e.currentTarget);return}
  const proj=episode001Project();loadProject(proj);setTime(0,true);
- $('promptNote').textContent='Merekam Episode 001 langsung dari awal: 120 detik, tanpa suara, tanpa subtitle, tanpa validator. Jangan tutup halaman. Selesai, tekan Share ke Drive.';
+ recNote('Merekam Episode 001 langsung dari awal: 120 detik, tanpa suara, tanpa subtitle, tanpa validator. Tap tombol ini lagi untuk Berhenti & Simpan.');
  recordBrowser('auto',e.currentTarget)};
 document.querySelectorAll('.promptExample').forEach(b=>b.onclick=()=>{$('promptInput').value=b.textContent.trim();runPrompt(true)});
 

@@ -41,7 +41,7 @@ assert.deepEqual(proj.scenes.map(s=>s.duration),[6,6,6,6,6]);
 const find=(i,n)=>proj.scenes[i].objects.find(o=>o.name===n);
 // v6.4 komposisi 9:16: aktor utama sedang di tengah, pendukung kecil tepi,
 // sungai/buaya di latar terlihat, prop menempel tangan, tanpa ganda penghalang
-assert.ok(html.includes("v7.1") && html.includes("no-store") && html.includes("searchParams.set('v','7.1')"),'anti-cache v7.1 hilang');
+assert.ok(html.includes("v7.2") && html.includes("no-store") && html.includes("searchParams.set('v','7.2')"),'anti-cache v7.2 hilang');
 assert.ok(html.includes("bridge:[0,2.75,9.8]"),'kamera jembatan terkunci z=9.8');
 assert.ok(html.includes("function rigArm")&&html.includes("function rigLeg")&&html.includes("PROP ATTACHMENT"),'rig dua ruas + attachment hilang');
 for(const [i,n] of [[0,'Yusup'],[2,'Oyen']]){const o=find(i,n);
@@ -162,3 +162,11 @@ assert.ok(!html.includes('if(!guardExportFinal())return'),'export masih diblokir
 assert.ok(!html.includes('DIBLOKIR Pre-Stitch'),'validator masih menampilkan DIBLOKIR');
 assert.ok(!html.includes("getElementById('stepSceneLock')?.scrollIntoView"),'masih diarahkan ke Scene Lock saat rekam');
 console.log('V7.1 OK: Play+Rekam Episode 001 sekali tap, Rekam Sekarang format otomatis, validator opsional tanpa blokir, Share ke Drive siap');
+
+// v7.2 UI light + rekam diperbaiki: status terlihat, fallback, stop&save
+for(const needle of ['UI LIGHT','color-scheme:light','id="recordStatus"','function recNote',
+  'Berhenti & Simpan','video/webm;codecs=vp9','comp.width=720;comp.height=1280',
+  'Rekam gagal dimulai','Rekaman kosong'])
+ assert.ok(html.includes(needle),'v7.2 hilang: '+needle);
+assert.ok(!html.includes('--bg:#090909;--panel:#14120e')||html.includes('v7.2 UI LIGHT'),'UI light override hilang');
+console.log('V7.2 OK: UI light, status rekam terlihat, fallback MP4->WebM, Berhenti & Simpan, 720x1280');

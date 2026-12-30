@@ -189,6 +189,17 @@ belum diperagakan dan harus ditambah ke `ACTION_LIBRARY`.
 - Aset lalat/nyamuk/semut bersayap mengepak; prompt "lalat terbang" tidak lagi jadi bola/karakter lain.
 - Atribusi lengkap: THIRD-PARTY-NOTICES.md. Pola auto-rig client-side (auto-rig-web, Apache-2.0) jadi acuan tahap berikutnya.
 
+## v7.2 — UI Light + Rekam Episode 001 Diperbaiki
+
+- UI diganti **light** (putih/krem, aksen emas) sesuai permintaan Yusup.
+- Rekam diperbaiki: status/error rekam kini **terlihat** di dekat tombol
+  Episode 001 (sebelumnya pesan hanya di panel langkah 5 dan error
+  MediaRecorder diam saja, sehingga terasa "tidak bisa direkam").
+- Rantai fallback format otomatis MP4 → WebM → bawaan browser; komposit
+  tetap 720×1280 untuk 9:16 agar ringan di HP.
+- Saat merekam, tap tombol rekam yang sama lagi = **Berhenti & Simpan**
+  (tidak wajib menunggu 120 detik); selesai tetap Share ke Drive tanpa login.
+
 ## v7.1 — Rekam Langsung Anti Ribet (Tanpa Blokir Validator)
 
 - Tombol besar **● Play + Rekam Episode 001 Sekarang (120 dtk)** di Prompt
