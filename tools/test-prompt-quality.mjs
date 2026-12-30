@@ -47,7 +47,7 @@ const actionStart = html.indexOf('// ACTION-CORE-START');
 const actionEnd = html.indexOf('// ACTION-CORE-END');
 assert.ok(actionStart >= 0 && actionEnd > actionStart, 'action core markers must exist');
 const actionCore = html.slice(actionStart, actionEnd);
-const detectActions = new Function(actionCore + '\\nreturn detectActions;')();
+const detectActions = new Function(actionCore + '\nreturn detectActions;')();
 for (const [sentence, expected] of [
   ['Yusup sedang memasak.', 'cook'],
   ['Ibu membaca buku.', 'read'],
