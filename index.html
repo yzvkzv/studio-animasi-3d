@@ -2340,13 +2340,13 @@ function promptToProject(raw){
     objs.push(croc(-1.15,-.55,'swim'));
     objs.push(yusup('lift','determined',0,1.1,.8));
     objs.push({type:'plank',name:'Papan Kayu Diangkat',color:'#d97706',anim:'lift',x:0,y:1.6,z:1.35,scale:.72,
-     attach:{refs:[{to:'Yusup',anchor:'handL'},{to:'Yusup',anchor:'handR'}],offset:[0,-.34,.05]},
+     attach:{refs:[{to:'Yusup',anchor:'handL'},{to:'Yusup',anchor:'handR'}],offset:[0,-.2,.05]},
      keyframes:[{t:0,x:0,y:.7,z:1.35,scale:.72},{t:duration*.45,x:0,y:2.15,z:1.3,scale:.72},{t:duration,x:0,y:2.1,z:1.3,scale:.72}]});
    }else if(actBite){
     // buaya aktor utama di sungai tengah; tali menempel moncongnya
     objs.push(croc(-1.05,-.55,'bite',.78));
     objs.push({type:'rope',name:'Tali Jembatan Digigit Buaya',color:'#fde68a',anim:'pull',x:.55,y:.1,z:-.5,scale:.66,
-     attach:{refs:[{to:'Buaya',anchor:'snout'}],offset:[.45,-.48,.05]},
+     attach:{refs:[{to:'Buaya',anchor:'snout'}],offset:[.2,-.48,.05]},
      keyframes:[{t:0,x:.5,y:.1,z:-.5,scale:.66},{t:duration,x:.95,y:.12,z:-.5,scale:.66}]});
    }else if(actThrow){
     objs.push(croc(.85,-1.5,'swim',.72));
