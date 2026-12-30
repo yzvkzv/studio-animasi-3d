@@ -1,19 +1,26 @@
-# Studio Animasi 3D Kartun
+# Studio Animasi 3D Kartun v2
 
-Website studio untuk membuat adegan animasi 3D kartun langsung di browser dengan [Three.js](https://threejs.org/).
+Website studio untuk membuat film pendek animasi 3D kartun langsung di browser dengan [Three.js](https://threejs.org/).
 
-## Fitur
+Live: https://yzvkzv.github.io/studio-animasi-3d/
 
-- Viewport 3D dengan kamera orbit dan preset sudut kamera
-- Karakter kartun prosedural, kucing, pohon, rumah, bola, kotak, bintang, dan awan
-- Tambah, pilih, duplikat, dan hapus objek
-- Geser, putar, skala, ganti warna, dan ganti nama objek
-- Animasi jalan, lompat, melambai, berputar, menari, dan idle
-- Timeline play/pause/scrub dengan durasi yang bisa diubah
-- Judul layar, warna langit/tanah, dan pencahayaan matahari
-- Ekspor frame PNG
-- Rekam animasi WebM bila browser mendukung
-- Simpan dan muat proyek JSON
+## Fitur v2
+
+- Film multi-adegan: tambah, duplikat, hapus, naik/turun urutan, durasi per adegan, transisi fade
+- Keyframe per objek untuk posisi, rotasi, dan skala dengan interpolasi halus
+- Dialog/subtitle per adegan
+- Karakter dengan ekspresi wajah, warna pakaian, rambut/topi/pita
+- Properti: karakter, kucing, pohon, rumah, bola, kotak, bintang, awan, lampu, bunga, pagar, gunung
+- Kamera per adegan: depan/samping/atas/close-up, gerakan diam/zoom/geser/orbit
+- Format layar 9:16, 16:9, dan 1:1
+- Animasi idle, jalan, lompat, melambai, berputar, dan menari
+- Timeline global play/pause/scrub untuk seluruh film
+- Ekspor frame PNG termasuk judul dan dialog
+- Rekam seluruh film WebM bila browser mendukung
+- Simpan/muat proyek JSON v2; proyek JSON v1 lama tetap bisa dimuat
+- Contoh film pendek multi-adegan “Petualangan Oyen”
+
+Catatan: rekaman WebM menangkap canvas 3D; judul/dialog HTML ikut pada ekspor PNG, tetapi belum terbakar ke WebM.
 
 ## Menjalankan lokal
 

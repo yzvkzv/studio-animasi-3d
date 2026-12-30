@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Studio Animasi 3D Kartun — YZVKZV</title>
+<title>Studio Animasi 3D Kartun v2 — YZVKZV</title>
 <meta name="description" content="Studio web untuk membuat dan merender animasi 3D kartun dengan Three.js.">
 <style>
 :root{--bg:#090909;--panel:#14120e;--panel2:#1d1a13;--gold:#d4af37;--gold2:#f3d67b;--text:#fff7df;--muted:#cbbd93;--line:#4a3d1d;--danger:#ff7b72}
@@ -30,6 +30,10 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 #titleOverlay{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:clamp(22px,4vw,46px);font-weight:950;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #7a5a00,0 8px 24px #0009;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hint{position:absolute;left:12px;bottom:12px;background:#000a;border:1px solid #ffffff33;color:#fff;padding:7px 10px;border-radius:999px;font-size:12px;pointer-events:none}
 #selectedTag{position:absolute;right:12px;top:12px;background:#000b;border:1px solid var(--gold);color:var(--gold2);padding:7px 10px;border-radius:999px;font-size:12px}
+#dialogueOverlay{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);max-width:90%;background:#000c;border:1px solid var(--gold);color:#fff;padding:9px 14px;border-radius:14px;font-size:clamp(14px,2.4vw,24px);font-weight:800;text-align:center;pointer-events:none}
+#fadeOverlay{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .12s}
+.sceneBtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.sceneBtns .btn{padding:8px 4px}
+#sceneList{display:flex;flex-direction:column;gap:7px}
 #objectList{display:flex;flex-direction:column;gap:7px}.obj{display:flex;justify-content:space-between;gap:8px;text-align:left}
 .obj.active{outline:2px solid var(--gold);background:#332a12}.obj small{color:var(--muted)}
 #timeline{grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr auto auto;gap:12px;align-items:center;padding:12px 14px}
@@ -42,10 +46,22 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>Buat adegan, gerakkan karakter, render PNG/WebM</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
+<header><div class="logo">3D</div><div><h1>Studio Animasi 3D Kartun</h1><p>v2 • Film multi-adegan, keyframe, dialog, render PNG/WebM</p></div><div class="spacer"></div><div class="badge">Three.js • Black Gold</div></header>
 <main>
 <aside class="panel">
-<h2>Tambah ke Adegan</h2>
+<h2>Adegan Film</h2>
+<div id="sceneList"></div>
+<div class="sceneBtns">
+<button class="btn" id="sceneAdd" title="Tambah adegan">＋</button>
+<button class="btn" id="sceneDup" title="Duplikat adegan">⧉</button>
+<button class="btn" id="sceneUp" title="Naik">↑</button>
+<button class="btn" id="sceneDown" title="Turun">↓</button>
+<button class="btn danger" id="sceneDel" title="Hapus adegan">🗑</button>
+</div>
+<label>Nama adegan</label><input id="sceneName" type="text">
+<label>Durasi adegan (detik)</label><input id="sceneDuration" type="number" min="1" max="30" step="0.5" value="6">
+<label>Dialog / subtitle adegan</label><input id="dialogueInput" type="text" maxlength="140" placeholder="Oyen: Ayo berpetualang!">
+<h3>Tambah ke Adegan</h3>
 <div class="grid">
 <button class="btn" data-add="character">🧑 Karakter</button>
 <button class="btn" data-add="cat">🐱 Kucing</button>
@@ -55,6 +71,10 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <button class="btn" data-add="box">📦 Kotak</button>
 <button class="btn" data-add="star">⭐ Bintang</button>
 <button class="btn" data-add="cloud">☁️ Awan</button>
+<button class="btn" data-add="lamp">💡 Lampu</button>
+<button class="btn" data-add="flower">🌸 Bunga</button>
+<button class="btn" data-add="fence">🚧 Pagar</button>
+<button class="btn" data-add="mountain">⛰️ Gunung</button>
 </div>
 <h3>Preset Karakter</h3>
 <div class="swatchRow" id="presets"></div>
@@ -76,7 +96,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <div id="stage"></div>
 <div id="titleOverlay">Petualangan Oyen</div>
 <div id="selectedTag">Karakter 1</div>
-<div id="hint">Seret untuk orbit • Cubit/scroll untuk zoom • Tap objek untuk memilih</div>
+<div id="dialogueOverlay"></div><div id="fadeOverlay"></div><div id="hint">Seret untuk orbit • Cubit/scroll untuk zoom • Tap objek untuk memilih</div>
 </section>
 
 <aside class="panel">
@@ -85,13 +105,28 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <label>Warna utama</label><input id="objColor" type="color" value="#f59e0b">
 <label>Animasi</label>
 <select id="animSelect"><option value="idle">Diam / bernapas</option><option value="walk">Jalan</option><option value="jump">Lompat</option><option value="wave">Melambai</option><option value="spin">Berputar</option><option value="dance">Menari</option></select>
+<label>Ekspresi wajah</label>
+<select id="expressionSelect"><option value="happy">Senang</option><option value="wow">Kaget</option><option value="sleepy">Mengantuk</option><option value="determined">Semangat</option></select>
+<label>Warna pakaian</label><input id="outfitColor" type="color" value="#7c3aed">
+<label>Rambut / topi</label>
+<select id="hairSelect"><option value="none">Tanpa</option><option value="hair">Rambut</option><option value="cap">Topi emas</option><option value="bow">Pita</option></select>
 <div id="sliders"></div>
+<h3>Keyframe Objek</h3>
+<p class="note">Atur posisi/rotasi/skala, lalu simpan keyframe pada waktu adegan saat ini. Gerakan di antara keyframe diinterpolasi otomatis.</p>
+<div class="grid"><button class="btn" id="keyAdd">◆ Simpan Keyframe</button><button class="btn danger" id="keyClear">Hapus Keyframe</button></div>
+<p class="note" id="keyInfo">Belum ada keyframe.</p>
 <h3>Adegan</h3>
 <label>Judul di layar</label><input id="titleInput" type="text" value="Petualangan Oyen" maxlength="60">
 <label>Warna langit</label><input id="skyColor" type="color" value="#87ceeb">
 <label>Warna tanah</label><input id="groundColor" type="color" value="#58a447">
 <label>Cahaya matahari <span class="val" id="lightVal">2.4</span></label><input id="lightRange" type="range" min="0.2" max="4" step="0.1" value="2.4">
-<h3>Kamera</h3>
+<label>Format layar</label>
+<select id="formatSelect"><option value="9:16">9:16 Vertikal</option><option value="16:9">16:9 Lebar</option><option value="1:1">1:1 Persegi</option></select>
+<h3>Kamera Adegan</h3>
+<label>Sudut kamera</label>
+<select id="cameraView"><option value="front">Depan</option><option value="side">Samping</option><option value="top">Atas</option><option value="close">Close-up</option></select>
+<label>Gerakan kamera</label>
+<select id="cameraMove"><option value="none">Diam</option><option value="zoom">Zoom masuk</option><option value="pan">Geser</option><option value="orbit">Orbit pelan</option></select>
 <div class="grid">
 <button class="btn" data-cam="front">Depan</button><button class="btn" data-cam="side">Samping</button>
 <button class="btn" data-cam="top">Atas</button><button class="btn" data-cam="close">Close-up</button>
@@ -100,15 +135,14 @@ input[type=range]{width:100%;accent-color:var(--gold)}input[type=color]{width:10
 <h3>Render / Ekspor</h3>
 <button class="btn primary wide" id="pngBtn">🖼 Ekspor Frame PNG</button>
 <button class="btn primary wide" id="webmBtn">🎬 Rekam WebM</button>
-<p class="note" id="exportNote">WebM merekam viewport selama durasi timeline. Dukungan bergantung browser.</p>
+<p class="note" id="exportNote">WebM merekam seluruh film multi-adegan sesuai format layar. Dukungan bergantung browser.</p>
 </aside>
 
 <section class="panel" id="timeline">
 <button class="btn primary" id="playBtn">▶ Putar</button>
 <div class="time" id="timeLabel">0.0 / 6.0 dtk</div>
 <input id="scrub" type="range" min="0" max="6" step="0.01" value="0">
-<label style="margin:0">Durasi</label>
-<input id="duration" type="number" min="2" max="30" step="1" value="6">
+<label style="margin:0">Total</label><div class="time" id="totalLabel">6.0 dtk</div>
 </section>
 </main>
 
@@ -151,9 +185,9 @@ const mat=(c,r=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalne
 function mesh(geo,color,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m}
 function limb(color,x,y,z,len=.72,r=.13){const g=new THREE.Group();g.position.set(x,y,z);const m=mesh(new THREE.CapsuleGeometry(r,len,6,12),color,0,-len/2,0);g.add(m);return g}
 
-function makeCharacter(color='#f59e0b',cat=false){
+function makeCharacter(color='#f59e0b',cat=false,opts={}){
  const g=new THREE.Group();const dark=new THREE.Color(color).multiplyScalar(.72).getStyle();
- const body=mesh(new THREE.CapsuleGeometry(.48,.72,8,20),color,0,1.18,0);body.scale.z=.82;g.add(body);
+ const body=mesh(new THREE.CapsuleGeometry(.48,.72,8,20),opts.outfit||color,0,1.18,0);body.scale.z=.82;g.add(body);
  const belly=mesh(new THREE.SphereGeometry(.36,24,16),'#fff3d6',0,1.12,.34);belly.scale.set(1,1.18,.45);g.add(belly);
  const headG=new THREE.Group();headG.position.y=2.18;g.add(headG);
  const head=mesh(new THREE.SphereGeometry(.55,32,24),color);head.scale.set(1,.94,.92);headG.add(head);
@@ -166,6 +200,13 @@ function makeCharacter(color='#f59e0b',cat=false){
    const inner=mesh(new THREE.ConeGeometry(.09,.22,4),'#ffb6c1',sx*.34,.5,.08);inner.rotation.y=Math.PI/4;headG.add(inner);}
  }
  const nose=mesh(new THREE.SphereGeometry(.07,14,10),'#e85d75',0,-.04,.68);nose.scale.set(1.25,.7,.6);headG.add(nose);
+ const mouth=mesh(new THREE.TorusGeometry(.13,.025,8,20,Math.PI),'#5b2c14',0,-.22,.62);mouth.rotation.z=Math.PI;headG.add(mouth);
+ if(opts.expression==='wow'){mouth.scale.set(.55,1.5,1);mouth.rotation.z=0}
+ if(opts.expression==='sleepy'){mouth.scale.set(1,.35,1)}
+ if(opts.expression==='determined'){mouth.scale.set(1.25,.45,1)}
+ if(opts.hair==='hair'){const hair=mesh(new THREE.SphereGeometry(.58,24,14),'#3b2414',0,.22,-.04);hair.scale.set(1,.62,.95);headG.add(hair)}
+ if(opts.hair==='cap'){const cap=mesh(new THREE.SphereGeometry(.58,24,12),'#d4af37',0,.28,0);cap.scale.set(1,.42,1);headG.add(cap);const brim=mesh(new THREE.CylinderGeometry(.42,.42,.05,24),'#b8860b',0,.34,.48);brim.scale.z=.65;headG.add(brim)}
+ if(opts.hair==='bow'){for(const sx of [-1,1]){const bow=mesh(new THREE.ConeGeometry(.18,.38,4),'#ec4899',.34+sx*.16,.58,.18);bow.rotation.z=sx*1.25;headG.add(bow)}}
  const armL=limb(dark,-.55,1.55,0,.62,.13),armR=limb(dark,.55,1.55,0,.62,.13);
  armL.rotation.z=.28;armR.rotation.z=-.28;g.add(armL,armR);
  const legL=limb(dark,-.24,.72,0,.55,.15),legR=limb(dark,.24,.72,0,.55,.15);g.add(legL,legR);
@@ -191,9 +232,13 @@ function makeBox(color='#d4af37'){const g=new THREE.Group();g.add(mesh(new THREE
 function makeStar(color='#ffd94d'){const shape=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.42:.85,a=i*Math.PI/5-Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?shape.lineTo(x,y):shape.moveTo(x,y)}shape.closePath();
  const geo=new THREE.ExtrudeGeometry(shape,{depth:.28,bevelEnabled:true,bevelSize:.05,bevelThickness:.05});const m=mesh(geo,color,0,1,-.14);const g=new THREE.Group();g.add(m);return g}
 function makeCloud(color='#ffffff'){const g=new THREE.Group();for(const [x,y,s] of [[-.65,0,.48],[0,.18,.68],[.68,0,.52],[.25,-.12,.55]]){const m=mesh(new THREE.SphereGeometry(s,24,16),color,x,y,0);m.castShadow=false;g.add(m)}g.position.y=3.4;return g}
-const makers={character:c=>makeCharacter(c,false),cat:c=>makeCharacter(c,true),tree:makeTree,house:makeHouse,ball:makeBall,box:makeBox,star:makeStar,cloud:makeCloud};
-const labels={character:'Karakter',cat:'Kucing',tree:'Pohon',house:'Rumah',ball:'Bola',box:'Kotak',star:'Bintang',cloud:'Awan'};
-const defaultColors={character:'#38bdf8',cat:'#f59e0b',tree:'#2f9e44',house:'#f4d58d',ball:'#e63946',box:'#d4af37',star:'#ffd94d',cloud:'#ffffff'};
+function makeLamp(color='#ffd94d'){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.07,.1,2.2,10),'#333333',0,1.1,0));const bulb=mesh(new THREE.SphereGeometry(.34,24,16),color,0,2.35,0);bulb.material.emissive=new THREE.Color(color);bulb.material.emissiveIntensity=.7;g.add(bulb);return g}
+function makeFlower(color='#ec4899'){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.035,.05,.9,8),'#2f9e44',0,.45,0));for(let i=0;i<6;i++){const a=i/6*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(.18,14,10),color,Math.cos(a)*.25,.98,Math.sin(a)*.25))}g.add(mesh(new THREE.SphereGeometry(.17,16,12),'#ffd94d',0,1,0));return g}
+function makeFence(color='#a16207'){const g=new THREE.Group();for(let i=-2;i<=2;i++)g.add(mesh(new THREE.BoxGeometry(.16,1,.12),color,i*.55,.5,0));for(const y of [.32,.72])g.add(mesh(new THREE.BoxGeometry(2.5,.14,.1),color,0,y,.02));return g}
+function makeMountain(color='#64748b'){const g=new THREE.Group();const m=mesh(new THREE.ConeGeometry(2.2,3.4,5),color,0,1.7,0);g.add(m);const snow=mesh(new THREE.ConeGeometry(.75,1.15,5),'#ffffff',0,2.85,0);g.add(snow);return g}
+const makers={character:(c,d)=>makeCharacter(c,false,d),cat:(c,d)=>makeCharacter(c,true,d),tree:makeTree,house:makeHouse,ball:makeBall,box:makeBox,star:makeStar,cloud:makeCloud,lamp:makeLamp,flower:makeFlower,fence:makeFence,mountain:makeMountain};
+const labels={character:'Karakter',cat:'Kucing',tree:'Pohon',house:'Rumah',ball:'Bola',box:'Kotak',star:'Bintang',cloud:'Awan',lamp:'Lampu',flower:'Bunga',fence:'Pagar',mountain:'Gunung'};
+const defaultColors={character:'#38bdf8',cat:'#f59e0b',tree:'#2f9e44',house:'#f4d58d',ball:'#e63946',box:'#d4af37',star:'#ffd94d',cloud:'#ffffff',lamp:'#ffd94d',flower:'#ec4899',fence:'#a16207',mountain:'#64748b'};
 
 let objects=[],selected=null,counter=0;
 const ring=new THREE.Mesh(new THREE.RingGeometry(.82,.92,48),new THREE.MeshBasicMaterial({color:'#ffd94d',side:THREE.DoubleSide,transparent:true,opacity:.95}));
@@ -201,9 +246,9 @@ ring.rotation.x=-Math.PI/2;ring.position.y=.025;scene.add(ring);
 
 function addObject(type,data={}){
  counter++;const color=data.color||defaultColors[type];
- const group=makers[type](color);
+ const group=makers[type](color,data);
  const obj={id:data.id||('obj'+Date.now()+'-'+counter),type,name:data.name||(labels[type]+' '+counter),color,
-  anim:data.anim||(type==='character'||type==='cat'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,
+  anim:data.anim||(type==='character'||type==='cat'?'wave':'idle'),phase:data.phase??Math.random()*Math.PI*2,expression:data.expression||'happy',outfit:data.outfit||'#7c3aed',hair:data.hair||(type==='cat'?'none':'hair'),keyframes:data.keyframes||[],
   baseY:type==='cloud'?3.4:0,group};
  group.position.set(data.x??(Math.random()*4-2),data.y??obj.baseY,data.z??(Math.random()*3-1));
  group.rotation.y=data.rotY||0;const s=data.scale||1;group.scale.setScalar(s);
@@ -211,24 +256,56 @@ function addObject(type,data={}){
  obj.base={x:group.position.x,y:group.position.y,z:group.position.z,rotY:group.rotation.y,scale:s};
  scene.add(group);objects.push(obj);select(obj);refreshList();return obj;
 }
-function serialize(){return {version:1,title:$('titleInput').value,sky:$('skyColor').value,ground:$('groundColor').value,light:+$('lightRange').value,duration:+$('duration').value,
- objects:objects.map(o=>({type:o.type,name:o.name,color:o.color,anim:o.anim,phase:o.phase,x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}))}}
-function loadProject(p){
+
+let project={version:2,title:'Petualangan Oyen',format:'9:16',scenes:[]};
+let sceneIndex=0,localTime=0;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function objectData(o){return {type:o.type,name:o.name,color:o.color,anim:o.anim,phase:o.phase,expression:o.expression,outfit:o.outfit,hair:o.hair,keyframes:clone(o.keyframes||[]),x:o.base.x,y:o.base.y,z:o.base.z,rotY:o.base.rotY,scale:o.base.scale}}
+function captureScene(){const sc=project.scenes[sceneIndex];if(!sc)return;
+ sc.name=$('sceneName').value||sc.name;sc.duration=Math.max(1,+$('sceneDuration').value||6);
+ sc.title=$('titleInput').value;sc.dialogue=$('dialogueInput').value;sc.sky=$('skyColor').value;sc.ground=$('groundColor').value;sc.light=+$('lightRange').value;
+ sc.camera={view:$('cameraView').value,move:$('cameraMove').value};sc.objects=objects.map(objectData)}
+function serialize(){captureScene();project.title=$('titleInput').value;project.format=$('formatSelect').value;return clone(project)}
+function totalDuration(){return project.scenes.reduce((a,sc)=>a+(+sc.duration||6),0)}
+function sceneStart(i){return project.scenes.slice(0,i).reduce((a,sc)=>a+(+sc.duration||6),0)}
+function refreshScenes(){const list=$('sceneList');list.innerHTML='';
+ project.scenes.forEach((sc,i)=>{const b=document.createElement('button');b.className='btn obj'+(i===sceneIndex?' active':'');
+ b.innerHTML=`<span>${i+1}. ${sc.name||'Adegan'}</span><small>${(+sc.duration||6).toFixed(1)} dtk</small>`;
+ b.onclick=()=>{captureScene();loadScene(i,sceneStart(i))};list.appendChild(b)});
+ $('totalLabel').textContent=totalDuration().toFixed(1)+' dtk';$('scrub').max=totalDuration()}
+function loadScene(i,globalT=null){sceneIndex=Math.max(0,Math.min(i,project.scenes.length-1));const sc=project.scenes[sceneIndex];if(!sc)return;
  for(const o of objects)scene.remove(o.group);objects=[];selected=null;
- $('titleInput').value=p.title||'Animasi Saya';$('skyColor').value=p.sky||'#87ceeb';$('groundColor').value=p.ground||'#58a447';
- $('lightRange').value=p.light??2.4;$('duration').value=p.duration||6;applySceneSettings();
- (p.objects||[]).forEach(o=>addObject(o.type,o));if(objects[0])select(objects[0]);setTime(0);
-}
-function demo(){loadProject({title:'Petualangan Oyen',sky:'#87ceeb',ground:'#58a447',light:2.4,duration:6,objects:[
- {type:'cat',name:'Oyen',color:'#f59e0b',anim:'walk',x:-1.6,y:0,z:.6,rotY:.35,scale:1.05},
- {type:'character',name:'Sahabat',color:'#38bdf8',anim:'wave',x:1.5,y:0,z:.2,rotY:-.3,scale:1},
- {type:'house',name:'Rumah Emas',color:'#f4d58d',anim:'idle',x:-3.4,y:0,z:-2.4,rotY:.25,scale:1.15},
- {type:'tree',name:'Pohon Apel',color:'#2f9e44',anim:'idle',x:3.5,y:0,z:-2.2,scale:1.25},
- {type:'tree',name:'Pohon Kecil',color:'#40c057',anim:'idle',x:-4.4,y:0,z:.8,scale:.85},
- {type:'ball',name:'Bola Merah',color:'#e63946',anim:'jump',x:.1,y:0,z:1.7,scale:.8},
- {type:'star',name:'Bintang',color:'#ffd94d',anim:'spin',x:2.7,y:.4,z:1.4,scale:.8},
- {type:'cloud',name:'Awan',color:'#ffffff',anim:'idle',x:-2.8,y:3.8,z:-3.5,scale:1.2},
- {type:'cloud',name:'Awan 2',color:'#ffffff',anim:'idle',x:3.2,y:4.3,z:-4.2,scale:.9}
+ $('sceneName').value=sc.name||('Adegan '+(sceneIndex+1));$('sceneDuration').value=sc.duration||6;
+ $('titleInput').value=sc.title||project.title||'Animasi Saya';$('dialogueInput').value=sc.dialogue||'';
+ $('skyColor').value=sc.sky||'#87ceeb';$('groundColor').value=sc.ground||'#58a447';$('lightRange').value=sc.light??2.4;
+ $('cameraView').value=sc.camera?.view||'front';$('cameraMove').value=sc.camera?.move||'none';
+ (sc.objects||[]).forEach(o=>addObject(o.type,clone(o)));if(objects[0])select(objects[0]);
+ applySceneSettings();refreshScenes();setCameraView($('cameraView').value);
+ if(globalT!==null)setTime(globalT,true)}
+function loadProject(p){
+ if(!p.scenes){p={version:2,title:p.title||'Animasi Saya',format:'9:16',scenes:[{name:'Adegan 1',duration:p.duration||6,title:p.title,dialogue:'',sky:p.sky,ground:p.ground,light:p.light,camera:{view:'front',move:'none'},objects:p.objects||[]}]}}
+ project={version:2,title:p.title||'Animasi Saya',format:p.format||'9:16',scenes:clone(p.scenes)};
+ $('formatSelect').value=project.format;applyFormat();loadScene(0,0)}
+function demo(){loadProject({version:2,title:'Petualangan Oyen',format:'9:16',scenes:[
+ {name:'Bintang Jatuh',duration:5,title:'Petualangan Oyen',dialogue:'Oyen: Lihat! Bintang jatuh di sana!',sky:'#87ceeb',ground:'#58a447',light:2.4,camera:{view:'front',move:'zoom'},objects:[
+  {type:'cat',name:'Oyen',color:'#f59e0b',anim:'walk',expression:'wow',outfit:'#dc2626',hair:'none',x:-2.6,y:0,z:.7,rotY:.4,scale:1.05,keyframes:[{t:0,x:-2.6,y:0,z:.7,rotY:.4,scale:1.05},{t:5,x:1.8,y:0,z:.2,rotY:.2,scale:1.05}]},
+  {type:'house',name:'Rumah Emas',color:'#f4d58d',anim:'idle',x:-3.4,y:0,z:-2.4,rotY:.25,scale:1.15},
+  {type:'tree',name:'Pohon Apel',color:'#2f9e44',anim:'idle',x:3.5,y:0,z:-2.2,scale:1.25},
+  {type:'star',name:'Bintang',color:'#ffd94d',anim:'spin',x:2.7,y:2.4,z:-1,scale:.8,keyframes:[{t:0,x:2.7,y:2.4,z:-1,rotY:0,scale:.8},{t:5,x:2.7,y:.5,z:.8,rotY:2,scale:.9}]},
+  {type:'cloud',name:'Awan',color:'#ffffff',anim:'idle',x:-2.8,y:3.8,z:-3.5,scale:1.2}]},
+ {name:'Bertemu Sahabat',duration:5,title:'Bertemu Sahabat',dialogue:'Sahabat: Ayo kita tolong bintang itu!',sky:'#fde68a',ground:'#65a30d',light:2.7,camera:{view:'close',move:'pan'},objects:[
+  {type:'cat',name:'Oyen',color:'#f59e0b',anim:'jump',expression:'happy',outfit:'#dc2626',x:-1.2,y:0,z:.5,rotY:.3,scale:1.05},
+  {type:'character',name:'Sahabat',color:'#38bdf8',anim:'wave',expression:'happy',outfit:'#7c3aed',hair:'cap',x:1.4,y:0,z:.2,rotY:-.3,scale:1},
+  {type:'ball',name:'Bola Emas',color:'#eab308',anim:'jump',x:.1,y:0,z:1.6,scale:.8},
+  {type:'flower',name:'Bunga',color:'#ec4899',anim:'idle',x:-2.8,y:0,z:1.4,scale:1.1},
+  {type:'lamp',name:'Lampu',color:'#ffd94d',anim:'idle',x:3,y:0,z:-1.5,scale:1},
+  {type:'fence',name:'Pagar',color:'#a16207',anim:'idle',x:0,y:0,z:-2.6,scale:1.2}]},
+ {name:'Pulang Bahagia',duration:5,title:'Pulang Bahagia',dialogue:'Oyen: Berpetualang bersama itu seru!',sky:'#fda4af',ground:'#4d7c0f',light:2.1,camera:{view:'side',move:'orbit'},objects:[
+  {type:'cat',name:'Oyen',color:'#f59e0b',anim:'dance',expression:'determined',outfit:'#dc2626',x:-1,y:0,z:.4,rotY:.2,scale:1.05},
+  {type:'character',name:'Sahabat',color:'#38bdf8',anim:'dance',expression:'happy',outfit:'#7c3aed',hair:'bow',x:1.2,y:0,z:.2,rotY:-.2,scale:1},
+  {type:'mountain',name:'Gunung',color:'#64748b',anim:'idle',x:-4,y:0,z:-4,scale:1.1},
+  {type:'star',name:'Bintang',color:'#ffd94d',anim:'spin',x:0,y:2.6,z:-1.5,scale:.9},
+  {type:'house',name:'Rumah Emas',color:'#f4d58d',anim:'idle',x:3.6,y:0,z:-2.6,rotY:-.3,scale:1.1}]}
 ]})}
 
 function select(obj){selected=obj;syncInspector();refreshList()}
@@ -249,14 +326,21 @@ for(const [key,label,min,max,step] of sliderDefs){
 }
 function applyBase(o){o.group.position.set(o.base.x,o.base.y,o.base.z);o.group.rotation.y=o.base.rotY;o.group.scale.setScalar(o.base.scale)}
 function syncInspector(){
- if(!selected)return;$('objName').value=selected.name;$('objColor').value=selected.color;$('animSelect').value=selected.anim;
+ if(!selected)return;$('objName').value=selected.name;$('objColor').value=selected.color;$('animSelect').value=selected.anim;$('expressionSelect').value=selected.expression||'happy';$('outfitColor').value=selected.outfit||'#7c3aed';$('hairSelect').value=selected.hair||'none';$('keyInfo').textContent=selected.keyframes?.length?selected.keyframes.length+' keyframe: '+selected.keyframes.map(k=>k.t.toFixed(1)+' dtk').join(', '):'Belum ada keyframe.';
  for(const [key] of sliderDefs){sliderEls[key].input.value=selected.base[key];sliderEls[key].val.textContent=(+selected.base[key]).toFixed(2)}
  $('selectedTag').textContent=selected.name;
 }
 $('objName').oninput=e=>{if(selected){selected.name=e.target.value;refreshList()}};
 $('animSelect').onchange=e=>{if(selected)selected.anim=e.target.value};
+function rebuildSelected(patch){if(!selected)return;const old=selected,data={...objectData(old),...patch};scene.remove(old.group);objects=objects.filter(o=>o!==old);addObject(data.type,data)}
+$('expressionSelect').onchange=e=>rebuildSelected({expression:e.target.value});
+$('outfitColor').oninput=e=>rebuildSelected({outfit:e.target.value});
+$('hairSelect').onchange=e=>rebuildSelected({hair:e.target.value});
+$('keyAdd').onclick=()=>{if(!selected)return;const k={t:+localTime.toFixed(2),...selected.base};
+ selected.keyframes=(selected.keyframes||[]).filter(x=>Math.abs(x.t-k.t)>.05);selected.keyframes.push(k);selected.keyframes.sort((a,b)=>a.t-b.t);syncInspector();animateObjects(localTime)};
+$('keyClear').onclick=()=>{if(selected){selected.keyframes=[];syncInspector();animateObjects(localTime)}};
 $('objColor').oninput=e=>{
- if(!selected)return;const old=selected;const data={type:old.type,name:old.name,color:e.target.value,anim:old.anim,phase:old.phase,...old.base};
+ if(!selected)return;const old=selected;const data={...objectData(old),color:e.target.value};
  scene.remove(old.group);objects=objects.filter(o=>o!==old);addObject(data.type,data);
 };
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addObject(b.dataset.add));
@@ -264,21 +348,32 @@ const presetColors=['#f59e0b','#38bdf8','#f472b6','#a78bfa','#34d399'];
 for(const c of presetColors){const b=document.createElement('button');b.className='swatch';b.style.background=c;b.title='Karakter '+c;
  b.onclick=()=>addObject('character',{color:c,anim:'dance'});$('presets').appendChild(b)}
 $('deleteBtn').onclick=()=>{if(!selected)return;scene.remove(selected.group);objects=objects.filter(o=>o!==selected);select(objects[0]||null);refreshList()};
-$('duplicateBtn').onclick=()=>{if(!selected)return;const o=selected;addObject(o.type,{name:o.name+' Salinan',color:o.color,anim:o.anim,phase:o.phase,x:o.base.x+.8,y:o.base.y,z:o.base.z+.4,rotY:o.base.rotY,scale:o.base.scale})};
+$('duplicateBtn').onclick=()=>{if(!selected)return;const o=selected;addObject(o.type,{...objectData(o),name:o.name+' Salinan',x:o.base.x+.8,z:o.base.z+.4})};
 $('resetBtn').onclick=demo;
 
 function applySceneSettings(){
  scene.background.set($('skyColor').value);scene.fog.color.set($('skyColor').value);
  groundMat.color.set($('groundColor').value);sun.intensity=+$('lightRange').value;$('lightVal').textContent=(+$('lightRange').value).toFixed(1);
  $('titleOverlay').textContent=$('titleInput').value||'';
- $('scrub').max=$('duration').value;
+ $('dialogueOverlay').textContent=$('dialogueInput').value||'';$('dialogueOverlay').style.display=$('dialogueInput').value?'block':'none';
+ refreshScenes();
 }
-for(const id of ['titleInput','skyColor','groundColor','lightRange','duration'])$(id).addEventListener('input',()=>{applySceneSettings();setTime(Math.min(time,+$('duration').value))});
+function applyFormat(){const f=$('formatSelect').value;wrap.style.aspectRatio=f.replace(':',' / ');
+ wrap.style.width=f==='9:16'?'min(100%,calc((100vh - 190px)*.5625))':'100%';wrap.style.margin='auto';resize()}
+function setCameraView(view){const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2]};
+ camera.position.fromArray(views[view]||views.front);controls.target.set(0,1.4,0);controls.update()}
+for(const id of ['titleInput','skyColor','groundColor','lightRange','dialogueInput','sceneName','sceneDuration','cameraView','cameraMove'])
+ $(id).addEventListener('input',()=>{captureScene();applySceneSettings();if(id==='cameraView')setCameraView($('cameraView').value)});
+$('formatSelect').onchange=()=>{project.format=$('formatSelect').value;applyFormat()};
+$('sceneAdd').onclick=()=>{captureScene();const sc=clone(project.scenes[sceneIndex]);sc.name='Adegan '+(project.scenes.length+1);sc.dialogue='';
+ project.scenes.splice(sceneIndex+1,0,sc);loadScene(sceneIndex+1,sceneStart(sceneIndex+1))};
+$('sceneDup').onclick=()=>{captureScene();const sc=clone(project.scenes[sceneIndex]);sc.name+=' Salinan';
+ project.scenes.splice(sceneIndex+1,0,sc);loadScene(sceneIndex+1,sceneStart(sceneIndex+1))};
+$('sceneDel').onclick=()=>{if(project.scenes.length<2)return;project.scenes.splice(sceneIndex,1);loadScene(Math.min(sceneIndex,project.scenes.length-1),0)};
+$('sceneUp').onclick=()=>{if(sceneIndex<1)return;captureScene();[project.scenes[sceneIndex-1],project.scenes[sceneIndex]]=[project.scenes[sceneIndex],project.scenes[sceneIndex-1]];loadScene(sceneIndex-1,sceneStart(sceneIndex-1))};
+$('sceneDown').onclick=()=>{if(sceneIndex>=project.scenes.length-1)return;captureScene();[project.scenes[sceneIndex+1],project.scenes[sceneIndex]]=[project.scenes[sceneIndex],project.scenes[sceneIndex+1]];loadScene(sceneIndex+1,sceneStart(sceneIndex+1))};
 $('orbitToggle').onchange=e=>controls.enabled=e.target.checked;
-document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{
- const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2]};
- camera.position.fromArray(views[b.dataset.cam]);controls.target.set(0,1.4,0);controls.update();
-});
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{$('cameraView').value=b.dataset.cam;captureScene();setCameraView(b.dataset.cam)});
 
 // Raycast selection (tap, not orbit drag)
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let downAt=0;
@@ -291,37 +386,58 @@ renderer.domElement.addEventListener('pointerup',e=>{
 });
 
 let time=0,playing=false,last=performance.now();
-function setTime(t){time=Math.max(0,Math.min(t,+$('duration').value));$('scrub').value=time;
- $('timeLabel').textContent=`${time.toFixed(1)} / ${(+$('duration').value).toFixed(1)} dtk`;animateObjects(time)}
-$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=$('duration').value-.02)setTime(0)};
+function setTime(t,force=false){const total=totalDuration();time=Math.max(0,Math.min(t,total));
+ let acc=0,idx=project.scenes.length-1,lt=project.scenes[idx]?.duration||0;
+ for(let i=0;i<project.scenes.length;i++){const d=+project.scenes[i].duration||6;
+  if(time<acc+d||i===project.scenes.length-1){idx=i;lt=Math.min(d,time-acc);break}acc+=d}
+ if(idx!==sceneIndex&&!force){captureScene();loadScene(idx);return setTime(time,true)}
+ localTime=lt;$('scrub').value=time;$('scrub').max=total;
+ $('timeLabel').textContent=`${time.toFixed(1)} / ${total.toFixed(1)} dtk`;
+ const sc=project.scenes[sceneIndex],d=+sc.duration||6;
+ $('fadeOverlay').style.opacity=(lt<.35?1-lt/.35:(d-lt<.35?1-(d-lt)/.35:0)).toFixed(2);
+ animateObjects(localTime);applyCameraMove(localTime)}
+function applyCameraMove(t){const sc=project.scenes[sceneIndex];if(!sc)return;const d=+sc.duration||6,u=d?t/d:0;
+ const views={front:[0,3.2,11],side:[11,3.5,0],top:[0,13,.01],close:[3.4,2.6,5.2]};
+ const base=new THREE.Vector3().fromArray(views[sc.camera?.view||'front']);
+ if(sc.camera?.move==='zoom')base.multiplyScalar(1-u*.35);
+ if(sc.camera?.move==='pan')base.x+=(-2+u*4);
+ if(sc.camera?.move==='orbit'){const a=-.45+u*.9,r=Math.hypot(base.x,base.z);base.x=Math.sin(a)*r;base.z=Math.cos(a)*r}
+ if(sc.camera?.move&&sc.camera.move!=='none'){camera.position.copy(base);controls.target.set(0,1.4,0);camera.lookAt(controls.target)}}
+$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda':'▶ Putar';if(playing&&time>=totalDuration()-.02)setTime(0)};
 $('scrub').oninput=e=>setTime(+e.target.value);
 
 function animateObjects(t){
  for(const o of objects){
   const p=o.group.userData.parts||{},ph=o.phase;
-  o.group.position.set(o.base.x,o.base.y,o.base.z);o.group.rotation.set(0,o.base.rotY,0);o.group.scale.setScalar(o.base.scale);
+  let pose={...o.base};const keys=[...(o.keyframes||[])].sort((a,b)=>a.t-b.t);
+  if(keys.length){if(t<=keys[0].t)pose={...pose,...keys[0]};
+   else if(t>=keys[keys.length-1].t)pose={...pose,...keys[keys.length-1]};
+   else for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];
+    if(t>=a.t&&t<=b.t){const u=(t-a.t)/Math.max(.001,b.t-a.t),e=u*u*(3-2*u);
+     for(const k of ['x','y','z','rotY','scale'])pose[k]=a[k]+(b[k]-a[k])*e;break}}}
+  o.pose=pose;o.group.position.set(pose.x,pose.y,pose.z);o.group.rotation.set(0,pose.rotY,0);o.group.scale.setScalar(pose.scale);
   if(p.armL){p.armL.rotation.set(0,0,.28);p.armR.rotation.set(0,0,-.28);p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);p.headG.rotation.set(0,0,0)}
   const s=Math.sin(t*6+ph),c=Math.cos(t*6+ph);
   if(o.anim==='idle'){o.group.position.y+=Math.sin(t*2+ph)*.035;if(p.headG)p.headG.rotation.z=Math.sin(t*1.6+ph)*.05}
   if(o.anim==='walk'){o.group.position.x+=Math.sin(t*1.25+ph)*1.15;o.group.position.y+=Math.abs(Math.sin(t*6+ph))*.09;
-   o.group.rotation.y=o.base.rotY+Math.cos(t*1.25+ph)*.55;
+   o.group.rotation.y=pose.rotY+Math.cos(t*1.25+ph)*.55;
    if(p.armL){p.armL.rotation.x=s*.85;p.armR.rotation.x=-s*.85;p.legL.rotation.x=-s*.95;p.legR.rotation.x=s*.95;p.headG.rotation.z=c*.06}}
-  if(o.anim==='jump'){o.group.position.y+=Math.abs(Math.sin(t*3.4+ph))*.85;o.group.scale.y=o.base.scale*(1-Math.max(0,Math.cos(t*3.4+ph))*.08);
+  if(o.anim==='jump'){o.group.position.y+=Math.abs(Math.sin(t*3.4+ph))*.85;o.group.scale.y=pose.scale*(1-Math.max(0,Math.cos(t*3.4+ph))*.08);
    if(p.armL){p.armL.rotation.z=.28+Math.abs(s)*.8;p.armR.rotation.z=-.28-Math.abs(s)*.8}}
   if(o.anim==='wave'&&p.armR){p.armR.rotation.z=-2.45+Math.sin(t*7+ph)*.45;p.headG.rotation.z=Math.sin(t*3+ph)*.08;o.group.position.y+=Math.abs(Math.sin(t*3+ph))*.05}
-  if(o.anim==='spin'){o.group.rotation.y=o.base.rotY+t*2.2+ph;o.group.position.y+=Math.sin(t*3+ph)*.12}
+  if(o.anim==='spin'){o.group.rotation.y=pose.rotY+t*2.2+ph;o.group.position.y+=Math.sin(t*3+ph)*.12}
   if(o.anim==='dance'){o.group.position.y+=Math.abs(Math.sin(t*5+ph))*.22;o.group.rotation.z=Math.sin(t*5+ph)*.1;
    if(p.armL){p.armL.rotation.z=.7+Math.sin(t*5+ph)*.75;p.armR.rotation.z=-.7+Math.cos(t*5+ph)*.75;p.legL.rotation.x=s*.45;p.legR.rotation.x=-s*.45;p.headG.rotation.z=Math.sin(t*5+ph)*.16}}
   if(p.tail)p.tail.rotation.y=Math.sin(t*4+ph)*.45;
  }
  if(selected){ring.visible=true;ring.position.x=selected.group.position.x;ring.position.z=selected.group.position.z;
-  const r=Math.max(.75,selected.base.scale);ring.scale.set(r,r,r)}else ring.visible=false;
+  const r=Math.max(.75,selected.pose?.scale||selected.base.scale);ring.scale.set(r,r,r)}else ring.visible=false;
 }
 
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(wrap);resize();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
- if(playing){let nt=time+dt;if(nt>=$('duration').value){nt=0}setTime(nt)}
+ if(playing){let nt=time+dt;if(nt>=totalDuration()){nt=0}setTime(nt)}
  controls.update();renderer.render(scene,camera)}
 requestAnimationFrame(loop);
 
@@ -334,6 +450,11 @@ $('pngBtn').onclick=()=>{
  if(title){ctx.font=`900 ${Math.round(out.width*.045)}px system-ui`;ctx.textAlign='center';
   ctx.lineWidth=Math.max(4,out.width*.006);ctx.strokeStyle='rgba(90,60,0,.85)';
   ctx.strokeText(title,out.width/2,out.height*.11);ctx.fillStyle='#fff';ctx.fillText(title,out.width/2,out.height*.11)}
+ const dialogue=$('dialogueInput').value.trim();
+ if(dialogue){ctx.font=`800 ${Math.round(out.width*.032)}px system-ui`;ctx.textAlign='center';
+  const w=Math.min(out.width*.9,ctx.measureText(dialogue).width+50),h=out.height*.07;
+  ctx.fillStyle='rgba(0,0,0,.78)';ctx.beginPath();ctx.roundRect((out.width-w)/2,out.height*.86,w,h,18);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(dialogue,out.width/2,out.height*.86+h*.64)}
  download(out.toDataURL('image/png'),'studio-animasi-3d-frame.png');
 };
 $('webmBtn').onclick=async()=>{
@@ -347,7 +468,7 @@ $('webmBtn').onclick=async()=>{
   $('exportNote').textContent='WebM selesai dibuat dan diunduh.';$('webmBtn').disabled=false;$('webmBtn').textContent='🎬 Rekam WebM'};
  $('webmBtn').disabled=true;$('webmBtn').textContent='● Merekam…';$('exportNote').textContent='Merekam dari awal timeline. Jangan tutup halaman.';
  setTime(0);playing=true;$('playBtn').textContent='⏸ Jeda';rec.start(250);
- setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;$('playBtn').textContent='▶ Putar'},(+$('duration').value)*1000+150);
+ setTimeout(()=>{if(rec.state!=='inactive')rec.stop();playing=false;$('playBtn').textContent='▶ Putar'},totalDuration()*1000+200);
 };
 $('saveBtn').onclick=()=>{
  const blob=new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'});
