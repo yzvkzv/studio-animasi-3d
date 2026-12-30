@@ -2813,7 +2813,7 @@ function promptMissingIn(text,found){
   if(phrase&&!missing.some(w=>phrase===w||phrase.startsWith(w+' '))&&!known.has(phrase)&&!known.has(first)&&!found.some(f=>phrase.includes(f.word))&&!missing.includes(phrase))
    missing.push(phrase)}
  return [...new Set(missing)].slice(0,6)}
-function promptToProject(raw){
+function promptToProjectBase_v73(raw){
  const text=(raw||'').trim();const q=text.toLowerCase();
  const has=(...ws)=>ws.some(w=>q.includes(w));
  const balloonTopic=has('balon udara');
@@ -2996,7 +2996,6 @@ function promptToProject(raw){
 // ===== PROMPT QUALITY GUARD v7.3 =====
 // Lapisan validasi akhir: prompt tetap menjadi sumber kebenaran untuk cast,
 // aksi, dan objek. Tidak menambahkan karakter/adegan fallback secara diam-diam.
-const promptToProjectBase_v73 = promptToProject;
 function promptToProject(raw){
  const proj=promptToProjectBase_v73(raw);
  const source=String(raw||'').trim();
