@@ -10,6 +10,7 @@ Live: https://yzvkzv.github.io/studio-animasi-3d/
 - Keyframe per objek untuk posisi, rotasi, dan skala dengan interpolasi halus
 - Dialog/subtitle per adegan
 - Karakter dengan ekspresi wajah, warna pakaian, rambut/topi/pita
+- Preset karakter kartun **Yusup**: rambut hitam belah samping, jas abu-abu, kemeja putih, dasi abu muda, tablet hitam dan stylus; tablet mengikuti badan saat animasi
 - Properti: karakter, kucing, pohon, rumah, bola, kotak, bintang, awan, lampu, bunga, pagar, gunung
 - Kamera per adegan: depan/samping/atas/close-up, gerakan diam/zoom/geser/orbit
 - Format layar 9:16, 16:9, dan 1:1
