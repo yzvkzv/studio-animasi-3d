@@ -1396,7 +1396,7 @@ function buildVithreeScreenplay(proj){
     cross:['walk',{to:[2.6,0.3]}],walk:['walk',{to:[2,0.3]}],run:['run',{to:[3,0.3]}],
     swim:['walk',{to:[2,-0.4]}],fly:'hop',wave:'wave',clap:'clap',dance:['dance',{for:4}],
     jump:'jump',spin:'spin',sit:'sit',stand:'stand',sleep:['sleep',{for:4}],eat:'eat',drink:'drink',
-    point:prop?['point',prop]:'point',laugh:'laugh',cry:[['mood','sad'],'sad'],
+    point:prop?['point',prop]:'point',cook:'cheer',write:'point',paint:'point',read:prop?['hold',prop]:'hold',study:'hold',sing:'wave',climb:['walk',{to:[1.2,1.2]}],drive:['walk',{to:[1.2,0.3]}],sweep:'wipe',wash:'wipe',pray:'sit',garden:'install',laugh:'laugh',cry:[['mood','sad'],'sad'],
     angry:[['mood','angry'],'shake'],scared:[['mood','scared'],'shiver'],surprised:'surprise',
     fall:'fall',wake:'stretch',idle:['mood','happy']}[a]||['mood','happy'];
    if(a==='cross')follow.push({[id]:'wave',for:1.6});
@@ -1601,6 +1601,18 @@ const ACTION_LIBRARY=[
  {code:'angry',label:'Marah',verbs:['marah','mengamuk','geram'],expression:'angry'},
  {code:'scared',label:'Takut',verbs:['takut','ketakutan','gemetar','panik'],expression:'wow'},
  {code:'surprised',label:'Kaget',verbs:['kaget','terkejut','terperanjat'],expression:'wow'},
+ {code:'cook',label:'Memasak',verbs:['memasak','masak','menggoreng','merebus','menumis'],expression:'focused'},
+ {code:'write',label:'Menulis',verbs:['menulis','tulis','mencatat'],expression:'focused'},
+ {code:'read',label:'Membaca',verbs:['membaca','baca'],expression:'focused'},
+ {code:'sing',label:'Bernyanyi',verbs:['bernyanyi','menyanyi','nyanyi'],expression:'excited'},
+ {code:'climb',label:'Memanjat',verbs:['memanjat','memanjatkan','naik tangga'],expression:'determined'},
+ {code:'drive',label:'Mengemudi',verbs:['mengemudi','menyetir','menjalankan mobil'],expression:'focused'},
+ {code:'sweep',label:'Menyapu',verbs:['menyapu','sapu'],expression:'focused'},
+ {code:'wash',label:'Mencuci',verbs:['mencuci','membasuh','menggosok'],expression:'focused'},
+ {code:'pray',label:'Berdoa',verbs:['berdoa','beribadah','mengaji'],expression:'calm'},
+ {code:'study',label:'Belajar',verbs:['belajar','mempelajari'],expression:'focused'},
+ {code:'paint',label:'Melukis',verbs:['melukis','menggambar','mengilustrasikan'],expression:'focused'},
+ {code:'garden',label:'Berkebun',verbs:['berkebun','menanam','menyiram tanaman'],expression:'happy'},
  {code:'walk',label:'Berjalan',verbs:['berjalan','jalan','melangkah'],expression:'happy'}];
 function detectActions(text){
  const q=' '+String(text||'').toLowerCase().replace(/[^a-z0-9à-ÿ-]+/g,' ')+' ';
@@ -1632,7 +1644,7 @@ const CHARACTER_REGISTRY=[
  {id:'char_perempuan',name:'Perempuan',aliases:['cewek','perempuan','wanita'],type:'character',color:'#f9a8d4',outfit:'#db2777',hair:'bow',visual_desc:'Perempuan kartun, pakaian pink'},
  {id:'char_laki',name:'Laki-laki',aliases:['cowok','pria','pengemudi'],type:'character',color:'#93c5fd',outfit:'#2563eb',hair:'hair',visual_desc:'Laki-laki kartun, pakaian biru'},
  {id:'char_buaya',name:'Buaya',aliases:['buaya'],type:'crocodile',color:'#15803d',outfit:'#15803d',hair:'none',visual_desc:'Buaya hijau, moncong bergigi, sisik punggung'}];
-const UNSUPPORTED_VERBS=['memasak','menyapu','mencuci','menulis','membaca','menggambar','bernyanyi','menyanyi','memancing','berkebun','menjahit','mengemudi','bersepeda','bermain','belajar','bekerja','berdoa','mengaji','memanjat','berselancar','berenang gaya','melukis','memotret','mengetik','bertelepon'];
+const UNSUPPORTED_VERBS=['memancing','menjahit','bersepeda','bermain','bekerja','berselancar','memotret','mengetik','bertelepon','berenang gaya'];
 const ACTION_PHASES={
  lift:['tangan meraih benda','benda terangkat menempel kedua tangan','benda di atas kepala'],
  bite:['rahang membuka mendekati target','gigi menempel target','target tertarik/goyang'],
@@ -1968,8 +1980,17 @@ function animateObjects(t){
   else if(A==='scared'){o.group.position.y-=.18;o.group.scale.y=pose.scale*.9;
    o.group.position.x+=Math.sin(t*18+ph)*.025;arms(1.35,-1.35,-1.2,-1.2);elbows(-2.05,-2.05);knees(.75,.75);
    legs(-.35,.35);if(p.headG)p.headG.rotation.x=.3}
+  else if(A==='cook'){const stir=Math.sin(t*5+ph);arms(.5,-.62,-.8,-1.0+stir*.18);elbows(-.55,-.8+stir*.25);o.group.rotation.x=.12+Math.abs(stir)*.025;if(p.headG)p.headG.rotation.x=.22}
+  else if(A==='write'||A==='paint'){const stroke=Math.sin(t*10+ph);arms(.42,-.72,-.75,-1.0+stroke*.18);elbows(-.45,-1.0+stroke*.3);o.group.rotation.x=.16;if(p.headG)p.headG.rotation.x=.3}
+  else if(A==='read'||A==='study'){const glance=Math.sin(t*2.5+ph);arms(.65,-.65,-.95,-.95);elbows(-.75,-.75);o.group.rotation.x=.12;if(p.headG){p.headG.rotation.x=.28+Math.abs(glance)*.08;p.headG.rotation.y=glance*.12}}
+  else if(A==='sing'){const beat=Math.sin(t*4+ph);arms(.55+beat*.35,-.55-beat*.35,-.35,-.35);elbows(-.25,-.25);o.group.position.y+=Math.abs(beat)*.035;o.group.rotation.z=beat*.035}
+  else if(A==='climb'){const step=Math.sin(t*5+ph);arms(.35+step*.75,-.35-step*.75,-1.0+step*.25,-1.0-step*.25);elbows(-.75,-.75);legs(-step*.8,step*.8);knees(Math.max(0,step)*.9,Math.max(0,-step)*.9);o.group.position.y+=Math.abs(step)*.035}
+  else if(A==='drive'){const steer=Math.sin(t*1.8+ph);arms(.65,-.65,-.95,-.95);elbows(-.25+steer*.12,-.25-steer*.12);o.group.rotation.y=pose.rotY+steer*.06;o.group.rotation.x=.08}
+  else if(A==='sweep'||A==='wash'){const scrub=Math.sin(t*5+ph);arms(.4,-.7,-.45,-.95+scrub*.2);elbows(-.3,-.65+scrub*.35);o.group.rotation.y=pose.rotY+scrub*.08;legs(-.08,.08)}
+  else if(A==='pray'){arms(.7,-.7,-1.0,-1.0);elbows(-.7,-.7);o.group.rotation.x=.12;if(p.headG)p.headG.rotation.x=.35}
+  else if(A==='garden'){const reach=Math.sin(t*3+ph);arms(.35,-.7,-.35-reach*.25,-1.0);elbows(-.45,-.65);o.group.rotation.x=.18+Math.max(0,reach)*.08;legs(-.12,.12)}
   // Wajah hidup: ekspresi mengikuti aksi, kedip, alis, napas halus.
-  if(p.mouth){const expr={lift:'determined',install:'determined',throw:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',sleep:'sleepy'}[A]||o.expression||'happy';
+  if(p.mouth){const expr={lift:'determined',install:'determined',throw:'determined',climb:'determined',drive:'determined',pull:'determined',push:'determined',point:'determined',run:'determined',bite:'angry',angry:'angry',scared:'wow',surprised:'wow',fall:'wow',wake:'wow',cross:'excited',clap:'excited',dance:'excited',jump:'excited',laugh:'excited',eat:'excited',cry:'sad',pray:'calm',read:'focused',study:'focused',write:'focused',paint:'focused',cook:'focused',sweep:'focused',wash:'focused',garden:'happy',sing:'excited',sleep:'sleepy'}[A]||o.expression||'happy';
    const talk=o.speaking?Math.abs(Math.sin(t*13+ph))*.55:0;
    if(expr==='wow'){p.mouth.scale.set(.55,1.5+talk,1);p.mouth.rotation.z=0}
    else if(expr==='angry'||expr==='sad'){p.mouth.scale.set(1.05,.8+talk,1);p.mouth.rotation.z=0}
