@@ -220,3 +220,39 @@ def render_film(proj, output, fps=FPS):
                         "-movflags", "+faststart", output], check=True)
     print(f"TIMING render_paralel={t_render:.2f}dtk total={time.time()-t_start:.2f}dtk "
           f"output={output} ukuran={os.path.getsize(output)}", flush=True)
+
+def merge_segments(seg_dir, output):
+    """Gabung seg0..seg3.mp4 (hasil matrix jobs) + audio -> MP4 final."""
+    t0 = time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        lst = os.path.join(tmp, "list.txt")
+        open(lst, "w").write("".join(
+            f"file '{os.path.abspath(os.path.join(seg_dir, f'seg{i}.mp4'))}'\n"
+            for i in range(SEGMENTS)))
+        silent = os.path.join(tmp, "silent.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                        "-i", lst, "-c", "copy", silent], check=True)
+        aud = os.path.join(tmp, "audio.wav"); make_audio(aud)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", silent, "-i", aud,
+                        "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "128k", "-t", str(DUR),
+                        "-movflags", "+faststart", output], check=True)
+    print(f"TIMING merge={time.time()-t0:.2f}dtk output={output} "
+          f"ukuran={os.path.getsize(output)}", flush=True)
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--segment", type=int, default=None)
+    ap.add_argument("--merge", default=None, help="folder berisi seg0..seg3.mp4")
+    ap.add_argument("--output", default="render.mp4")
+    a = ap.parse_args()
+    if a.segment is not None:
+        per = FPS * DUR // SEGMENTS
+        f0 = a.segment * per
+        f1 = FPS * DUR if a.segment == SEGMENTS - 1 else f0 + per
+        print(render_segment((a.segment, f0, f1, a.output)), flush=True)
+    elif a.merge:
+        merge_segments(a.merge, a.output)
+    else:
+        render_film({}, a.output)
