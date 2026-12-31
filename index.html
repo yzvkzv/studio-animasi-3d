@@ -175,7 +175,28 @@
     <section class="panel" aria-labelledby="hPrompt">
       <h2 id="hPrompt">Prompt Cerita</h2>
       <label class="lbl" for="promptInput">Satu kalimat = satu adegan. Hanya karakter yang disebut yang muncul.</label>
-      <textarea id="promptInput" rows="5">Cecep berjalan di sawah selama 4 detik. Ibu melambai di dapur selama 3 detik. Rinrin dan Oyen menari di pantai selama 4 detik. Andra melompat di jembatan sungai selama 3 detik.</textarea>
+      <textarea id="promptInput" rows="5">Ayah berjalan di kota selama 4 detik "Ayah menghilang membawa uang desa"
+Raka diam di jembatan sungai selama 4 detik "Tiga tahun kemudian sungai mengering"
+Raka diam di jembatan sungai selama 4 detik "Sungai dangkal batu dan ikan terlihat"
+Raka berjalan di sawah selama 4 detik "Raka anak desa berusia tujuh belas tahun"
+Ayah dan Raka duduk di dapur selama 4 detik "Dulu Ayah masih bersama keluarga"
+Ayah diam di kota selama 4 detik "Ayah dipercaya membawa uang desa untuk sirene"
+Ayah berjalan di kota selama 4 detik "Ayah pergi naik motor malam hari"
+Raka duduk di kota selama 4 detik "Tidak ada yang mau duduk bersama Raka di sekolah"
+Raka diam di kota selama 4 detik "Warga dan anak desa menertawakan Raka"
+Raka berjalan di jembatan sungai selama 4 detik "Raka menyusuri sungai yang kering"
+Raka diam di jembatan sungai selama 4 detik "Ada sesuatu mencuat dari lumpur"
+Raka berjalan di jembatan sungai selama 4 detik "Raka menemukan motor tua"
+Raka diam di jembatan sungai selama 4 detik "Motor berkarat tertimbun lumpur"
+Raka diam di pantai selama 4 detik "Motor tiga tahun di bawah air"
+Raka duduk di jembatan sungai selama 4 detik "Raka memeriksa belakang motor"
+Raka diam di jembatan sungai selama 4 detik "Raka melihat pelat nomor"
+Raka diam di jembatan sungai selama 4 detik "Tali masih terikat di jok belakang"
+Raka diam di jembatan sungai selama 4 detik "Dulu ada barang besar diikat di sana"
+Raka duduk di jembatan sungai selama 4 detik "Raka membuka jok dengan gemetar"
+Raka diam di jembatan sungai selama 4 detik "Bungkusan plastik berlapis lapis"
+Raka diam di jembatan sungai selama 4 detik "Tulisan tangan yang sangat dikenalnya"
+Raka diam di jembatan sungai selama 5 detik "Untuk Raka kalau Ayah tidak pulang"</textarea>
       <p class="hint">Contoh kata kunci: Cecep, Ibu, Rinrin, Andra, Perempuan, Laki-laki, Oyen — jalan, lari, lompat, melambai, menari, duduk, mengetik, diam — sawah, dapur, jembatan sungai, pantai, kota, gunung — “4 detik”. Dialog tulis dalam tanda kutip.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn" id="btnParse" type="button">Buat Adegan dari Prompt</button>
@@ -305,6 +326,8 @@ var CHARACTERS = {
   andra:     { name: 'Andra',     aliases: ['andra'] },
   perempuan: { name: 'Perempuan', aliases: ['perempuan', 'wanita', 'gadis'] },
   lakilaki:  { name: 'Laki-laki', aliases: ['laki-laki', 'laki laki', 'pria', 'lelaki'] },
+  raka:      { name: 'Raka',      aliases: ['raka'] },
+  ayah:      { name: 'Ayah',      aliases: ['ayah'] },
   oyen:      { name: 'Oyen',      aliases: ['oyen', 'kucing'] }
 };
 var MOVES = {
@@ -528,7 +551,9 @@ var LOOKS = {
   rinrin:    { skin: '#e8b07d', shirt: '#e58bb1', shirt2: '#fdf0f5', pants: '#8a5a7a', hair: '#d96b9b', style: 'hijab', scale: 0.88 },
   andra:     { skin: '#b97a45', shirt: '#8a5a2b', shirt2: '#5d3a17', pants: '#3c2f22', hair: '#1c1410', style: 'batik',  scale: 1.0 },
   perempuan: { skin: '#e0a878', shirt: '#1f7a72', shirt2: '#14554f', pants: '#14554f', hair: '#2b1a10', style: 'dress',  scale: 0.98 },
-  lakilaki:  { skin: '#c68642', shirt: '#d9a441', shirt2: '#a87c12', pants: '#33415c', hair: '#1c1410', style: 'plain',  scale: 1.02 }
+  lakilaki:  { skin: '#c68642', shirt: '#d9a441', shirt2: '#a87c12', pants: '#33415c', hair: '#1c1410', style: 'plain',  scale: 1.02 },
+  raka:      { skin: '#d99a5b', shirt: '#3b82c4', shirt2: '#f3e5c8', pants: '#33415c', hair: '#1c1410', style: 'plain',  scale: 0.92 },
+  ayah:      { skin: '#b97a45', shirt: '#5b6b4f', shirt2: '#3e4a35', pants: '#3c2f22', hair: '#2a2018', style: 'plain',  scale: 1.05 }
 };
 
 function rr(c, x, y, w, h, r) {
