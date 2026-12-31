@@ -1136,6 +1136,11 @@ def main():
         import raka_pematang_parallel
         raka_pematang_parallel.render_film(proj, a.output, a.fps)
         print('Selesai:', a.output); return
+    if proj.get('film') == 'raka-mancing-parallel':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import raka_mancing_parallel
+        raka_mancing_parallel.render_film(proj, a.output, a.fps)
+        print('Selesai:', a.output); return
     if proj.get('film') == 'modal-goceng':
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import modal_goceng

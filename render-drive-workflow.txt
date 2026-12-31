@@ -1,0 +1,110 @@
+name: Render Pipeline ke Drive
+
+# Pasang file ini sebagai .github/workflows/render-drive.yml (lewat browser GitHub,
+# integrasi Muse tidak punya izin Workflows).
+# Sekali setup oleh Yusup di Settings > Secrets and variables > Actions:
+#   Secret RCLONE_CONFIG_B64 : isi file rclone.conf (remote bernama "drive",
+#     akun Google Drive Eternity) yang di-encode base64. JANGAN kirim lewat chat.
+#   Variable DRIVE_FOLDER    : nama folder tujuan, mis. "Studio Animasi 3D"
+# Tanpa secret itu job tetap render + upload artifact, langkah Drive dilewati.
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script render di tools/"
+        required: true
+        default: "tools/raka_mancing_parallel.py"
+      output:
+        description: "Nama file hasil"
+        required: true
+        default: "raka-mancing-sungai-10detik.mp4"
+  push:
+    paths:
+      - "projects/raka-mancing-10detik.json"
+
+concurrency:
+  group: render-drive
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render-segment:
+    name: Segmen ${{ matrix.segment }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        segment: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg dan Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet Pillow
+      - name: Render segmen ${{ matrix.segment }} (2,5 detik)
+        run: |
+          SCRIPT="${{ inputs.script }}"; [ -z "$SCRIPT" ] && SCRIPT="tools/raka_mancing_parallel.py"
+          time python3 "$SCRIPT" --segment ${{ matrix.segment }} --output seg${{ matrix.segment }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.segment }}
+          path: seg${{ matrix.segment }}.mp4
+          retention-days: 3
+
+  merge-drive:
+    name: Gabung + upload Drive
+    needs: render-segment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RCLONE_CONFIG_B64: ${{ secrets.RCLONE_CONFIG_B64 }}
+      DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg dan Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet Pillow
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          merge-multiple: true
+      - name: Gabung 4 segmen + audio
+        run: |
+          SCRIPT="${{ inputs.script }}"; [ -z "$SCRIPT" ] && SCRIPT="tools/raka_mancing_parallel.py"
+          OUT="${{ inputs.output }}"; [ -z "$OUT" ] && OUT="raka-mancing-sungai-10detik.mp4"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          time python3 "$SCRIPT" --merge . --output "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-drive-mp4
+          path: ${{ env.OUT }}
+          retention-days: 14
+      - name: Upload ke Google Drive (rclone)
+        if: env.RCLONE_CONFIG_B64 != ''
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          mkdir -p ~/.config/rclone
+          echo "$RCLONE_CONFIG_B64" | base64 -d > ~/.config/rclone/rclone.conf
+          FOLDER="${DRIVE_FOLDER:-Studio Animasi 3D}"
+          time rclone copy "$OUT" "drive:$FOLDER" --progress
+          LINK="$(rclone link "drive:$FOLDER/$OUT" || true)"
+          echo "Drive: $LINK" >> "$GITHUB_STEP_SUMMARY"
+          echo "DRIVE_LINK=$LINK"
+      - name: Catatan bila secret Drive belum ada
+        if: env.RCLONE_CONFIG_B64 == ''
+        run: echo "Secret RCLONE_CONFIG_B64 belum diisi; hasil hanya di artifact render-drive-mp4." >> "$GITHUB_STEP_SUMMARY"
