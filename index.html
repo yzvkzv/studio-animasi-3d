@@ -116,7 +116,7 @@ body.playing #selectedTag,body.playing #hint{display:none!important}
 textarea.small{width:100%;min-height:56px}
 
 /* ===== v7.2 UI LIGHT (permintaan Yusup: light saja) ===== */
-:root{--bg:#f6f1e3;--panel:#ffffff;--panel2:#fffdf6;--gold:#b8860b;--gold2:#8a6508;--text:#2b2110;--muted:#7a6a4a;--line:#e3d3a8;--danger:#c0392b;color-scheme:light}
+:root{--bg:#FAF6EE;--panel:#ffffff;--panel2:#FFF8EC;--gold:#C9A227;--gold2:#8a6508;--text:#3E2F1C;--muted:#7A6A55;--line:#EADFC8;--danger:#c0392b;color-scheme:light}
 html,body{background:var(--bg);color:var(--text)}
 header{background:linear-gradient(90deg,#fffdf6,#fdf3d8);border-bottom:1px solid var(--line)}
 .logo{background:#fff;color:var(--gold2);border-color:var(--gold)}
@@ -143,6 +143,12 @@ input[type=color]{background:#fff}
 #stageWrap{box-shadow:0 14px 36px #b8860b33}
 #timeline{background:#ffffff}
 #recordStatus{font-weight:800;color:#8a6508;background:#fdf0c8;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+/* sisa elemen UI hitam pekat -> light (overlay di atas panggung; fade film & judul film dibiarkan) */
+#hint{background:#FFF8ECe6;border-color:var(--line);color:var(--text)}
+#selectedTag{background:#FFF8ECf2;color:#8a6508}
+#dialogueOverlay{background:#FFF8ECf2;color:var(--text)}
+.swatch{border-color:var(--line)}
+#timeline{box-shadow:0 10px 28px #C9A22733}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
